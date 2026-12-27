@@ -3,7 +3,7 @@ import { Link, useOutletContext } from "react-router-dom"
 import type { ShellContext } from "../AppShell"
 import {
   ArrowLeftRight, CalendarDays, CalendarPlus, CalendarRange, ChevronDown, ChevronLeft, ChevronRight, CircleCheck,
-  Clock, ExternalLink, Inbox, Lock, LogIn, LogOut, SlidersHorizontal, Sparkles, Star,
+  Clock, ExternalLink, Lock, LogIn, LogOut, Plus, Sparkles, Star,
 } from "lucide-react"
 import { useAuth } from "../lib/auth"
 import { OUT_KINDS } from "../components/RoomDrawer"
@@ -743,7 +743,18 @@ export default function TapeChart() {
         {picked !== null && (
           <Button variant="outline" className="h-9 sm:hidden" onClick={() => setPicked(null)}>{t("Today")}</Button>
         )}
-        <Drop icon={SlidersHorizontal} label={t("Display")} on={!VIEWS.find((v) => v.id === view)!.icon}>
+        <Drop icon={Plus} label={t("Filter")} on={!VIEWS.find((v) => v.id === view)!.icon}>
+          {mode === "day" && (waiting.length > 0 || listOpen) && (
+            <label className="mb-1 flex cursor-pointer items-center gap-2 border-b border-zinc-100 px-2 pb-2 pt-1 text-sm">
+              <input type="checkbox" className="size-4 accent-brand-600" checked={listOpen}
+                onChange={() => {
+                  localStorage.setItem("kamra:tape-waiting", listOpen ? "0" : "1")
+                  setListOpen(!listOpen)
+                }} />
+              {t("Waiting for a room")}
+              <span className="ms-auto tabular-nums text-zinc-500">{waiting.length}</span>
+            </label>
+          )}
           <div role="radiogroup" aria-label={t("Days shown")}>
             <div className="px-2 pb-1 pt-0.5 text-xs font-medium text-zinc-500">{t("Days shown")}</div>
             {VIEWS.filter((v) => v.id !== "hour").map((v) => (
@@ -767,17 +778,6 @@ export default function TapeChart() {
           <Sparkles className="size-4 text-brand-600" />
           {allocBusy ? t("Thinking...") : t("Auto-assign")}
         </Button>
-        {mode === "day" && (waiting.length > 0 || listOpen) && (
-          <Button variant="outline" aria-expanded={listOpen} title={t("Waiting for a room")}
-            className={cn("h-9", listOpen && "border-brand-600 bg-brand-50 text-brand-700")}
-            onClick={() => {
-              localStorage.setItem("kamra:tape-waiting", listOpen ? "0" : "1")
-              setListOpen(!listOpen)
-            }}>
-            <Inbox className="size-4" aria-hidden />
-            {t("Waiting ({n})", { n: waiting.length })}
-          </Button>
-        )}
         <span className="ms-auto hidden text-xs text-zinc-500 xl:inline">
           {t("Drag across empty nights to book · drag a stay to move it")}
         </span>

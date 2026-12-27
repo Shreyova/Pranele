@@ -49,7 +49,7 @@ export const roomsLook: ListLook = {
   nameField: "room_number",
   fields: ["room_type.room_type_name as room_type_name"],
   cells: [
-    { ...named("room_number", "Room"), rentalLabel: "Unit" },
+    { ...named("room_number", "Room"), rentalLabel: "Unit", sortLabel: "Room number" },
     plain("room_type", "Room type", roomType, { rentalLabel: "Unit type", className: undefined }),
     plain("floor", "Floor", (row) => text(row.floor)),
     plain("housekeeping_status", "Housekeeping", housekeeping),

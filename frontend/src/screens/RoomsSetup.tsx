@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react"
-import { Check, Download, Upload } from "lucide-react"
+import { BedDouble, Building2, Check, Download, Upload } from "lucide-react"
 import { useNavigate, useSearchParams } from "react-router-dom"
 
 import { ListSwitch } from "../components/ListControls"
@@ -13,7 +13,7 @@ import { useAuth } from "../lib/auth"
 import { useLinkNames, type LinkSpecs } from "../lib/linkNames"
 import { useRental } from "../lib/rental"
 import { countResource, serverError } from "../lib/resource"
-import { t as translate, useUILanguage } from "../lib/i18n"
+import { t as translate, tn, useUILanguage } from "../lib/i18n"
 import { cn } from "../lib/utils"
 import { floorsConfig, roomsConfig } from "./configs"
 import AddFloors from "./AddFloors"
@@ -121,10 +121,18 @@ export default function RoomsSetup() {
         add={choices.length > 1 ? { label: translate("Add"), choices }
           : rental && canAddRoom ? { label: translate("Add {thing}", { thing: translate("Unit") }), short: translate("Add"), onClick: addRoom }
             : undefined}
+        note={counts.rooms === null || counts.floors === null ? undefined : rental
+          ? tn(counts.rooms, "{n} unit", "{n} units")
+          : `${tn(counts.rooms, "{n} room", "{n} rooms")} · ${tn(counts.floors, "{n} floor", "{n} floors")}`}
+        foot={(n) => tab === "floors"
+          ? `${tn(n, "{n} floor", "{n} floors")} · ${translate("lower numbers come first")}`
+          : rental ? tn(n, "{n} unit", "{n} units")
+            : counts.rooms !== null && counts.rooms > n ? translate("Showing {n} of {m} rooms", { n, m: counts.rooms })
+              : tn(n, "{n} room", "{n} rooms")}
         switcher={rental ? <span /> : (
           <ListSwitch label={translate("Rooms and floors")} lists={[
-            { to: "/rooms", label: translate("Rooms"), count: counts.rooms, current: tab === "rooms" },
-            { to: "/rooms?tab=floors", label: translate("Floors"), count: counts.floors, current: tab === "floors" },
+            { to: "/rooms", label: translate("Rooms"), icon: BedDouble, count: counts.rooms, current: tab === "rooms" },
+            { to: "/rooms?tab=floors", label: translate("Floors"), icon: Building2, count: counts.floors, current: tab === "floors" },
           ]} />
         )}
       />

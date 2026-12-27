@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react"
 import { createPortal } from "react-dom"
-import { ChevronDown, Copy, Download, Plus } from "lucide-react"
+import { ChevronDown, Copy, Download, Ellipsis, Plus } from "lucide-react"
 import { Button } from "./button"
 import { cn } from "../../lib/utils"
 import { t as translate, useUILanguage } from "../../lib/i18n"
@@ -237,6 +237,29 @@ function PrimaryActionBody<R>({ selected, onClear, actions, direct, add }: {
   )
 }
 
+/** The ticked rows' own bar, in place of the list's search and filters: what
+ *  changes them has a button each, and what only reads them is behind "…". */
+export function SelectionBar<R>({ selected, onClear, actions }: {
+  selected: R[]
+  onClear: () => void
+  actions: BulkAction<R>[]
+}) {
+  const shown = actions.filter((a) => !a.hidden)
+  const reads = (a: BulkAction<R>) => (a.kind ?? "read") === "read"
+  return (
+    <div className="flex min-h-9 flex-wrap items-center gap-2" role="status" aria-live="polite">
+      <span className="whitespace-nowrap text-sm font-semibold text-zinc-900">
+        {translate("{n} selected", { n: selected.length })}
+      </span>
+      <ActionsMenu rows={selected} actions={shown.filter(reads)} direct={shown.filter((a) => !reads(a))} onDone={onClear} dots />
+      <button type="button" onClick={onClear}
+        className="rounded text-sm font-medium text-brand-700 underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-brand-600">
+        {translate("Clear selection")}
+      </button>
+    </div>
+  )
+}
+
 /** Arrow keys, Home, End, Escape and Tab inside an open menu. */
 function menuKeys(e: KeyboardEvent, buttons: (HTMLButtonElement | null)[], close: (refocus: boolean) => void) {
   const list = buttons.filter(Boolean) as HTMLButtonElement[]
@@ -330,12 +353,14 @@ function AddMenu({ label, choices }: AddChoices) {
   )
 }
 
-function ActionsMenu<R>({ rows, actions, direct = [], onDone }: {
+function ActionsMenu<R>({ rows, actions, direct = [], onDone, dots = false }: {
   rows: R[]
   actions: BulkAction<R>[]
   direct?: BulkAction<R>[]
   /** After an action that changes records: clear the ticks. */
   onDone: () => void
+  /** the menu is a quiet "…" after the direct buttons */
+  dots?: boolean
 }) {
   const [open, setOpen] = useState(false)
   const [asking, setAsking] = useState<BulkAction<R> | null>(null)
@@ -400,6 +425,7 @@ function ActionsMenu<R>({ rows, actions, direct = [], onDone }: {
         </Button>
       ))}
       <Button ref={button} aria-haspopup="menu" aria-expanded={open} disabled={busy}
+        {...(dots && { variant: "outline" as const, className: "px-2", "aria-label": translate("More") })}
         onClick={() => {
           setFailed(null)
           setOpen((o) => !o)
@@ -410,12 +436,16 @@ function ActionsMenu<R>({ rows, actions, direct = [], onDone }: {
             setOpen(true)
           }
         }}>
-        {translate("Actions")}
-        <ChevronDown className="size-3.5" aria-hidden />
+        {dots ? <Ellipsis className="size-4" aria-hidden /> : (
+          <>
+            {translate("Actions")}
+            <ChevronDown className="size-3.5" aria-hidden />
+          </>
+        )}
       </Button>
       {open ? (
         <div role="menu" aria-label={translate("Actions")} onKeyDown={(e) => menuKeys(e, items.current, (refocus) => (refocus ? close() : setOpen(false)))}
-          className="absolute end-0 top-full z-30 mt-1 w-56 rounded-xl border border-zinc-200 bg-white p-1.5 shadow-xl">
+          className={cn("absolute top-full z-30 mt-1 w-56 rounded-xl border border-zinc-200 bg-white p-1.5 shadow-xl", dots ? "start-0" : "end-0")}>
           {actions.map((a, i) => (
             <button key={a.key} type="button" role="menuitem" tabIndex={-1}
               ref={(el) => { items.current[i] = el }}

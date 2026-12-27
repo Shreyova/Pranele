@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useState } from "react"
 import { createPortal } from "react-dom"
 import { useNavigate, useOutletContext, useSearchParams } from "react-router-dom"
-import { ChevronLeft, ChevronRight, LogIn, LogOut, Plus, Printer, Receipt, Users } from "lucide-react"
+import { CalendarDays, ChevronLeft, ChevronRight, LogIn, LogOut, Plus, Printer, Receipt, Users } from "lucide-react"
 
 import { call, getSnapshot, reservationDetail, type ReservationRow, type Snapshot } from "../lib/api"
 import { useAuth } from "../lib/auth"
@@ -11,7 +11,7 @@ import { Button } from "../components/ui/button"
 import { Avatar } from "../components/ui/avatar"
 import LoadFailed from "../components/ui/load-failed"
 import StayStatus from "../components/StayStatus"
-import { columnLabel, DisplayButton, FilterButton, ViewSwitch } from "../components/DeskToolbar"
+import { columnLabel, DisplayButton, Drop, FilterButton, ViewSwitch } from "../components/DeskToolbar"
 import CheckInDialog from "../components/CheckInDialog"
 import CheckOutDialog from "../components/CheckOutDialog"
 import type { ShellContext } from "../AppShell"
@@ -361,40 +361,45 @@ export default function InHouse() {
       {actionSlot ? createPortal(<span className="hidden sm:contents">{walkIn}</span>, actionSlot) : null}
       <div className="flex flex-wrap items-center gap-2">
         <ViewSwitch cards={cards} onChange={showCards} />
-        <div className="flex items-center gap-1 rounded-lg border border-zinc-200 bg-white p-0.5 text-sm">
-          <button
-            aria-label={t("Previous day")}
-            className="rounded-md p-1.5 text-zinc-500 hover:bg-zinc-100"
-            onClick={() => setQuery({ date: shift(date, -1) })}
-          >
-            <ChevronLeft className="size-4" />
-          </button>
-          <button
-            className={cn("rounded-md px-2.5 py-1 font-medium", date === today ? "text-brand-700" : "text-zinc-700")}
-            onClick={() => setQuery({ date: today })}
-            title={t("Back to today")}
-          >
-            {prettyDate}
-          </button>
-          <button
-            aria-label={t("Next day")}
-            className="rounded-md p-1.5 text-zinc-500 hover:bg-zinc-100"
-            onClick={() => setQuery({ date: shift(date, 1) })}
-          >
-            <ChevronRight className="size-4" />
-          </button>
+        <Drop icon={CalendarDays} label={until ? `${dayMonth(date)} - ${dayMonth(until)}` : date === today ? t("Today") : prettyDate} on>
+          <div className="flex items-center gap-1 text-sm">
+            <button
+              type="button"
+              aria-label={t("Previous day")}
+              className="rounded-md p-1.5 text-zinc-500 hover:bg-zinc-100"
+              onClick={() => setQuery({ date: shift(date, -1) })}
+            >
+              <ChevronLeft className="size-4 rtl:rotate-180" />
+            </button>
+            <button
+              type="button"
+              className={cn("flex-1 rounded-md px-2.5 py-1 font-medium hover:bg-zinc-100", date === today ? "text-brand-700" : "text-zinc-700")}
+              onClick={() => setQuery({ date: today })}
+              title={t("Back to today")}
+            >
+              {prettyDate}
+            </button>
+            <button
+              type="button"
+              aria-label={t("Next day")}
+              className="rounded-md p-1.5 text-zinc-500 hover:bg-zinc-100"
+              onClick={() => setQuery({ date: shift(date, 1) })}
+            >
+              <ChevronRight className="size-4 rtl:rotate-180" />
+            </button>
+          </div>
           {tab === "arrivals" && (
-            <label className="flex items-center gap-1 border-s border-zinc-200 ps-2 text-xs text-zinc-500">
+            <label className="mt-1.5 flex items-center justify-between gap-2 border-t border-zinc-100 px-2 pt-2 text-sm text-zinc-600">
               {t("Until")}
-              <input type="date" className="rounded-md px-1 py-1 text-sm text-zinc-700" value={until}
+              <input type="date" className="rounded-md bg-transparent px-1 py-1 text-sm text-zinc-700" value={until}
                 min={shift(date, 1)} max={shift(date, 13)}
                 onChange={(e) => setQuery({ until: e.target.value })} />
             </label>
           )}
-        </div>
+        </Drop>
         <FilterButton rows={listed} value={filters} onChange={setFilters} />
         <span className="ms-auto flex items-center gap-2">
-          {cards ? null : <DisplayButton tab={tab} rental={rental} hidden={hidden} onChange={hideColumns} iconOnly={!!detailsFor} />}
+          {cards ? null : <DisplayButton tab={tab} rental={rental} hidden={hidden} onChange={hideColumns} />}
           <span className="contents sm:hidden">{walkIn}</span>
         </span>
         <PrimaryAction
@@ -562,7 +567,7 @@ export default function InHouse() {
           <div className="@container hidden overflow-x-auto sm:block">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-zinc-100 text-start text-xs font-medium uppercase tracking-wider text-zinc-400">
+                <tr className="border-b border-zinc-100 text-start text-xs font-medium text-zinc-500">
                   <th className="w-9 py-2.5 ps-4">
                     <SelectBox
                       checked={headState === "all"}

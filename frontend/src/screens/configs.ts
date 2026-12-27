@@ -1,7 +1,7 @@
 import type { ScreenConfig } from "../components/ResourceScreen"
 import { floorSource } from "../components/ResourceScreen"
 import { lazy } from "react"
-import { BedDouble, CalendarDays, Clock, Globe, KeyRound, MessageSquareText, Package, Phone, Power, ShieldCheck, Tag, Users, UsersRound, Wallet } from "lucide-react"
+import { BedDouble, CalendarDays, Globe, KeyRound, MessageSquareText, Package, Phone, Power, ShieldCheck, Tag, Users, UsersRound, Wallet } from "lucide-react"
 
 // Drawer panels load when a row is opened, not with the app shell
 const CompanyExtras = lazy(() => import("../components/CompanyExtras"))
@@ -24,7 +24,10 @@ export const floorsConfig: ScreenConfig = {
   bulk: { toggle: "disabled", edit: true, delete: true },
   description: "The floors of the property, in the order the room boards and filters show them.",
   searchFields: ["floor_name"],
-  words: { search: "Search floor", saved: "Saved" },
+  words: {
+    search: "Search floor", saved: "Saved",
+    addTitle: "Add a floor · one floor", addHint: "A name and its place in the order",
+  },
   formDialog: true,
   saveWords: { save: "Save floor", close: "Save floor and close", next: "Save floor and add next" },
   filters: [{ field: "disabled", label: "Status", options: ["0", "1"], optionLabels: { "0": "Active", "1": "Disabled" } }],
@@ -49,13 +52,16 @@ export const roomsConfig: ScreenConfig = {
   bulk: { edit: true, delete: true },
   description: "Physical rooms - number, type, floor and live status.",
   searchFields: ["room_number", "name"],
-  words: { search: "Search room number", saved: "Saved" },
+  words: {
+    search: "Search room number", saved: "Saved", filter: "Filter rooms", results: ["Show {n} room", "Show {n} rooms"],
+    addTitle: "Add a room · one room", addHint: "Fill in the details",
+  },
   formDialog: true,
   saveWords: { save: "Save room", close: "Save room and close", next: "Save room and add next" },
   filters: [
     { field: "housekeeping_status", label: "Status", options: ["Clean", "Dirty", "Inspected", "Ready", "Out of Order"] },
-    { field: "room_type", label: "Room type", linkDoctype: "Room Type", labelField: "room_type_name", propertyScoped: true },
     { field: "floor", label: "Floor", optionsFrom: "Floor" },
+    { field: "room_type", label: "Room type", linkDoctype: "Room Type", labelField: "room_type_name", propertyScoped: true },
     { field: "accessible", label: "Accessible", options: ["1"], optionLabels: { "1": "Accessible rooms" } },
   ],
   pageSize: 25,
@@ -72,11 +78,11 @@ export const roomsConfig: ScreenConfig = {
     { field: "room_number", label: "Room number", type: "data", required: true },
     { field: "room_type", label: "Room type", type: "link", linkDoctype: "Room Type", required: true },
     { field: "floor", label: "Floor", type: "select", source: floorSource, allowNew: "Add a floor", hint: "Pick a floor, or add a new one." },
-    { field: "housekeeping_status", label: "Housekeeping status", type: "select", options: ["Clean", "Dirty", "Inspected", "Ready", "Out of Order"] },
-    { field: "notes", label: "Notes", type: "data" },
-    { field: "accessible", label: "Accessible room", type: "check", hint: "Allocation gives it to guests who need an accessible room." },
-    { field: "accessibility_features", label: "Accessibility features", type: "data", hint: "For example: roll-in shower, grab bars, wide door.", dependsOn: (d) => !!Number(d.accessible) },
-    { field: "connects_to", label: "Connecting room", type: "link", linkDoctype: "Room", linkPropertyScoped: true, hint: "The room behind the connecting door. Kept on both rooms." },
+    { field: "housekeeping_status", label: "Housekeeping status", type: "select", options: ["Clean", "Dirty", "Inspected", "Ready", "Out of Order"], defaultValue: "Clean" },
+    { field: "notes", label: "Notes", type: "data", fullRow: true, placeholder: "Anything the housekeeper should know" },
+    { field: "accessible", label: "Accessible room", type: "check", box: "head", hint: "Allocation gives it to guests who need an accessible room." },
+    { field: "accessibility_features", label: "Accessibility features", type: "data", fullRow: true, box: "body", placeholder: "Roll-in shower, grab bars", hint: "For example: roll-in shower, grab bars, wide door.", dependsOn: (d) => !!Number(d.accessible) },
+    { field: "connects_to", label: "Connecting room", type: "link", linkDoctype: "Room", linkPropertyScoped: true, fullRow: true, emptyLabel: "None", hint: "The room behind the connecting door. Kept on both rooms." },
   ],
 }
 
@@ -87,7 +93,7 @@ export const roomTypesConfig: ScreenConfig = {
   bulk: { edit: true, delete: true },
   description: "Room types with occupancy-based pricing.",
   searchFields: ["room_type_name", "room_type_code"],
-  words: { search: "Search room type or code", saved: "Saved" },
+  words: { search: "Search room type or code", saved: "Saved", formHint: "Room types with occupancy-based pricing." },
   filters: [{ field: "room_category", label: "Unit kind", options: ["Villa", "Private", "Shared"] }],
   formDialog: true,
   saveWords: { save: "Save room type", close: "Save room type and close", next: "Save room type and add next" },
@@ -168,7 +174,10 @@ export const ratePlansConfig: ScreenConfig = {
   bulk: { toggle: "disabled", edit: true, delete: true },
   description:
     "Sellable plans (BAR, non-refundable, corporate, hourly day-use). Clear Disabled to publish a plan at booking; tick it to unpublish.",
-  words: { search: "Search rate plan or code", saved: "Saved" },
+  words: {
+    search: "Search rate plan or code", saved: "Saved",
+    formHint: "Sellable plans (BAR, non-refundable, corporate, hourly day-use). Clear Disabled to publish a plan at booking; tick it to unpublish.",
+  },
   filters: [
     { field: "billing_basis", label: "Day-use billing", options: ["Nightly", "Hourly", "Block"] },
     { field: "disabled", label: "Status", options: ["0", "1"], optionLabels: { "0": "Active", "1": "Disabled" } },
@@ -182,39 +191,25 @@ export const ratePlansConfig: ScreenConfig = {
   columns: [
     { field: "rate_plan_name", label: "Name" },
     { field: "code", label: "Code", badge: true },
-    { field: "billing_basis", label: "Day-use" },
+    { field: "billing_basis", label: "Day-use billing" },
     { field: "modifier_type", label: "Modifier" },
     { field: "modifier_value", label: "Value" },
     { field: "is_default", label: "Default" },
     { field: "disabled", label: "Status", statusCheck: true },
   ],
   form: [
-    { field: "rate_plan_name", group: "plan", label: "Name", type: "data", required: true },
-    { field: "code", group: "plan", label: "Code", type: "data", required: true },
-    { field: "modifier_type", group: "modifier", label: "Modifier type", type: "select", options: ["Percent", "Amount", "Absolute"] },
-    { field: "modifier_value", group: "modifier", label: "Modifier value (-10 = 10% off)", type: "float" },
-    { field: "billing_basis", group: "dayuse", label: "Day-use billing", type: "select", options: ["Nightly", "Hourly", "Block"], hint: "Hourly and Block price same-day stays from the planned times; Nightly keeps one full room night." },
-    { field: "hourly_rate", group: "dayuse", label: "Hourly rate", type: "currency" },
-    { field: "min_hours", group: "dayuse", label: "Minimum hours", type: "float" },
-    { field: "block_hours", group: "dayuse", label: "Block hours", type: "float" },
-    { field: "block_rate", group: "dayuse", label: "Block rate", type: "currency" },
-    { field: "cancellation_policy", group: "policy", label: "Cancellation policy", type: "data" },
-    { field: "is_default", group: "policy", label: "Default plan", type: "check" },
-    { field: "disabled", group: "policy", label: "Disabled (unpublished)", type: "check", hint: "Tick to unpublish; clear to activate at booking" },
-  ],
-  formGroups: [
-    { id: "plan", name: "Plan", icon: Tag,
-      tone: "bg-blue-100 text-blue-600 dark:bg-blue-500/20 dark:text-blue-300",
-      band: "bg-blue-50/70 dark:bg-blue-500/10" },
-    { id: "modifier", name: "Price modifier", icon: Wallet,
-      tone: "bg-emerald-100 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-300",
-      band: "bg-emerald-50/70 dark:bg-emerald-500/10" },
-    { id: "dayuse", name: "Day-use billing", icon: Clock,
-      tone: "bg-violet-100 text-violet-600 dark:bg-violet-500/20 dark:text-violet-300",
-      band: "bg-violet-50/70 dark:bg-violet-500/10" },
-    { id: "policy", name: "Policy and status", icon: ShieldCheck,
-      tone: "bg-amber-100 text-amber-600 dark:bg-amber-500/20 dark:text-amber-300",
-      band: "bg-amber-50/70 dark:bg-amber-500/10" },
+    { field: "rate_plan_name", label: "Name", type: "data", required: true },
+    { field: "code", label: "Code", type: "data", required: true },
+    { field: "modifier_type", label: "Modifier type", type: "select", options: ["Percent", "Amount", "Absolute"] },
+    { field: "modifier_value", label: "Modifier value (-10 = 10% off)", type: "float" },
+    { field: "billing_basis", label: "Day-use billing", type: "select", options: ["Nightly", "Hourly", "Block"], fullRow: true, hint: "Hourly and Block price same-day stays from the planned times; Nightly keeps one full room night." },
+    { field: "hourly_rate", label: "Hourly rate", type: "currency", dependsOn: (d) => d.billing_basis === "Hourly" },
+    { field: "min_hours", label: "Minimum hours", type: "float", dependsOn: (d) => d.billing_basis === "Hourly" },
+    { field: "block_hours", label: "Block hours", type: "float", dependsOn: (d) => d.billing_basis === "Block" },
+    { field: "block_rate", label: "Block rate", type: "currency", dependsOn: (d) => d.billing_basis === "Block" },
+    { field: "cancellation_policy", label: "Cancellation policy", type: "data", fullRow: true },
+    { field: "is_default", label: "Default plan", type: "check" },
+    { field: "disabled", label: "Disabled (unpublished)", type: "check", hint: "Tick to unpublish; clear to activate at booking" },
   ],
 }
 

@@ -1445,8 +1445,8 @@ export default function AppShell() {
             <div className="ms-auto flex shrink-0 items-center gap-2">
               {/* the open list's primary button (+ Add / Actions) lands here, beside New booking */}
               <div id={PAGE_ACTION_SLOT} className="flex shrink-0 items-center gap-2 empty:hidden" />
-              {/* the room board is for the rooms: its own button is Assign cleaning */}
-              {location.pathname !== "/room-board" && newBooking}
+              {/* the room board and the settings are not where a booking starts: their own button stands alone */}
+              {location.pathname !== "/room-board" && currentId !== SETTINGS_APP && newBooking}
             </div>
           </div>
         )}

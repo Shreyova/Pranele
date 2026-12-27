@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react"
-import { LayoutGrid, List, ListFilter, SlidersHorizontal, X, type LucideIcon } from "lucide-react"
+import { LayoutGrid, List, Plus, SlidersHorizontal, X, type LucideIcon } from "lucide-react"
 
 import type { ReservationRow } from "../lib/api"
 import {
@@ -22,14 +22,16 @@ export const columnLabel = (key: ColumnKey, rental: boolean) =>
   key === "room" && rental ? "Unit" : COLUMN_LABEL[key]
 
 /** A toolbar button with a small panel under it. */
-export function Drop({ icon: Icon, label, iconOnly, on, end, children }: {
+export function Drop({ icon: Icon, label, iconOnly, on, end, wide, children }: {
   icon: LucideIcon
   label: string
   iconOnly?: boolean
   on?: boolean
   /** the panel lines up with the button's far side */
   end?: boolean
-  children: ReactNode
+  /** room for a panel with buttons of its own */
+  wide?: boolean
+  children: ReactNode | ((close: () => void) => ReactNode)
 }) {
   const [open, setOpen] = useState(false)
   const wrap = useRef<HTMLDivElement>(null)
@@ -71,9 +73,9 @@ export function Drop({ icon: Icon, label, iconOnly, on, end, children }: {
         <div
           role="dialog"
           aria-label={label}
-          className={cn("absolute z-30 mt-1 w-60 rounded-xl border border-zinc-200 bg-white p-2 shadow-xl", end ? "end-0" : "start-0")}
+          className={cn("absolute z-30 mt-1 rounded-xl border border-zinc-200 bg-white p-2 shadow-xl", wide ? "w-[min(26rem,calc(100vw-2rem))]" : "w-60", end ? "end-0" : "start-0")}
         >
-          {children}
+          {typeof children === "function" ? children(() => setOpen(false)) : children}
         </div>
       ) : null}
     </div>
@@ -117,7 +119,7 @@ export function FilterButton({ rows, value, onChange }: {
   const set = FILTERS.filter(({ key }) => value[key]).length
   return (
     <>
-      <Drop icon={ListFilter} label={set ? t("Filter ({n})", { n: set }) : t("Filter")} on={set > 0}>
+      <Drop icon={Plus} label={set ? t("Filter ({n})", { n: set }) : t("Filter")} on={set > 0}>
         {offered.length ? (
           <div className="space-y-2 p-1">
             {offered.map(({ key, label }) => (
@@ -151,18 +153,17 @@ export function FilterButton({ rows, value, onChange }: {
 }
 
 /** Which columns the list shows. */
-export function DisplayButton({ tab, rental, hidden, onChange, iconOnly }: {
+export function DisplayButton({ tab, rental, hidden, onChange }: {
   tab: DeskTab
   rental: boolean
   hidden: ColumnKey[]
   onChange: (hidden: ColumnKey[]) => void
   /** little room: the icon alone */
-  iconOnly: boolean
 }) {
   const { t } = useT()
   return (
     <div className="hidden sm:block">
-      <Drop icon={SlidersHorizontal} label={t("Display")} iconOnly={iconOnly} end>
+      <Drop icon={SlidersHorizontal} label={t("Display")} end>
         {COLUMNS[tab].map((key) => (
           <label key={key} className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-zinc-50">
             <input
