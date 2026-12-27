@@ -6209,6 +6209,24 @@ Rooms ready from {time},Rooms ready from {time},الغرف جاهزة من {time
 rooms selected,rooms selected,,,,,screens/PublicBooking.tsx,,needs_translation
 Rooms selected ({n}),Rooms selected ({n}),,,,,screens/PublicBooking.tsx,n,needs_translation
 Rooms sold,Rooms sold,غرف مباعة,Habitaciones vendidas,Quartos vendidos,已售客房,screens/AuditPack.tsx; screens/Dashboard.tsx; screens/Owner.tsx,,translated
+a value of -10 means 10% off,a value of -10 means 10% off,القيمة ‎-10 تعني خصم 10%,un valor de -10 significa un 10 % de descuento,um valor de -10 significa 10% de desconto,值为 -10 表示优惠 10%,,,translated
+A name and its place in the order,A name and its place in the order,اسم وموضعه في الترتيب,Un nombre y su lugar en el orden,Um nome e o seu lugar na ordem,名称及其排列顺序,,,translated
+Add a floor · one floor,Add a floor · one floor,إضافة طابق · طابق واحد,Añadir una planta · una planta,Adicionar um andar · um andar,添加楼层 · 一个楼层,,,translated
+Add a room · one room,Add a room · one room,إضافة غرفة · غرفة واحدة,Añadir una habitación · una habitación,Adicionar um quarto · um quarto,添加客房 · 一间客房,,,translated
+Anything the housekeeper should know,Anything the housekeeper should know,أي شيء يجب أن يعرفه عامل التنظيف,Lo que deba saber el personal de limpieza,O que a equipa de limpeza deve saber,客房服务员需要知道的事项,,,translated
+Fill in the details,Fill in the details,أدخل التفاصيل,Rellena los datos,Preencha os dados,填写详细信息,,,translated
+"Roll-in shower, grab bars","Roll-in shower, grab bars",دش بلا عتبة، مقابض دعم,"Ducha accesible, barras de apoyo","Duche acessível, barras de apoio",无障碍淋浴、扶手,,,translated
+"Sellable plans (BAR, non-refundable, corporate, hourly day-use). Clear Disabled to publish a plan at booking; tick it to unpublish.","Sellable plans (BAR, non-refundable, corporate, hourly day-use). Clear Disabled to publish a plan at booking; tick it to unpublish.",خطط قابلة للبيع (BAR، غير قابلة للاسترداد، شركات، استخدام نهاري بالساعة). ألغِ تحديد «معطّل» لنشر الخطة عند الحجز؛ وحدّده لإلغاء نشرها.,"Planes a la venta (BAR, no reembolsable, empresa, uso diurno por horas). Desmarca Desactivado para publicar un plan en la reserva; márcalo para retirarlo.","Planos à venda (BAR, não reembolsável, empresa, uso diurno por hora). Desmarque Desativado para publicar um plano na reserva; marque para o retirar.",可销售的方案（BAR、不可退款、企业、日间按小时）。取消勾选“已停用”即可在预订时使用；勾选则下架。,,,translated
+Show {n} room,Show {n} room,عرض {n} غرفة,Mostrar {n} habitación,Mostrar {n} quarto,显示 {n} 间客房,,n,translated
+Show {n} rooms,Show {n} rooms,عرض {n} غرف,Mostrar {n} habitaciones,Mostrar {n} quartos,显示 {n} 间客房,,n,translated
+Showing {n} of {m} rooms,Showing {n} of {m} rooms,عرض {n} من {m} غرفة,Mostrando {n} de {m} habitaciones,A mostrar {n} de {m} quartos,显示 {m} 间客房中的 {n} 间,,n m,translated
+lower numbers come first,lower numbers come first,الأرقام الأصغر تأتي أولًا,los números más bajos van primero,os números mais baixos vêm primeiro,数字小的排在前面,,,translated
+{n} floor,{n} floor,{n} طابق,{n} planta,{n} andar,{n} 个楼层,,n,translated
+{n} floors,{n} floors,{n} طوابق,{n} plantas,{n} andares,{n} 个楼层,,n,translated
+{n} rate plan,{n} rate plan,{n} خطة أسعار,{n} plan de tarifas,{n} plano tarifário,{n} 个房价方案,,n,translated
+{n} rate plans,{n} rate plans,{n} خطط أسعار,{n} planes de tarifas,{n} planos tarifários,{n} 个房价方案,,n,translated
+{n} room type,{n} room type,{n} نوع غرف,{n} tipo de habitación,{n} tipo de quarto,{n} 种房型,,n,translated
+{n} room types,{n} room types,{n} أنواع غرف,{n} tipos de habitación,{n} tipos de quarto,{n} 种房型,,n,translated
 {n} overstay,{n} overstay,{n} تجاوز الإقامة,{n} con estancia excedida,{n} com estadia excedida,{n} 位超期未退,,n,translated
 {n} dirty,{n} dirty,{n} غير نظيفة,{n} sucias,{n} sujos,{n} 间待清洁,,n,translated
 By cleaner,By cleaner,حسب عامل النظافة,Por limpiador,Por camareira,按清洁员,,,translated
@@ -6227,6 +6245,26 @@ Damage,Damage,ضرر,Daños,Danos,损坏,,,translated
 Add to the bill,Add to the bill,إضافة إلى الفاتورة,Añadir a la cuenta,Adicionar à conta,加入账单,,,translated
 "Add the charge to the bill, or cancel it.","Add the charge to the bill, or cancel it.",أضف الرسم إلى الفاتورة أو ألغِه.,Añade el cargo a la cuenta o cancélalo.,Adicione a cobrança à conta ou cancele-a.,请将费用加入账单，或取消。,,,translated
 Assign cleaning,Assign cleaning,إسناد التنظيف,Asignar limpieza,Atribuir limpeza,分配清洁,,,translated
+(optional),(optional),(اختياري),(opcional),(opcional),（可选）,,,translated
+Create {n} unit,Create {n} unit,إنشاء {n} وحدة,Crear {n} unidad,Criar {n} unidade,创建 {n} 个单元,,n,translated
+Create {n} units,Create {n} units,إنشاء {n} وحدات,Crear {n} unidades,Criar {n} unidades,创建 {n} 个单元,,n,translated
+Create {n} room,Create {n} room,إنشاء {n} غرفة,Crear {n} habitación,Criar {n} quarto,创建 {n} 间客房,,n,translated
+{n} new,{n} new,{n} جديدة,{n} nuevas,{n} novos,{n} 个新增,,n,translated
+{n} skipped,{n} skipped,تم تخطي {n},{n} omitidas,{n} ignorados,跳过 {n} 个,,n,translated
+Numbers that already exist are left alone.,Numbers that already exist are left alone.,تُترك الأرقام الموجودة كما هي.,Los números que ya existen no se tocan.,Os números que já existem não são alterados.,已存在的号码保持不变。,,,translated
+Prefix,Prefix,البادئة,Prefijo,Prefixo,前缀,,,translated
+Skip numbers,Skip numbers,تخطي أرقام,Omitir números,Pular números,跳过号码,,,translated
+Put in front of every number.,Put in front of every number.,توضع قبل كل رقم.,Se pone delante de cada número.,Colocado antes de cada número.,加在每个号码前面。,,,translated
+Separated by commas.,Separated by commas.,مفصولة بفواصل.,Separados por comas.,Separados por vírgulas.,用逗号分隔。,,,translated
+Accessible room,Accessible room,غرفة مهيأة لذوي الإعاقة,Habitación accesible,Quarto acessível,无障碍客房,,,translated
+Choose a room type and the first and last number.,Choose a room type and the first and last number.,اختر نوع الغرفة والرقم الأول والأخير.,Elige un tipo de habitación y el primer y el último número.,Escolha um tipo de quarto e o primeiro e o último número.,选择房型以及起始和结束号码。,,,translated
+Will be created,Will be created,سيتم إنشاؤها,Se creará,Será criado,将创建,,,translated
+"Type a range, check the preview, then create","Type a range, check the preview, then create",اكتب نطاقًا، وراجع المعاينة، ثم أنشئ,"Escribe un rango, revisa la vista previa y crea","Digite um intervalo, confira a prévia e crie",输入范围，查看预览，然后创建,,,translated
+"A pattern, a preview, then create","A pattern, a preview, then create",نمط، ثم معاينة، ثم إنشاء,"Un patrón, una vista previa y crear","Um padrão, uma prévia e criar",先定格式，再预览，然后创建,,,translated
+Two floors have the same name.,Two floors have the same name.,يوجد طابقان بالاسم نفسه.,Dos plantas tienen el mismo nombre.,Dois andares têm o mesmo nome.,有两个楼层同名。,,,translated
+Edit any name or order before you create. Floors that already exist are left alone.,Edit any name or order before you create. Floors that already exist are left alone.,عدّل أي اسم أو ترتيب قبل الإنشاء. تُترك الطوابق الموجودة كما هي.,Cambia cualquier nombre u orden antes de crear. Las plantas que ya existen no se tocan.,Edite qualquer nome ou ordem antes de criar. Os andares que já existem não são alterados.,创建前可修改任何名称或顺序。已存在的楼层保持不变。,,,translated
+Show {n} result,Show {n} result,عرض {n} نتيجة,Mostrar {n} resultado,Mostrar {n} resultado,显示 {n} 条结果,,n,translated
+Show {n} results,Show {n} results,عرض {n} نتائج,Mostrar {n} resultados,Mostrar {n} resultados,显示 {n} 条结果,,n,translated
 Drag a stay to move it,Drag a stay to move it,اسحب الإقامة لنقلها,Arrastra una estancia para moverla,Arraste uma estadia para movê-la,拖动住宿即可移动,,,translated
 2 weeks,2 weeks,أسبوعان,2 semanas,2 semanas,两周,,,translated
 On hold,On hold,قيد الحجز المؤقت,En espera,Em espera,保留中,,,translated

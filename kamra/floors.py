@@ -86,12 +86,17 @@ def parse_range(start, end, prefix: str = "") -> list:
 @frappe.whitelist()
 @require_roles("Hotel Admin")
 def add_rooms(property: str, floor: str, room_type: str, start, end,
-              prefix: str = "", preview=0):
+              prefix: str = "", preview=0, skip: str = "",
+              housekeeping_status: str = "", accessible=0):
 	"""Create rooms start..end on a floor (numbers that already exist are
-	skipped). preview=1 only reports what would happen. Admin > Rooms >
-	Add rooms."""
+	skipped, and so are the ones listed in `skip`, "13, 14"). preview=1 only
+	reports what would happen. Admin > Rooms > Add rooms."""
 	assert_property_access(property)
-	numbers = parse_range(start, end, prefix)
+	prefix = (prefix or "").strip()
+	# "13" and "A-13" both leave out room A-13
+	left_out = {s.strip() for s in (skip or "").split(",") if s.strip()}
+	numbers = [n for n in parse_range(start, end, prefix)
+	           if n not in left_out and n.removeprefix(prefix) not in left_out]
 	if frappe.db.get_value("Room Type", room_type, "property") != property:
 		frappe.throw(_("Room type {0} does not belong to this property.").format(room_type))
 	have = set(frappe.get_all(
@@ -103,5 +108,8 @@ def add_rooms(property: str, floor: str, room_type: str, start, end,
 		for n in new:
 			frappe.get_doc({
 				"doctype": "Room", "property": property, "room_number": n,
-				"room_type": room_type, "floor": (floor or "").strip()}).insert()
+				"room_type": room_type, "floor": (floor or "").strip(),
+				"accessible": 1 if int(accessible or 0) else 0,
+				**({"housekeeping_status": housekeeping_status} if housekeeping_status else {}),
+			}).insert()
 	return {"create": new, "skipped": skipped, "created": 0 if int(preview) else len(new)}

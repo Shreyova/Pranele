@@ -10,7 +10,8 @@ import {
   type ReactNode,
 } from "react"
 import { useSearchParams } from "react-router-dom"
-import { ArrowDown, ArrowUp, ChevronDown, Columns3, Download, Eye, EyeOff, PencilLine, Search, Trash2, Check } from "lucide-react"
+import { ArrowDown, ArrowUp, ChevronDown, Columns3, Download, Ellipsis, Eye, EyeOff, PencilLine, Search, Trash2, Check } from "lucide-react"
+import { Drop } from "./DeskToolbar"
 import { FilterDrop, SortDrop } from "./ListControls"
 import { Sheet } from "./ui/sheet"
 import { call, getCurrentProperty } from "../lib/api"
@@ -59,6 +60,7 @@ import { HK_BADGE } from "../lib/hkTone"
 import {
   PrimaryAction,
   SelectBox,
+  SelectionBar,
   copySelectedAction,
   exportSelectedAction,
   runEach,
@@ -199,6 +201,12 @@ export interface FieldSpec {
   labels?: Record<string, string>
   /** readonly: shown as text, not as a box that can't be typed in */
   plain?: boolean
+  /** an example or a reminder inside the empty box */
+  placeholder?: string
+  /** select, link: what choosing nothing is called, instead of "-" */
+  emptyLabel?: string
+  /** a tick with the fields it opens, in one box: "head" is the tick, "body" what follows it */
+  box?: "head" | "body"
   /** what to say when a required field is empty, before asking the server */
   missing?: string
   /** On a saved record a change is stored straight away, and this is said. */
@@ -216,6 +224,13 @@ export interface ListWords {
   saved?: string
   /** after a field was set on several rows */
   updated?: [one: string, many: string]
+  /** the filter panel's heading, and its button with the number left */
+  filter?: string
+  results?: [one: string, many: string]
+  /** the add form's title, and the line under it (the edit form has it too) */
+  addTitle?: string
+  addHint?: string
+  formHint?: string
 }
 
 export interface ScreenConfig {
@@ -324,6 +339,8 @@ export interface ListLook {
     label: string
     /** what a rental calls it */
     rentalLabel?: string
+    /** its name in the Sort menu, when the heading is shorter */
+    sortLabel?: string
     /** the heading names the currency, so the cells need not */
     money?: boolean
     /** the columns it stands for */
@@ -545,7 +562,7 @@ function FieldInput(props: {
           value={String(value ?? "")}
           onChange={(e) => onChange(e.target.value)}
         >
-          <option value="">-</option>
+          <option value="">{spec.emptyLabel ? t(spec.emptyLabel) : "-"}</option>
           {masterOpts.map((o) => (
             <option key={o} value={o}>
               {t(o)}
@@ -560,7 +577,7 @@ function FieldInput(props: {
           value={String(value ?? "")}
           onChange={(e) => onChange(e.target.value)}
         >
-          <option value="">-</option>
+          <option value="">{spec.emptyLabel ? t(spec.emptyLabel) : "-"}</option>
           {/* a stored link this person may not list still shows */}
           {value && !(props.linkOptions[spec.linkDoctype ?? ""] ?? []).includes(String(value)) ? (
             <option value={String(value)}>{spec.labels?.[String(value)] ?? String(value)}</option>
@@ -667,6 +684,7 @@ function FieldInput(props: {
           <input
             className={inputCls}
             disabled={props.locked}
+            placeholder={spec.placeholder ? t(spec.placeholder) : undefined}
             list={suggests ? `masters-${spec.field}` : undefined}
             value={selected?.label ?? rawValue}
             onChange={(e) => {
@@ -728,6 +746,8 @@ export function ResourceScreen({
   openRow = null,
   refreshKey = 0,
   switcher,
+  note,
+  foot,
   viewActions,
   rental = false,
   readOnly = false,
@@ -753,6 +773,10 @@ export function ResourceScreen({
   /** With a look: the lists that share this page. One Filter and one Sort
    *  button then stand for the row of filters. */
   switcher?: ReactNode
+  /** With a switcher: how much there is, beside the title. */
+  note?: string
+  /** With a switcher: a line under the rows, from how many are shown. */
+  foot?: (shown: number) => string
   /** Buttons for the rows in view, before Export. */
   viewActions?: (rows: Row[]) => ReactNode
   rental?: boolean
@@ -864,11 +888,12 @@ export function ResourceScreen({
   useEffect(() => setPage(0), [debounced, filterVals, dateFrom, dateTo, onDay, sort])
 
   const newest = useRef(0)
-  const load = useCallback(() => {
+  /** The list's query with these filters picked. */
+  const queryOf = (picked: Record<string, string>) => {
     const filters: (string | number)[][] = []
     if (config.propertyScoped)
       filters.push(["property", "=", getCurrentProperty()])
-    for (const [field, val] of Object.entries(filterVals))
+    for (const [field, val] of Object.entries(picked))
       if (val) filters.push(choiceFilter(field, val))
     if (config.dateFilter?.field) {
       if (dateFrom) filters.push([config.dateFilter.field, ">=", dateFrom])
@@ -879,6 +904,10 @@ export function ResourceScreen({
       debounced && config.searchFields?.length
         ? config.searchFields.map((f) => [f, "like", `%${debounced}%`])
         : undefined
+    return { filters, orFilters }
+  }
+  const load = useCallback(() => {
+    const { filters, orFilters } = queryOf(filterVals)
     // an older answer that arrives late never replaces a newer one
     const mine = ++newest.current
     listResource(config.doctype, {
@@ -1260,17 +1289,51 @@ export function ResourceScreen({
     ? { tabIndex: 0, onKeyDown: onListKey, role: "group", "aria-label": t(config.title) }
     : {}
 
+  const columnTicks = config.columns.map((c) => (
+    <label
+      key={c.field}
+      className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-zinc-50"
+    >
+      <input
+        type="checkbox"
+        className="size-4 accent-brand-600"
+        checked={!hiddenCols.has(c.field)}
+        onChange={() => toggleCol(c.field)}
+      />
+      {t(c.label)}
+    </label>
+  ))
+  // lists that share a page: one row of controls, which the ticked rows' bar replaces
+  const joined = !!look && !!switcher
+  const actions = [exportSelectedAction<Row>(writeCsv), copySelectedAction<Row>(asTable), ...builtIn,
+    ...(typeof bulkActions === "function" ? bulkActions(load) : bulkActions)]
+  const primary = (
+    <PrimaryAction
+      selected={selectable && !joined ? selection.selected : []}
+      onClear={selection.clear}
+      actions={actions}
+      add={addButton}
+      topBar
+    />
+  )
+  const selecting = joined && selectable && selection.selected.length > 0
+
   // a list with its own look is the page itself, not a card on it
   const Box = look ? "div" : Card
   return (
     <Box>
-      {look && <PageTitle>{t(config.title)}</PageTitle>}
-      <CardHeader className={cn("flex-wrap gap-x-4 gap-y-2", look && "!px-0 !pt-0")}>
+      {look && (
+        <PageTitle>
+          {t(config.title)}
+          {note && <span className="ms-2 text-sm font-normal text-zinc-500 max-sm:hidden">{note}</span>}
+        </PageTitle>
+      )}
+      {joined && primary}
+      {joined ? null : <CardHeader className={cn("flex-wrap gap-x-4 gap-y-2", look && "!px-0 !pt-0")}>
         {/* the title and description take the room the buttons leave and wrap inside it, so a long description
             never squeezes the buttons (a button's label stays on one line); on a phone the buttons drop below */}
-        <div className={cn("min-w-0 flex-1", !look && "basis-56", !!switcher && "flex items-center gap-2 max-sm:basis-full")}>
+        <div className={cn("min-w-0 flex-1", !look && "basis-56")}>
           {look ? null : <CardTitle>{t(config.title)}</CardTitle>}
-          {switcher}
           {config.description && (look ? <InfoTip label={config.title}>{t(config.description)}</InfoTip> : (
             <p className="mt-0.5 text-xs text-zinc-400">{t(config.description)}</p>
           ))}
@@ -1300,20 +1363,7 @@ export function ResourceScreen({
             </button>
             {colsOpen && (
               <div className="absolute end-0 z-30 mt-1 w-56 rounded-xl border border-zinc-200 bg-white p-2 shadow-xl">
-                {config.columns.map((c) => (
-                  <label
-                    key={c.field}
-                    className="flex cursor-pointer items-center gap-2 rounded-lg px-2 py-1.5 text-sm hover:bg-zinc-50"
-                  >
-                    <input
-                      type="checkbox"
-                      className="size-4 accent-brand-600"
-                      checked={!hiddenCols.has(c.field)}
-                      onChange={() => toggleCol(c.field)}
-                    />
-                    {t(c.label)}
-                  </label>
-                ))}
+                {columnTicks}
                 <button
                   className="mt-1 w-full rounded-lg px-2 py-1 text-left text-xs text-zinc-400 hover:text-zinc-600"
                   onClick={() => setColsOpen(false)}
@@ -1323,19 +1373,18 @@ export function ResourceScreen({
               </div>
             )}
           </div>
-          <PrimaryAction
-            selected={selectable ? selection.selected : []}
-            onClear={selection.clear}
-            actions={[exportSelectedAction<Row>(writeCsv), copySelectedAction<Row>(asTable), ...builtIn,
-              ...(typeof bulkActions === "function" ? bulkActions(load) : bulkActions)]}
-            add={addButton}
-            topBar
-          />
+          {primary}
         </div>
-      </CardHeader>
+      </CardHeader>}
       <CardContent className={look && "!px-0"}>
         {error && !editing && <LoadFailedBanner error={error} onRetry={load} />}
+        {selecting ? (
+          <div className="mb-4">
+            <SelectionBar selected={selection.selected} onClear={selection.clear} actions={actions} />
+          </div>
+        ) : (
         <div className="mb-4 flex flex-wrap items-center gap-2 empty:hidden">
+            {joined && switcher}
             {config.fixedFilterChip && (
               <button type="button" onClick={config.fixedFilterChip.onClear}
                 className="rounded-full border border-brand-200 bg-brand-50 px-3 py-1 text-xs font-medium text-brand-800 hover:bg-brand-100">
@@ -1345,19 +1394,21 @@ export function ResourceScreen({
               </button>
             )}
             {config.searchFields?.length ? (
-              <div className="relative">
-                <Search className="pointer-events-none absolute left-2.5 top-2 size-4 text-zinc-400" />
+              <div className={cn("relative", joined && "min-w-48 flex-1")}>
+                <Search className={cn("pointer-events-none absolute start-2.5 size-4 text-zinc-400", joined ? "top-2.5" : "top-2")} />
                 <input
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder={t(words.search ?? "Search…")}
                   aria-label={t(words.search ?? "Search…")}
-                  className={cn(look ? "w-60" : "w-56", "rounded-lg border border-zinc-300 bg-white py-1.5 pl-8 pr-3 text-sm focus:outline-2 focus:outline-offset-1 focus:outline-brand-600")}
+                  className={cn(joined ? "h-9 w-full" : look ? "w-60" : "w-56", "rounded-lg border border-zinc-300 bg-white py-1.5 ps-8 pe-3 text-sm focus:outline-2 focus:outline-offset-1 focus:outline-brand-600")}
                 />
               </div>
             ) : null}
-            {look && switcher ? (
+            {joined ? (
               <FilterDrop
+                title={words.filter}
+                results={words.results}
                 filters={(config.filters ?? []).map((f) => ({
                   field: f.field,
                   label: f.label,
@@ -1367,12 +1418,24 @@ export function ResourceScreen({
                 }))}
                 value={filterVals}
                 onChange={setFilterVals}
+                count={(picked) => countResource(config.doctype, queryOf(picked))}
               >
                 <SortDrop
-                  choices={lookCells.filter((c) => c.sort).map((c) => ({ field: c.sort!, label: heading(c) }))}
+                  choices={lookCells.filter((c) => c.sort).map((c) => ({
+                    field: c.sort!, label: c.sortLabel && !rental ? t(c.sortLabel) : heading(c),
+                  }))}
                   value={sort}
                   onChange={setSort}
                 />
+                <Drop icon={Ellipsis} label={t("More")} iconOnly end>
+                  <button type="button" onClick={exportCsv} title={t("Download the current view as CSV (Excel-ready)")}
+                    className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-start text-sm hover:bg-zinc-50">
+                    <Download className="size-4 text-zinc-500" aria-hidden />
+                    {t("Export")}
+                  </button>
+                  <div className="mt-1 border-t border-zinc-100 px-2 pb-1 pt-2 text-xs font-medium text-zinc-500">{t("Columns")}</div>
+                  {columnTicks}
+                </Drop>
               </FilterDrop>
             ) : config.filters?.map((f) => f.multi && f.options ? (
               <MultiFilter
@@ -1451,6 +1514,7 @@ export function ResourceScreen({
               </div>
             )}
           </div>
+        )}
         {look && rows.length > 0 && (
           <ul className="divide-y divide-zinc-100 border-y border-zinc-100 text-sm sm:hidden">
             {rows.map((row, i) => (
@@ -1524,7 +1588,7 @@ export function ResourceScreen({
                 <tr
                   data-row={row.name}
                   aria-selected={onOpen ? row.name === openRow : undefined}
-                  className={cn("cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600", row.name === openRow ? "bg-brand-50" : "hover:bg-zinc-50",
+                  className={cn("cursor-pointer focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600", row.name === openRow || (joined && selection.isSelected(row)) ? "bg-brand-50" : "hover:bg-zinc-50",
                     row.name === savedRow && "bg-brand-50/60")}
                   onClick={() => openRecord(row)}
                   // no panel beside the list: each row is a stop, and Enter opens it
@@ -1617,6 +1681,7 @@ export function ResourceScreen({
             </tbody>
           </table>
         </div>
+        {foot && rows.length > 0 && <p className="mt-3 text-sm text-zinc-500">{foot(rows.length)}</p>}
         {pageSize > 0 && (page > 0 || rows.length >= pageSize) && (
           <div className="mt-3 flex items-center justify-between text-sm text-zinc-500">
             <span>
@@ -1657,13 +1722,13 @@ export function ResourceScreen({
           centered={config.formDialog}
           scrollKey={formResets}
           title={
-            editing === "new"
+            editing === "new" && words.addTitle ? t(words.addTitle) : editing === "new"
               ? (lang !== "en") ? t("New record in {section}", { section: t(config.title) }) : t("New {thing}", {
                   thing: t(look && config.recordName ? config.recordName : config.title.replace(/s$/, "")),
                 })
               : String((look && loaded?.[look.nameField]) || editing.name)
           }
-          description={(useDetail || look ? undefined : config.description ? t(config.description) : undefined)}
+          description={(joined ? t((editing === "new" ? words.addHint : undefined) ?? words.formHint ?? "") || undefined : useDetail || look ? undefined : config.description ? t(config.description) : undefined)}
           onClose={() => setEditing(null)}
           footer={
             useDetail ? undefined : (
@@ -1814,7 +1879,9 @@ export function ResourceScreen({
                       )}
                     </div>
                   ) : look && spec.type === "check" ? (
-                    <label className="flex cursor-pointer items-start gap-2.5 sm:col-span-2">
+                    <label className={cn("flex cursor-pointer items-start gap-2.5 sm:col-span-2",
+                      spec.box && "rounded-xl border border-zinc-200 p-3",
+                      spec.box && Number(draft[spec.field]) > 0 && "rounded-b-none border-b-0")}>
                       <span className="flex h-5 items-center">
                         <FieldInput
                           spec={spec}
@@ -1836,6 +1903,7 @@ export function ResourceScreen({
                       as={spec.type === "recipe" ? "div" : "label"}
                       className={
                         "block" +
+                        (spec.box === "body" ? " -mt-4 rounded-b-xl border border-t-0 border-zinc-200 px-3 pb-3" : "") +
                         (spec.type === "check" || spec.type === "tags" || spec.type === "recipe" || spec.fullRow
                           ? " sm:col-span-2"
                           : "")

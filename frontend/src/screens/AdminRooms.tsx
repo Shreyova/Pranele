@@ -2,28 +2,30 @@ import { useEffect, useState } from "react"
 import { Plus } from "lucide-react"
 
 import { ResourceScreen } from "../components/ResourceScreen"
-import { Sheet } from "../components/ui/sheet"
+import { AddPreview, fieldCls, Labelled } from "../components/AddPreview"
+import { Badge } from "../components/ui/badge"
 import { Button } from "../components/ui/button"
 import { call, getCurrentProperty } from "../lib/api"
 import { listResource, serverError } from "../lib/resource"
 import { useT } from "../lib/i18n"
 import { useRental } from "../lib/rental"
+import { cn } from "../lib/utils"
 import { roomsConfig } from "./configs"
-
-const inputCls =
-  "w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm " +
-  "focus:outline-2 focus:outline-offset-1 focus:outline-brand-600"
 
 type Plan = { create: string[]; skipped: string[]; created: number }
 type Opt = { value: string; label: string }
+const HK = ["Clean", "Dirty", "Inspected", "Ready", "Out of Order"]
 
-/** Add rooms: a floor, a number range and a room type, previewed first. */
+/** Several rooms: a floor, a room type and a run of numbers, with every room
+ *  it makes shown beside the form. */
 export function AddRooms({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
-  const { t } = useT()
+  const { t, tn } = useT()
   const rental = useRental()
   const [floors, setFloors] = useState<string[]>([])
   const [types, setTypes] = useState<Opt[]>([])
-  const [f, setF] = useState({ floor: "", start: "", end: "", prefix: "", room_type: "" })
+  const [f, setF] = useState({
+    floor: "", start: "", end: "", prefix: "", skip: "", room_type: "", housekeeping_status: "Clean", accessible: 0,
+  })
   const [plan, setPlan] = useState<Plan | null>(null)
   const [err, setErr] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -38,82 +40,137 @@ export function AddRooms({ onClose, onDone }: { onClose: () => void; onDone: () 
       orderBy: "room_type_name asc", limit: 200,
     }).then((r) => setTypes(r.map((x) => ({ value: String(x.name), label: String(x.room_type_name) }))))
   }, [property])
-  const set = (k: string, v: string) => {
+  const set = (k: keyof typeof f, v: string | number) => {
     setF((p) => ({ ...p, [k]: v }))
     setPlan(null)
   }
   const ready = f.start !== "" && f.end !== "" && f.room_type !== ""
-  async function run(preview: 0 | 1) {
+  // the preview follows the form, a moment after the last key
+  useEffect(() => {
+    if (!ready) {
+      setErr(null)
+      return
+    }
+    let on = true
+    const wait = window.setTimeout(() => {
+      call<Plan>("kamra.floors.add_rooms", { property, ...f, preview: 1 })
+        .then((r) => { if (on) { setPlan(r); setErr(null) } })
+        .catch((e) => { if (on) setErr(serverError(e)) })
+    }, 350)
+    return () => {
+      on = false
+      window.clearTimeout(wait)
+    }
+  }, [f, ready, property])
+  async function create() {
     setBusy(true)
     setErr(null)
     try {
-      const r = await call<Plan>("kamra.floors.add_rooms", { property, ...f, preview })
-      if (preview) setPlan(r)
-      else onDone()
+      await call<Plan>("kamra.floors.add_rooms", { property, ...f, preview: 0 })
+      onDone()
     } catch (e) {
       setErr(serverError(e))
     } finally {
       setBusy(false)
     }
   }
+  const n = plan?.create.length ?? 0
+  const typeName = types.find((o) => o.value === f.room_type)?.label ?? ""
+  const have = new Set(plan?.skipped)
+  const rooms = plan ? [...plan.create, ...plan.skipped].sort((a, b) => a.localeCompare(b, undefined, { numeric: true })) : []
+  const made = rental ? tn(n, "Create {n} unit", "Create {n} units") : tn(n, "Create {n} room", "Create {n} rooms")
   return (
-    <Sheet
-      title={t(rental ? "Add units" : "Add rooms")}
-      description={t("Create a run of rooms on one floor. Numbers that already exist are skipped.")}
+    <AddPreview
+      title={`${t(rental ? "Add a unit" : "Add a room")} · ${t(rental ? "Several units" : "Several rooms").toLocaleLowerCase()}`}
+      description={t("Type a range, check the preview, then create")}
+      error={err}
+      busy={busy}
       onClose={onClose}
-      footer={
-        <div className="flex justify-end gap-2">
-          <Button variant="outline" onClick={onClose}>{t("Cancel")}</Button>
-          <Button variant="outline" disabled={!ready || busy} onClick={() => run(1)}>{t("Preview")}</Button>
-          <Button disabled={!plan || !plan.create.length || busy} onClick={() => run(0)}>
-            {t("Create {n} rooms", { n: plan?.create.length ?? 0 })}
-          </Button>
+      onCreate={() => void create()}
+      create={{ label: made, ready: n > 0 }}
+      summary={plan ? t("Will create {n}", { n }) : ""}
+      badges={plan ? [
+        { text: t("{n} new", { n }), tone: "green" },
+        ...(plan.skipped.length ? [{ text: t("{n} skipped", { n: plan.skipped.length }), tone: "amber" as const }] : []),
+      ] : []}
+      note={t("Numbers that already exist are left alone.")}
+      preview={rooms.length ? (
+        <div className="max-h-80 overflow-y-auto rounded-xl border border-zinc-200">
+          <table className="w-full text-sm">
+            <thead className="sticky top-0 bg-white text-xs text-zinc-500">
+              <tr>
+                {[rental ? "Unit" : "Room", "Type", "Floor"].map((h) => (
+                  <th key={h} className="px-3 py-2 text-start font-medium">{t(h)}</th>
+                ))}
+                <th><span className="sr-only">{t("Status")}</span></th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-zinc-100 border-t border-zinc-100">
+              {rooms.map((r) => {
+                const old = have.has(r)
+                return (
+                  <tr key={r} className={old ? "text-zinc-500" : "text-zinc-800"}>
+                    <td className={cn("px-3 py-2 font-semibold", old && "line-through")}>{r}</td>
+                    <td className="px-3 py-2">{typeName}</td>
+                    <td className="px-3 py-2">{f.floor}</td>
+                    <td className="px-3 py-1.5 text-end">
+                      <Badge tone={old ? "amber" : "green"}>{t(old ? "Already exists" : "Will be created")}</Badge>
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
         </div>
-      }
-    >
-      <div className="grid gap-3">
-        {err && <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">{err}</div>}
-        <label className="text-sm">
-          <span className="mb-1 block text-zinc-600">{t("Floor")}</span>
-          <input list="add-rooms-floors" className={inputCls} value={f.floor}
-            onChange={(e) => set("floor", e.target.value)} />
-          <datalist id="add-rooms-floors">{floors.map((x) => <option key={x} value={x} />)}</datalist>
-        </label>
-        <label className="text-sm">
-          <span className="mb-1 block text-zinc-600">{t("Room type")}</span>
-          <select className={inputCls} value={f.room_type} onChange={(e) => set("room_type", e.target.value)}>
-            <option value="">-</option>
-            {types.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
-          </select>
-        </label>
-        <div className="grid grid-cols-3 gap-3">
-          <label className="text-sm">
-            <span className="mb-1 block text-zinc-600">{t("Prefix (optional)")}</span>
-            <input className={inputCls} value={f.prefix} onChange={(e) => set("prefix", e.target.value)} />
-          </label>
-          <label className="text-sm">
-            <span className="mb-1 block text-zinc-600">{t("From number")}</span>
-            <input type="number" className={inputCls} value={f.start} onChange={(e) => set("start", e.target.value)} />
-          </label>
-          <label className="text-sm">
-            <span className="mb-1 block text-zinc-600">{t("To number")}</span>
-            <input type="number" className={inputCls} value={f.end} onChange={(e) => set("end", e.target.value)} />
-          </label>
-        </div>
-        {plan && (
-          <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-3 text-sm">
-            <p className="font-medium">{t("Will create {n}", { n: plan.create.length })}</p>
-            <p className="text-zinc-600">{plan.create.join(", ") || "-"}</p>
-            {plan.skipped.length > 0 && (
-              <>
-                <p className="mt-2 font-medium">{t("Already exist, skipped: {n}", { n: plan.skipped.length })}</p>
-                <p className="text-zinc-600">{plan.skipped.join(", ")}</p>
-              </>
-            )}
+      ) : (
+        <p className="rounded-xl border border-dashed border-zinc-300 px-4 py-10 text-center text-sm text-zinc-500">
+          {t("Choose a room type and the first and last number.")}
+        </p>
+      )}
+      form={
+        <>
+          {!rental && (
+            <Labelled label="Floor" hint="Pick a floor, or add a new one.">
+              <input list="add-rooms-floors" className={fieldCls} value={f.floor}
+                onChange={(e) => set("floor", e.target.value)} />
+              <datalist id="add-rooms-floors">{floors.map((x) => <option key={x} value={x} />)}</datalist>
+            </Labelled>
+          )}
+          <Labelled label={rental ? "Unit type" : "Room type"} required>
+            <select className={fieldCls} value={f.room_type} onChange={(e) => set("room_type", e.target.value)}>
+              <option value="">-</option>
+              {types.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+            </select>
+          </Labelled>
+          <div className="grid grid-cols-2 gap-3">
+            <Labelled label="From" required>
+              <input type="number" className={fieldCls} value={f.start} onChange={(e) => set("start", e.target.value)} />
+            </Labelled>
+            <Labelled label="To" required>
+              <input type="number" className={fieldCls} value={f.end} onChange={(e) => set("end", e.target.value)} />
+            </Labelled>
+            <Labelled label="Prefix" optional hint="Put in front of every number.">
+              <input className={fieldCls} value={f.prefix} onChange={(e) => set("prefix", e.target.value)} />
+            </Labelled>
+            <Labelled label="Skip numbers" optional hint="Separated by commas.">
+              <input className={fieldCls} value={f.skip} onChange={(e) => set("skip", e.target.value)} />
+            </Labelled>
           </div>
-        )}
-      </div>
-    </Sheet>
+          <div className="grid grid-cols-2 items-end gap-3 rounded-xl border border-zinc-200 bg-zinc-50 p-3">
+            <Labelled label="Housekeeping status">
+              <select className={fieldCls} value={f.housekeeping_status} onChange={(e) => set("housekeeping_status", e.target.value)}>
+                {HK.map((s) => <option key={s} value={s}>{t(s)}</option>)}
+              </select>
+            </Labelled>
+            <label className="flex items-center gap-2 py-2 text-sm">
+              <input type="checkbox" className="size-4 accent-brand-600" checked={!!f.accessible}
+                onChange={(e) => set("accessible", e.target.checked ? 1 : 0)} />
+              {t("Accessible room")}
+            </label>
+          </div>
+        </>
+      }
+    />
   )
 }
 

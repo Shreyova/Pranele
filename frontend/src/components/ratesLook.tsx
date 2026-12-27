@@ -98,13 +98,21 @@ export const ratePlansLook: ListLook = {
   nameField: "rate_plan_name",
   fields: [],
   cells: [
-    named("rate_plan_name", "Name"),
+    {
+      ...named("rate_plan_name", "Name"),
+      fields: ["rate_plan_name", "is_default"],
+      render: (row, shows) => (
+        <>
+          {text(row.rate_plan_name)}
+          {shows("is_default") && on(row.is_default) ? <Badge className="ms-2 font-normal">{t("Default")}</Badge> : null}
+        </>
+      ),
+    },
     plain("code", "Code", (row) => <Badge>{text(row.code)}</Badge>),
-    plain("billing_basis", "Day-use", (row) => (row.billing_basis ? t(String(row.billing_basis)) : "-")),
+    plain("billing_basis", "Day-use billing", (row) => (row.billing_basis ? t(String(row.billing_basis)) : "-")),
     plain("modifier_type", "Modifier", (row) => (row.modifier_type ? t(String(row.modifier_type)) : "-")),
     plain("modifier_value", "Value", (row) => change(row.modifier_type, row.modifier_value), { end: true, tone: "text-zinc-900" }),
-    plain("is_default", "Default", isDefault, { className: "whitespace-nowrap ps-6" }),
-    state,
+    { ...state, className: "whitespace-nowrap ps-6" },
   ],
   phone: (row, shows) => card(text(row.rate_plan_name), shows("disabled") && status(row), [
     shows("code") && <Badge>{text(row.code)}</Badge>,

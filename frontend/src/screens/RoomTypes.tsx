@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import { useNavigate, useOutletContext, useSearchParams } from "react-router-dom"
 
 import type { ShellContext } from "../AppShell"
+import { ListChecks, Tag } from "lucide-react"
 import { ListSwitch } from "../components/ListControls"
 import { ratePlansLook, roomTypesLook } from "../components/ratesLook"
 import { ResourceScreen, type ScreenConfig } from "../components/ResourceScreen"
@@ -21,7 +22,7 @@ const LINKS: LinkSpecs = { parent_room_type: { doctype: "Room Type", name: "room
  *  and the plans they are sold on. A revenue manager edits both; only an
  *  admin deletes a room type. */
 export default function RoomTypes() {
-  const { t } = useT()
+  const { t, tn } = useT()
   const navigate = useNavigate()
   const [params] = useSearchParams()
   const { allowed, roles, can } = useAuth()
@@ -67,10 +68,14 @@ export default function RoomTypes() {
           { label: t("Rate plan"), hint: t("A sellable plan, such as non-refundable"), onClick: () => navigate("/room-types?tab=plans&new=1") },
         ],
       } : undefined}
+      note={counts[doctype] === undefined ? undefined : plans
+        ? tn(counts[doctype], "{n} rate plan", "{n} rate plans")
+        : tn(counts[doctype], "{n} room type", "{n} room types")}
+      foot={(n) => (plans ? `${tn(n, "{n} rate plan", "{n} rate plans")} · ${t("a value of -10 means 10% off")}` : tn(n, "{n} room type", "{n} room types"))}
       switcher={hasPlans ? (
         <ListSwitch label={t("Room types and rates")} lists={[
-          { to: "/room-types", label: t("Room types"), count: counts["Room Type"] ?? null, current: !plans },
-          { to: "/room-types?tab=plans", label: t("Rate plans"), count: counts["Rate Plan"] ?? null, current: plans },
+          { to: "/room-types", label: t("Room types"), icon: Tag, count: counts["Room Type"] ?? null, current: !plans },
+          { to: "/room-types?tab=plans", label: t("Rate plans"), icon: ListChecks, count: counts["Rate Plan"] ?? null, current: plans },
         ]} />
       ) : <span />}
     />

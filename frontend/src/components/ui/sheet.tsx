@@ -24,10 +24,13 @@ export function Sheet(props: {
   /** Beside the title, e.g. the guest's avatar. With it a centred sheet is a compact task
    *  popup: 680px wide, with a small title and a white body. */
   lead?: React.ReactNode
+  /** The compact task popup without anything beside its title. */
+  compact?: boolean
   /** Changing it scrolls the body back to the top (a form that was cleared for the next record). */
   scrollKey?: number
 }) {
   useUILanguage()
+  const compact = props.compact || !!props.lead
   // Escape does what the X does now, not what it did when the sheet opened
   const close = useRef(props.onClose)
   close.current = props.onClose
@@ -75,7 +78,7 @@ export function Sheet(props: {
             // centred with margins, not a transform: a transform would trap the
             // dialogs and cameras opened from inside it within its own box
             ? "absolute inset-0 m-auto flex h-fit max-h-[90vh] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl animate-fade-in " +
-              (props.lead ? (props.wide ? "w-[min(880px,94%)]" : "w-[min(680px,94%)]") : "w-[min(720px,94%)]")
+              (compact ? (props.wide ? "w-[min(880px,94%)]" : "w-[min(680px,94%)]") : "w-[min(720px,94%)]")
             : props.wide
             ? "absolute inset-y-0 right-0 flex w-full flex-col bg-white shadow-2xl animate-sheet-in md:w-2/3"
             : props.medium
@@ -83,14 +86,14 @@ export function Sheet(props: {
               : "absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-white shadow-2xl animate-sheet-in"
         )}
       >
-        <div className={props.lead
+        <div className={compact
           ? "flex items-center gap-3 border-b border-zinc-100 px-5 py-3"
           : "flex items-start justify-between border-b border-zinc-100 px-6 py-4"}>
           {props.lead}
-          <div className={props.lead ? "min-w-0 flex-1" : undefined}>
-            <h2 className={props.lead ? "truncate text-[15px] font-semibold" : "text-lg font-semibold"}>{props.title}</h2>
+          <div className={compact ? "min-w-0 flex-1" : undefined}>
+            <h2 className={compact ? "truncate text-[15px] font-semibold" : "text-lg font-semibold"}>{props.title}</h2>
             {props.description && (
-              <p className={props.lead ? "text-xs text-zinc-500" : "mt-0.5 text-sm text-zinc-500"}>
+              <p className={compact ? "text-xs text-zinc-500" : "mt-0.5 text-sm text-zinc-500"}>
                 {props.description}
               </p>
             )}
@@ -104,7 +107,7 @@ export function Sheet(props: {
           ref={body}
           className={
             props.centered
-              ? cn("flex-1 overflow-y-auto px-5 py-4", !props.lead && "bg-zinc-50")
+              ? cn("flex-1 overflow-y-auto px-5 py-4", !compact && "bg-zinc-50")
               : "flex-1 overflow-y-auto px-6 py-5"
           }
         >
@@ -112,7 +115,7 @@ export function Sheet(props: {
         </div>
 
         {props.footer && (
-          <div className={props.lead ? "border-t border-zinc-100 bg-zinc-50 px-5 py-3" : "border-t border-zinc-100 bg-zinc-50 px-6 py-4"}>
+          <div className={compact ? "border-t border-zinc-100 bg-zinc-50 px-5 py-3" : "border-t border-zinc-100 bg-zinc-50 px-6 py-4"}>
             {props.footer}
           </div>
         )}

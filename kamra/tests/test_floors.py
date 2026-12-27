@@ -124,6 +124,18 @@ class TestFloors(AuditTestCase):
 		p = floors.add_rooms(PROP_A, "G", self.rt, 1, 2, prefix="V", preview=1)
 		self.assertEqual(p["create"], ["V1", "V2"])
 
+	def test_add_rooms_skips_the_listed_numbers_and_sets_the_details(self):
+		done = floors.add_rooms(
+			PROP_A, "3", self.rt, 311, 315, prefix="S-", skip="313, S-314",
+			housekeeping_status="Dirty", accessible=1)
+		self.assertEqual(done["create"], ["S-311", "S-312", "S-315"])
+		room = frappe.db.get_value(
+			"Room", {"property": PROP_A, "room_number": "S-311"},
+			["housekeeping_status", "accessible"], as_dict=True)
+		self.assertEqual((room.housekeeping_status, room.accessible), ("Dirty", 1))
+		# a list that leaves nothing makes nothing
+		self.assertEqual(floors.add_rooms(PROP_A, "3", self.rt, 320, 320, skip="320")["created"], 0)
+
 	def test_add_rooms_bad_input(self):
 		with self.assertRaises(frappe.ValidationError):
 			floors.add_rooms(PROP_A, "2", self.rt, 210, 201)
