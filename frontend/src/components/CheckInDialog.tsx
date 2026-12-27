@@ -1,17 +1,13 @@
 import { useCallback, useEffect, useRef, useState, type FocusEvent, type ReactNode } from "react"
 import {
-  Banknote,
   Check,
   ChevronDown,
   CircleCheck,
   Clock,
-  CreditCard,
   KeyRound,
-  Landmark,
   Loader2,
   MessageCircle,
   Printer,
-  QrCode,
   ShieldAlert,
   ShieldCheck,
   Star,
@@ -23,6 +19,8 @@ import { toFullPath } from "../lib/routing"
 import { fmtMoney, sellsAlcohol, useLocale } from "../lib/money"
 import { useCashierAuth } from "../lib/cashierAuth"
 import { cardArgs, cardProblem, isCard } from "../lib/cardNetwork"
+import { shortDay, staySpan } from "../lib/staySpan"
+import { PayModeSwitch } from "./PayModeSwitch"
 import { uiDateLocale, useT, t as translateUI, useUILanguage } from "../lib/i18n"
 import { pushDone } from "../lib/notifications"
 import { useRental } from "../lib/rental"
@@ -423,14 +421,6 @@ function Row(props: { label: string; value: ReactNode; paid?: boolean }) {
     </div>
   )
 }
-
-const MODE_ICON: Record<string, typeof Clock> = {
-  UPI: QrCode, Cash: Banknote, Card: CreditCard, "Bank Transfer": Landmark,
-}
-/** The desk's everyday ways to pay first, then the property's others. */
-const EVERYDAY = ["UPI", "Cash", "Card"]
-const byUse = (modes: string[]) =>
-  [...EVERYDAY.filter((m) => modes.includes(m)), ...modes.filter((m) => !EVERYDAY.includes(m))]
 
 /** How many room cards show before "Show all": one row. */
 const FIRST_ROOMS = 3
@@ -1346,31 +1336,12 @@ export default function CheckInDialog(props: {
                     </dl>
                     {canPay && (
                       <div className="space-y-3">
-                        <div role="radiogroup" aria-label={t("Payment mode")} className="flex flex-wrap gap-0.5 rounded-lg bg-zinc-100 p-0.5">
-                          {["", ...byUse(loc.payment_modes)].map((m) => {
-                            const Icon = m ? MODE_ICON[m] : Clock
-                            return (
-                            <button
-                              key={m}
-                              type="button"
-                              role="radio"
-                              aria-checked={payMode === m}
-                              onClick={() => {
-                                touched.current = true
-                                setPayMode(m)
-                                if (m && !payMode) setPayAmount(String(balance))
-                              }}
-                              className={cn(
-                                "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium",
-                                payMode === m ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-600 hover:text-zinc-900",
-                              )}
-                            >
-                              {Icon && <Icon className="size-3.5" aria-hidden />}
-                              {m ? t(m) : t("At check-out")}
-                            </button>
-                            )
-                          })}
-                        </div>
+                        <PayModeSwitch modes={loc.payment_modes} value={payMode} later={t("At check-out")}
+                          onChange={(m) => {
+                            touched.current = true
+                            setPayMode(m)
+                            if (m && !payMode) setPayAmount(String(balance))
+                          }} />
                         {payMode && (
                           <>
                             <TillCard till={flow.till} onOpened={load} purpose={t("to take the payment")} />
@@ -1830,17 +1801,6 @@ function StayInfoCard({ flow }: { flow: Flow }) {
     </div>
   )
 }
-
-/** "Sun 20 → Tue 22 Dec"; the month shows on both days when it changes. */
-function staySpan(from: string, to: string) {
-  const weekday = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString(uiDateLocale(undefined), { weekday: "short" })
-  const start = from.slice(0, 7) === to.slice(0, 7) ? String(Number(from.slice(8))) : shortDay(from)
-  return `${weekday(from)} ${start} → ${weekday(to)} ${shortDay(to)}`
-}
-
-/** "22 Dec" */
-const shortDay = (d: string) =>
-  d ? `${Number(d.slice(8))} ${new Date(`${d}T00:00:00`).toLocaleDateString(uiDateLocale(undefined), { month: "short" })}` : ""
 
 /** Can the guest go in now, or when: "ready now", "ready by 1:30 PM", or the
  *  room's status. The day is added unless it is today. */

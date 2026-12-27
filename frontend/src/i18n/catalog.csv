@@ -5245,6 +5245,9 @@ Paid out,Paid out,مدفوع للخارج,Egreso de caja,Pago,现金支出,scree
 Paid Out,Paid Out,مدفوع للخارج,Salida de efectivo,Pago,现金支出,,,translated
 Paid outs,Paid outs,مدفوعات للخارج,Egresos de caja,Pagamentos,现金支出,screens/CashierShiftReport.tsx; screens/CashierTill.tsx; screens/ManagementBooks.tsx,,translated
 Paid so far,Paid so far,المدفوع حتى الآن,Pagado hasta ahora,Pago até agora,已付金额,components/CheckInDialog.tsx; components/GroupControl.tsx,,translated
+Pay with,Pay with,الدفع بواسطة,Pagar con,Pagar com,付款方式,,,translated
+To pay,To pay,المطلوب دفعه,Por pagar,A pagar,应付,,,translated
+Bill to a company instead,Bill to a company instead,تحميل الفاتورة على شركة بدلاً من ذلك,Facturar a una empresa,Faturar para uma empresa,改为由公司付款,,,translated
 Paid so far {paid}.,Paid so far {paid}.,المدفوع حتى الآن {paid}.,Pagado hasta ahora: {paid}.,Pago até agora: {paid}.,已付 {paid}。,components/StayRates.tsx,paid,translated
 Paid so far {paid}. Still to pay after this change: {balance}.,Paid so far {paid}. Still to pay after this change: {balance}.,المدفوع حتى الآن {paid}. المتبقي للدفع بعد هذا التغيير: {balance}.,Pagado hasta ahora: {paid}. Pendiente de pago tras este cambio: {balance}.,Pago até agora: {paid}. A pagar após esta alteração: {balance}.,已付 {paid}。此次修改后仍需支付：{balance}。,components/StayRates.tsx,paid balance,translated
 Paid so far {paid}. The guest is {credit} in credit after this change.,Paid so far {paid}. The guest is {credit} in credit after this change.,المدفوع حتى الآن {paid}. سيكون للنزيل رصيد دائن {credit} بعد هذا التغيير.,"Pagado hasta ahora: {paid}. Tras este cambio, el huésped tendrá {credit} a favor.","Pago até agora: {paid}. Após esta alteração, o hóspede fica com {credit} de crédito.",已付 {paid}。此次修改后宾客有 {credit} 贷方余额。,components/StayRates.tsx,paid credit,translated

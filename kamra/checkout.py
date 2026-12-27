@@ -572,6 +572,7 @@ def _checkout_context(reservation: str) -> dict:
 				        "description": c.description,
 				        "posting_date": str(c.posting_date or ""),
 				        "amount": flt(c.amount), "gst_amount": flt(c.gst_amount),
+				        "gst_rate": flt(c.gst_rate),
 				        "is_alcohol": 1 if c.get("is_alcohol") else 0,
 				        "group": grp, "folio": doc.name,
 				        "folio_type": doc.folio_type or "Guest",
