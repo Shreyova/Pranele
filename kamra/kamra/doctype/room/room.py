@@ -3,6 +3,7 @@
 
 import frappe
 from frappe import _
+from frappe.model.delete_doc import check_if_doc_is_dynamically_linked, check_if_doc_is_linked
 from frappe.model.document import Document
 
 
@@ -39,6 +40,39 @@ class Room(Document):
 			return
 		from kamra.siu.units import sync_individual_siu_room_type
 		sync_individual_siu_room_type(self.name)
+
+	def on_trash(self):
+		"""A room nothing has used yet takes its own set-up records with it,
+		so one added by mistake can be deleted. For any other room they stay,
+		and the delete is refused with the record that uses it."""
+		frappe.db.savepoint("room_delete")
+		try:
+			units = self.detach_set_up()
+			check_if_doc_is_linked(self)
+			check_if_doc_is_dynamically_linked(self)
+			for unit in units:
+				# refused as well when a booking was ever made on the unit
+				frappe.delete_doc("Sellable Unit", unit, ignore_permissions=True)
+		except frappe.LinkExistsError:
+			frappe.db.rollback(save_point="room_delete")
+			raise
+
+	def detach_set_up(self):
+		"""Take the room off the connecting door and its sellable units.
+		Returns the units that were only for this room."""
+		frappe.db.set_value("Room", {"connects_to": self.name}, "connects_to", None)
+		own = []
+		for name in frappe.get_all("Sellable Unit Room", filters={"room": self.name},
+				pluck="parent", distinct=True):
+			unit = frappe.get_doc("Sellable Unit", name)
+			if unit.unit_kind == "whole_property":
+				# the villa is still sold, with the rooms it has left
+				unit.set("physical_rooms", [r for r in unit.physical_rooms if r.room != self.name])
+				unit.save(ignore_permissions=True)
+			elif unit.unit_kind == "individual" and len(unit.physical_rooms) == 1:
+				frappe.db.delete("Sellable Unit Room", {"parent": name})
+				own.append(name)
+		return own
 
 	def sync_connecting_room(self):
 		"""The connecting door goes both ways: link the partner back, and
