@@ -266,10 +266,23 @@ def _billing(res) -> dict:
 		"group_booking": res.get("group_booking"), "group_name": group_name,
 		"group_master_folio": master,
 		"stay_total": total, "advance_paid": paid, "balance_due": balance,
+		"paid_with": _paid_with(folio.name if folio else None, paid),
 		"options": list(PAYERS),
 		# an OTA that collected the room: its account can take the room
 		"ota_offer": _ota_offer(res) if payer == "OTA prepaid" else None,
 	}
+
+
+def _paid_with(folio: str | None, paid: float) -> dict | None:
+	"""How and when the money paid so far came in, when one payment is all of
+	it; several payments have no single answer."""
+	if not folio or paid <= 0:
+		return None
+	rows = frappe.get_all("Folio Payment", filters={"parent": folio, "parenttype": "Folio"},
+	                      fields=["mode", "posting_date", "amount"], limit=2)
+	if len(rows) != 1 or abs(flt(rows[0].amount) - paid) > 0.01:
+		return None
+	return {"mode": rows[0].mode, "date": str(rows[0].posting_date or "")}
 
 
 def _ota_key(name: str | None) -> str:
@@ -793,7 +806,8 @@ def _flow_payload(res, steps, ctx, guest) -> dict:
 		"pending_backfill": [
 			{"step": s["step_key"], "title": s["title"], "tip": s.get("tip") or ""}
 			for s in soft_pending(steps)],
-		"rooms": _free_rooms(res) if not res.room else [],
+		# the other free rooms too when one is assigned: the desk may swap it
+		"rooms": _free_rooms(res),
 		# what check_in will record as the arrival, by the same clock, and when
 		# the guest is due out: the agreed time, else the property's
 		"now": str(now_datetime().replace(microsecond=0)),

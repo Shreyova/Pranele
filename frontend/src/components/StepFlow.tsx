@@ -32,8 +32,16 @@ export function StepFlowFooter(props: {
    *  never leaves the desk guessing. */
   disabledReason?: string
   busy?: boolean
+  /** Normal-size buttons, for a popup; `start` moves up beside the reason, when there is one. */
+  compact?: boolean
+  /** Cancel beside the main button; `start` is then free for a note. */
+  onCancel?: () => void
+  cancelLabel?: string
+  continueIcon?: ReactNode
 }) {
   const { t } = useT()
+  const reason = props.continueDisabled && !props.busy ? props.disabledReason : undefined
+  const size = props.compact ? undefined : BIG
   return (
     <div className="flex w-full flex-col gap-2">
       {props.error ? (
@@ -41,32 +49,40 @@ export function StepFlowFooter(props: {
           {translate(props.error)}
         </p>
       ) : null}
-      {props.continueDisabled && props.disabledReason && !props.busy ? (
-        <p className="text-end text-xs text-zinc-500" data-testid="disabled-reason">
-          {translate(props.disabledReason)}
-        </p>
+      {reason ? (
+        <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
+          {props.compact && props.start}
+          <p className="ms-auto text-end text-xs text-zinc-500" data-testid="disabled-reason">
+            {translate(reason)}
+          </p>
+        </div>
       ) : null}
       <div className="flex flex-wrap items-center gap-2">
-        {props.start}
+        {!(props.compact && reason) && props.start}
         <div className="ms-auto flex flex-wrap items-center justify-end gap-2">
+          {props.onCancel && (
+            <Button variant="ghost" className={size} disabled={props.busy} onClick={props.onCancel}>
+              {props.cancelLabel}
+            </Button>
+          )}
           {props.onBack && (
-            <Button variant="outline" className={BIG} disabled={props.busy} onClick={props.onBack}>
+            <Button variant="outline" className={size} disabled={props.busy} onClick={props.onBack}>
               <ArrowLeft className="size-4" aria-hidden />{t("Back")}
             </Button>
           )}
           {props.onSkip && (
-            <Button variant="ghost" className={BIG} disabled={props.busy} onClick={props.onSkip}>
+            <Button variant="ghost" className={size} disabled={props.busy} onClick={props.onSkip}>
               {t("Skip")}
             </Button>
           )}
           {props.onSecondary && (
-            <Button variant="soft" className={BIG} disabled={props.busy || props.secondaryDisabled} onClick={props.onSecondary}>
+            <Button variant="soft" className={size} disabled={props.busy || props.secondaryDisabled} onClick={props.onSecondary}>
               {props.secondaryLabel}
             </Button>
           )}
           {props.onContinue && (
-            <Button className={BIG} disabled={props.busy || props.continueDisabled} onClick={props.onContinue}>
-              {props.continueLabel ?? t("Continue")}
+            <Button className={size} disabled={props.busy || props.continueDisabled} onClick={props.onContinue}>
+              {props.continueIcon}{props.continueLabel ?? t("Continue")}
             </Button>
           )}
         </div>

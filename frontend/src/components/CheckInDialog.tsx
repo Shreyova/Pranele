@@ -1,12 +1,19 @@
 import { useCallback, useEffect, useRef, useState, type FocusEvent, type ReactNode } from "react"
 import {
+  Banknote,
   Check,
   ChevronDown,
   CircleCheck,
+  Clock,
+  CreditCard,
   KeyRound,
+  Landmark,
   Loader2,
   MessageCircle,
   Printer,
+  QrCode,
+  ShieldAlert,
+  ShieldCheck,
   Star,
   Wifi,
 } from "lucide-react"
@@ -21,8 +28,10 @@ import { pushDone } from "../lib/notifications"
 import { useRental } from "../lib/rental"
 import { isMaskedContact } from "../lib/phone"
 import { arrivalTime } from "../lib/timeChoices"
+import { nightsBetween } from "../lib/stay"
 import { cn } from "../lib/utils"
 import { Button } from "./ui/button"
+import { Avatar } from "./ui/avatar"
 import { Badge } from "./ui/badge"
 import { Sheet } from "./ui/sheet"
 import { IdDocumentField } from "./IdDocumentField"
@@ -30,8 +39,7 @@ import CheckInGuests, { type GuestOccupant } from "./CheckInGuests"
 import NationalityList from "./NationalityList"
 import OtaAccountOffer, { type OtaOffer } from "./OtaAccountOffer"
 import { normalizeNationality } from "../lib/nationalities"
-import { ROOM_STEP, guestPays, holdsCheckIn, settled, sheetParts, takingNow } from "../lib/checkinSheet"
-import { stayDates } from "./EnquiryClashWarning"
+import { MAIN_PARTS, ROOM_STEP, guestPays, holdsCheckIn, settled, sheetParts, takingNow } from "../lib/checkinSheet"
 import type { IdRead } from "./IdScan"
 import { CardNetworkPicker } from "./CardNetworkPicker"
 import { SignaturePad } from "./SignaturePad"
@@ -40,15 +48,13 @@ import SecurityDepositPanel, { type SecurityDepositState } from "./SecurityDepos
 import RoomChangeDialog from "./RoomChangeDialog"
 import TillCard, { type TillState } from "./TillCard"
 import { StepFlowFooter } from "./StepFlow"
-import { HK_TONE } from "../lib/hkTone"
 
 
-/* Check-in on one sheet: the guest, the room and the payment, then every
-   other step (Settings > Front desk > Check-in steps) under More, in the
-   property's order. One button at the bottom saves them all, takes the
-   payment and checks the guest in. A section with nothing left to do starts
-   folded to one line. Only the room blocks check-in; the rest can be
-   finished later. */
+/* Check-in in one popup: the guest, the room and the payment, always open,
+   then every other step (Settings > Front desk > Check-in steps) under
+   More, in the property's order. One button at the bottom saves them all,
+   takes the payment and checks the guest in. Only the room blocks check-in;
+   the rest can be finished later. */
 
 type StepState = "done" | "skipped" | "todo" | "blocked"
 
@@ -167,6 +173,8 @@ interface Flow {
     group_name: string | null
     stay_total: number
     advance_paid: number
+    /** set when one payment is all of advance_paid */
+    paid_with: { mode: string; date: string } | null
     balance_due: number
     options: string[]
     /** the OTA collected the room and no company is set: bill the room to its account */
@@ -300,8 +308,9 @@ const PAYER_LABEL: Record<string, string> = {
 
 /** Not a section of its own: the keys sit with the room. */
 const NOT_SECTIONS = new Set(["keys"])
-/** Good to do, never a must: they start folded, so the sheet stays short. */
-const START_FOLDED = new Set(["stay_info", "guest_requests"])
+/** Good to do, never a must: they start folded, so the sheet stays short and
+ *  an optional deposit does not ask for the till. */
+const START_FOLDED = new Set(["stay_info", "guest_requests", "security_deposit"])
 
 const REQUEST_LABEL: Record<string, string> = {
   extra_bed: translate("Extra bed"),
@@ -312,8 +321,6 @@ const REQUEST_LABEL: Record<string, string> = {
 }
 /** Logged as the reason of a step left open. */
 const LATER = "Backfill after check-in"
-
-const hkTone: Record<string, string> = HK_TONE
 
 const inputCls =
   "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-base sm:text-sm " +
@@ -387,17 +394,20 @@ function Section(props: {
           aria-hidden
           className={cn(
             "flex size-5 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
-            props.done ? "bg-emerald-500 text-white" : "bg-zinc-100 text-zinc-600",
+            props.done ? "bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/20" : "bg-brand-50 text-brand-700",
           )}
         >
           {props.done ? <Check className="size-3" /> : props.n ?? <span className="size-1.5 rounded-full bg-zinc-400" />}
         </span>
         <h3 className="shrink-0 text-sm font-semibold text-zinc-900">{props.title}</h3>
         <span className="ms-auto min-w-0 truncate text-end text-sm text-zinc-500">{props.status}</span>
-        <ChevronDown
-          aria-hidden
-          className={cn("size-4 shrink-0 text-zinc-400 transition-transform", props.open && "rotate-180")}
-        />
+        {/* the main parts stay open, so only a step under More shows that it folds */}
+        {props.n == null && (
+          <ChevronDown
+            aria-hidden
+            className={cn("size-4 shrink-0 text-zinc-400 transition-transform", props.open && "rotate-180")}
+          />
+        )}
       </button>
       {/* folded, not removed: what was typed or signed inside stays */}
       <div className={cn("space-y-3 px-4 pb-4", !props.open && "hidden")}>{props.children}</div>
@@ -405,17 +415,26 @@ function Section(props: {
   )
 }
 
-function Row(props: { label: string; value: React.ReactNode; strong?: boolean }) {
-  useUILanguage()
+function Row(props: { label: string; value: ReactNode; paid?: boolean }) {
   return (
-    <div className="flex items-baseline justify-between gap-3 py-1.5">
-      <dt className="text-sm text-zinc-500">{translateUI(props.label)}</dt>
-      <dd className={cn("text-end text-sm tabular-nums", props.strong && "font-semibold text-zinc-900")}>
-        {props.value}
-      </dd>
+    <div className="flex items-baseline justify-between gap-3 text-sm">
+      <dt className="text-zinc-500">{props.label}</dt>
+      <dd className={cn("text-end tabular-nums", props.paid ? "text-emerald-700" : "text-zinc-900")}>{props.value}</dd>
     </div>
   )
 }
+
+const MODE_ICON: Record<string, typeof Clock> = {
+  UPI: QrCode, Cash: Banknote, Card: CreditCard, "Bank Transfer": Landmark,
+}
+/** The desk's everyday ways to pay first, then the property's others. */
+const EVERYDAY = ["UPI", "Cash", "Card"]
+const byUse = (modes: string[]) =>
+  [...EVERYDAY.filter((m) => modes.includes(m)), ...modes.filter((m) => !EVERYDAY.includes(m))]
+
+/** How many room cards show before "Show all": one row. */
+const FIRST_ROOMS = 3
+const READY = new Set(["Clean", "Inspected", "Ready"])
 
 export default function CheckInDialog(props: {
   reservation: string
@@ -454,6 +473,10 @@ export default function CheckInDialog(props: {
   const [ticked, setTicked] = useState<Record<string, boolean>>({})
   const [open, setOpen] = useState<Record<string, boolean>>({})
   const [moreOpen, setMoreOpen] = useState(false)
+  // the ID details and the other guests, under the guest's name and phone
+  const [guestsOpen, setGuestsOpen] = useState(false)
+  const [allRooms, setAllRooms] = useState(false)
+  const [keysOpen, setKeysOpen] = useState(false)
   // what the guest pays now; no mode = at check-out
   const [payMode, setPayMode] = useState("")
   const [payAmount, setPayAmount] = useState("")
@@ -517,7 +540,11 @@ export default function CheckInDialog(props: {
       setAllowCharges(f.records.room_charges ? f.room_charges.allowed : !f.room_charges.recommend_block)
       // a hotel hands keys over at every check-in; a rental often has none
       setGiveKeys(f.keys.count > 0 || (!rental && f.reservation.status !== "Checked In"))
-      setOpen(Object.fromEntries(f.steps.map((s) => [s.step_key, !settled(f, s) && !START_FOLDED.has(s.step_key)])))
+      setOpen(Object.fromEntries(f.steps.map((s) => [
+        s.step_key, MAIN_PARTS.includes(s.step_key) || (!settled(f, s) && !START_FOLDED.has(s.step_key)),
+      ])))
+      // a foreign guest's visa and an ID that ran out must not be missed
+      setGuestsOpen((f.guest.foreign && !f.guest.visa_number) || f.guest.id_status === "expired")
     } catch (e) {
       setError(
         (e as { status?: number }).status === 403
@@ -690,6 +717,7 @@ export default function CheckInDialog(props: {
         setError(e instanceof Error && !(e as { status?: number }).status ? e.message : serverError(e))
         setOpen((o) => ({ ...o, [s.step_key]: true }))
         if (parts.more.includes(s)) setMoreOpen(true)
+        if (s.step_key === "guest_ids") setGuestsOpen(true)
         document.getElementById(`ci-${s.step_key}`)?.scrollIntoView({ block: "nearest", behavior: "smooth" })
         return false
       }
@@ -789,13 +817,26 @@ export default function CheckInDialog(props: {
   const r = flow?.reservation
   const title = r ? t("Check in {name}", { name: r.guest_name }) : t("Check in")
   const description = r
-    ? `${flow?.room.room_type_name ?? ""} · ${stayDates(r.check_in_date, r.check_out_date)} · ${tn(r.adults, "{n} adult", "{n} adults")}${r.children ? ` + ${r.children}` : ""}`
+    ? [
+        staySpan(r.check_in_date, r.check_out_date),
+        tn(nightsBetween(r.check_in_date, r.check_out_date), "{n} night", "{n} nights"),
+        tn(r.adults, "{n} adult", "{n} adults") + (r.children ? `, ${tn(r.children, "{n} child", "{n} children")}` : ""),
+      ].join(" · ")
     : undefined
+  const lead = <Avatar name={r?.guest_name ?? ""} className="size-7 text-[11px]" />
+  // the guest's own room first, then the other free rooms of its type
+  const mine: Room | null = flow?.room.room
+    ? { name: flow.room.room, room_number: flow.room.room_number ?? "",
+        housekeeping_status: flow.room.housekeeping_status ?? "", ready_by: flow.room.ready_by }
+    : null
+  const choices = [...(mine ? [mine] : []), ...(r?.status === "Confirmed" ? flow?.rooms ?? [] : [])]
+  const chosen = choices.find((x) => x.name === (room || mine?.name))
 
   if (finished && flow) {
     return (
       <Sheet
-        medium
+        centered
+        lead={lead}
         title={translateUI(title)}
         description={translateUI(description)}
         onClose={props.onDone}
@@ -858,16 +899,15 @@ export default function CheckInDialog(props: {
     if (!flow) return null
     switch (s.step_key) {
       case "guest_ids":
-        return flow.ids.ok
-          ? [flow.guest.id_type ? t(flow.guest.id_type) : "", flow.guest.id_number].filter(Boolean).join(" ") ||
-              t("Photo on file")
-          : <span className="text-amber-700">{t("ID missing")}</span>
+        return flow.ids.online ? (
+          <Badge tone="green" title={when(flow.ids.precheckin_on)}>{t("From pre-check-in")}</Badge>
+        ) : null
       case "billing_check":
         return balance > 0
           ? <b className="font-semibold tabular-nums text-zinc-900">{t("{amount} due", { amount: fmtMoney(balance) })}</b>
           : t("Paid")
       case ROOM_STEP:
-        return roomNumber ? <b className="font-semibold text-zinc-900">{roomNumber}</b> : null
+        return roomNumber && !(open[ROOM_STEP] ?? true) ? <b className="font-semibold text-zinc-900">{roomNumber}</b> : null
       case "security_deposit":
         return flow.deposit.satisfied ? null : t("Optional")
       case "registration_card":
@@ -882,7 +922,7 @@ export default function CheckInDialog(props: {
   /** One of the main guest's own fields. */
   const field = (k: "phone" | "email" | "nationality", label: string, type: string) => (
     <label className="block">
-      <span className="mb-1 block text-xs font-medium text-zinc-500">{label}</span>
+      <span className={cn("mb-1 block font-medium", k === "phone" ? "text-sm text-zinc-900" : "text-xs text-zinc-500")}>{label}</span>
       <input
         className={inputCls}
         type={type}
@@ -943,24 +983,20 @@ export default function CheckInDialog(props: {
 
   return (
     <Sheet
-      medium
+      centered
+      lead={lead}
       title={translateUI(title)}
       description={translateUI(description)}
       onClose={leave}
       footer={
         <StepFlowFooter
-          start={
-            <>
-              <Button variant="outline" disabled={busy} onClick={leave}>
-                {t("Close")}
-              </Button>
-              {!inHouse && (
-                <Button variant="ghost" disabled={busy || !flow} onClick={() => void saveAndClose()}>
-                  {t("Save for later")}
-                </Button>
-              )}
-            </>
-          }
+          compact
+          start={flow && !inHouse && !auditBlock ? (
+            <ArrivalTime key={flow.now} now={flow.now} checkOutDate={flow.reservation.check_out_date} checkOutBy={flow.check_out_by} />
+          ) : null}
+          cancelLabel={t("Cancel")}
+          onCancel={leave}
+          continueIcon={!busy && !inHouse && <KeyRound className="size-4" aria-hidden />}
           error={error}
           busy={busy || !flow}
           onContinue={() => void (inHouse ? saveAndClose() : confirm())}
@@ -988,9 +1024,7 @@ export default function CheckInDialog(props: {
                   : taking
                     ? t("Take {amount} and check in", { amount: fmtMoney(taking) })
                   : roomNumber
-                    ? rental
-                      ? t("Check in to {room}", { room: roomNumber })
-                      : t("Check in to room {room}", { room: roomNumber })
+                    ? t("Check in to {room}", { room: roomNumber })
                     : t("Check in")
           }
         />
@@ -1076,10 +1110,6 @@ export default function CheckInDialog(props: {
             </p>
           )}
 
-          {!inHouse && !auditBlock && (
-            <ArrivalTime key={flow.now} now={flow.now} checkOutDate={r.check_out_date} checkOutBy={flow.check_out_by} />
-          )}
-
           {(() => {
           const renderPart = (s: Step, n?: number) => {
             const own = !BUILT_IN[s.step_key]
@@ -1089,26 +1119,34 @@ export default function CheckInDialog(props: {
                 n={n}
                 id={s.step_key}
                 title={titleOf(s)}
-                done={s.state === "done" || settled(flow, s)}
+                done={settled(flow, s) || (s.state === "done" && s.step_key !== ROOM_STEP)}
                 status={statusOf(s)}
                 open={open[s.step_key] ?? true}
                 onToggle={() => setOpen((o) => ({ ...o, [s.step_key]: !(o[s.step_key] ?? true) }))}
               >
                 {s.step_key === "guest_ids" && (
                   <>
-                    {flow.ids.online && (
-                      <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
-                        <p className="font-semibold">{t("Done online")}</p>
-                        <p>
-                          {t("The guest checked in online{when}. Check what they sent against the guest at the desk.", {
-                            when: flow.ids.precheckin_on ? ` (${when(flow.ids.precheckin_on)})` : "",
-                          })}
-                        </p>
-                      </div>
-                    )}
                     <CheckInGuests
                       key={flow.ids.occupants.map((o) => o.row).join(",")}
                       saveRef={saveGuests}
+                      phoneField={field("phone", t("Phone"), "tel")}
+                      idLine={
+                        <p className={cn("flex items-start gap-1.5", flow.ids.ok ? "text-zinc-900" : "text-amber-700")}>
+                          {flow.ids.ok
+                            ? <ShieldCheck className="mt-0.5 size-4 shrink-0" aria-hidden />
+                            : <ShieldAlert className="mt-0.5 size-4 shrink-0" aria-hidden />}
+                          <span>
+                            {[
+                              flow.guest.id_number
+                                ? [flow.guest.id_type ? t(flow.guest.id_type) : "", flow.guest.id_number.replace(/•{4,}/, "•••• ")].filter(Boolean).join(" ")
+                                : flow.guest.id_on_file ? t("Photo on file") : "",
+                              flow.ids.ok ? "" : t("ID still needed for: {names}", { names: flow.ids.missing.join(", ") }),
+                            ].filter(Boolean).join(" · ")}
+                          </span>
+                        </p>
+                      }
+                      expanded={guestsOpen}
+                      onExpand={setGuestsOpen}
                       mainDetails={
                         <>
                         {(flow.guest.id_on_file || flow.guest.id_number) && (
@@ -1132,7 +1170,6 @@ export default function CheckInDialog(props: {
                           </p>
                         )}
                         <div className="grid gap-2 sm:grid-cols-2">
-                          {field("phone", t("Phone"), "tel")}
                           {field("nationality", t("Nationality"), "text")}
                           <NationalityList id="checkin-nationalities" />
                           {!idKept && idFields}
@@ -1266,11 +1303,6 @@ export default function CheckInDialog(props: {
                         setDetailsDirty(true)
                       }}
                     />
-                    {!flow.ids.ok && (
-                      <p className="text-sm font-medium text-rose-700">
-                        {t("ID still needed for: {names}.", { names: flow.ids.missing.join(", ") })}
-                      </p>
-                    )}
                   </>
                 )}
                 {s.step_key === "billing_check" && (
@@ -1296,18 +1328,28 @@ export default function CheckInDialog(props: {
                         ))}
                     </div>
                     )}
-                    <dl className="divide-y divide-zinc-100 rounded-xl border border-zinc-200 bg-white px-4">
+                    {/* what is left to pay is in the heading */}
+                    <dl className="space-y-1.5">
                       <Row label={t("Stay total")} value={fmtMoney(flow.billing.stay_total)} />
-                      <Row label={t("Paid so far")} value={fmtMoney(flow.billing.advance_paid)} />
+                      {flow.billing.advance_paid > 0 && (
+                        <Row
+                          label={flow.billing.paid_with
+                            ? [t("Advance"), t(flow.billing.paid_with.mode), shortDay(flow.billing.paid_with.date)].filter(Boolean).join(" · ")
+                            : t("Paid so far")}
+                          value={`−${fmtMoney(flow.billing.advance_paid)}`}
+                          paid
+                        />
+                      )}
                       {flow.deposit.security.held > 0 && (
                         <Row label={t("Security deposit held")} value={fmtMoney(flow.deposit.security.held)} />
                       )}
-                      <Row label={t("Left to pay")} value={fmtMoney(flow.billing.balance_due)} strong />
                     </dl>
                     {canPay && (
                       <div className="space-y-3">
-                        <div role="radiogroup" aria-label={t("Payment mode")} className="flex flex-wrap gap-2">
-                          {["", ...loc.payment_modes].map((m) => (
+                        <div role="radiogroup" aria-label={t("Payment mode")} className="flex flex-wrap gap-0.5 rounded-lg bg-zinc-100 p-0.5">
+                          {["", ...byUse(loc.payment_modes)].map((m) => {
+                            const Icon = m ? MODE_ICON[m] : Clock
+                            return (
                             <button
                               key={m}
                               type="button"
@@ -1319,15 +1361,15 @@ export default function CheckInDialog(props: {
                                 if (m && !payMode) setPayAmount(String(balance))
                               }}
                               className={cn(
-                                "rounded-lg border px-3 py-2 text-sm font-medium",
-                                payMode === m
-                                  ? "border-brand-600 bg-brand-50 text-brand-800"
-                                  : "border-zinc-200 bg-white text-zinc-700 hover:border-brand-300",
+                                "inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm font-medium",
+                                payMode === m ? "bg-white text-zinc-900 shadow-sm" : "text-zinc-600 hover:text-zinc-900",
                               )}
                             >
+                              {Icon && <Icon className="size-3.5" aria-hidden />}
                               {m ? t(m) : t("At check-out")}
                             </button>
-                          ))}
+                            )
+                          })}
                         </div>
                         {payMode && (
                           <>
@@ -1388,65 +1430,42 @@ export default function CheckInDialog(props: {
                       <p className="rounded-xl border border-zinc-200 bg-white px-4 py-3 text-base">
                         {t("Whole place: rooms {rooms}", { rooms: flow.room.entire_place.join(", ") })}
                       </p>
-                    ) : flow.room.room ? (
-                      <div className="space-y-3">
-                        <div className="flex flex-wrap items-center gap-3">
-                          <p className="text-lg font-semibold">{flow.room.room_number ?? ""}</p>
-                          <span className="text-sm text-zinc-500">{flow.room.room_type_name}</span>
-                          {flow.room.housekeeping_status && (
-                            <span className={cn("rounded-full border px-2.5 py-0.5 text-xs font-semibold", hkTone[flow.room.housekeeping_status] ?? "border-zinc-200 text-zinc-600")}>
-                              {t(flow.room.housekeeping_status)}
-                            </span>
-                          )}
-                          {flow.room.ready_by && <ReadyBy at={flow.room.ready_by} />}
-                          {r.status === "Confirmed" && (
-                            <Button variant="outline" className="ms-auto" onClick={() => setUpgrade(true)}>
-                              {rental ? t("Change unit") : t("Change room or upgrade")}
-                            </Button>
-                          )}
+                    ) : (
+                      <>
+                        {choices.length === 0 && (
+                          <p className="text-sm text-rose-700">
+                            {t("No free room of this type for these dates. Try an upgrade to another type.")}
+                          </p>
+                        )}
+                        <div role="group" aria-label={titleOf(s)} className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                          {(allRooms ? choices : choices.slice(0, FIRST_ROOMS)).map((x) => (
+                            <button
+                              key={x.name}
+                              type="button"
+                              aria-pressed={chosen?.name === x.name}
+                              onClick={() => setRoom(x.name === mine?.name ? "" : x.name)}
+                              className={cn(
+                                "rounded-lg border px-3 py-2.5 text-start transition",
+                                chosen?.name === x.name
+                                  ? "border-brand-600 bg-brand-50 ring-1 ring-brand-600"
+                                  : "border-zinc-200 bg-white hover:border-brand-300",
+                              )}
+                            >
+                              <span className="block text-[15px] font-semibold text-zinc-900">{x.room_number}</span>
+                              <span className="mt-0.5 block text-xs text-zinc-500">
+                                {flow.room.room_type_name} · <RoomReady room={x} />
+                              </span>
+                            </button>
+                          ))}
                         </div>
-                        {flow.room.housekeeping_status === "Dirty" && (
-                          <p className="text-sm font-medium text-rose-700">
+                        {chosen?.housekeeping_status === "Dirty" && !chosen.ready_by && (
+                          <p className="text-sm font-medium text-orange-700">
                             {rental
                               ? t("This unit is not cleaned yet. Ask housekeeping first.")
                               : t("This room is not cleaned yet. Pick a clean room, or ask housekeeping first.")}
                           </p>
                         )}
-                      </div>
-                    ) : (
-                      <div className="space-y-3">
-                        {flow.rooms.length === 0 ? (
-                          <p className="text-sm text-rose-700">
-                            {t("No free room of this type for these dates. Try an upgrade to another type.")}
-                          </p>
-                        ) : (
-                          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                            {flow.rooms.map((x) => (
-                              <button
-                                key={x.name}
-                                type="button"
-                                onClick={() => setRoom(x.name)}
-                                aria-pressed={room === x.name}
-                                className={cn(
-                                  "rounded-xl border px-3 py-2 text-start transition",
-                                  room === x.name
-                                    ? "border-brand-500 bg-brand-50 ring-2 ring-brand-100"
-                                    : "border-zinc-200 bg-white hover:border-brand-300",
-                                )}
-                              >
-                                <span className="block text-lg font-semibold">{x.room_number}</span>
-                                <span className={cn("mt-1 inline-block rounded-full border px-2 py-0.5 text-xs font-semibold", hkTone[x.housekeeping_status] ?? "border-zinc-200 text-zinc-600")}>
-                                  {t(x.housekeeping_status || "Unknown")}
-                                </span>
-                                {x.ready_by && <ReadyBy at={x.ready_by} className="mt-1 block" />}
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                        <Button variant="outline" onClick={() => setUpgrade(true)}>
-                          {t("Upgrade or another type")}
-                        </Button>
-                      </div>
+                      </>
                     )}
                     {keysStep && flow.keys.access_instructions && (
                       <div className="border-t border-zinc-100 pt-3">
@@ -1456,44 +1475,66 @@ export default function CheckInDialog(props: {
                         </p>
                       </div>
                     )}
-                    {keysStep && (
-                      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-zinc-100 pt-3">
-                        <label className="flex items-center gap-2 text-sm">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm">
+                      {keysStep && (
+                        <>
+                          <label className="flex items-center gap-2">
+                            <input
+                              type="checkbox"
+                              className="size-4"
+                              checked={giveKeys}
+                              onChange={(e) => setGiveKeys(e.target.checked)}
+                            />
+                            {rental
+                              ? tn(keyCount, "Issue {n} key", "Issue {n} keys")
+                              : tn(keyCount, "Issue {n} key card", "Issue {n} key cards")}
+                          </label>
+                          {giveKeys && (
+                            <button type="button" aria-expanded={keysOpen} onClick={() => setKeysOpen((o) => !o)}
+                              className="text-xs font-medium text-brand-700 hover:underline">
+                              {t("Change")}
+                            </button>
+                          )}
+                        </>
+                      )}
+                      <span className="ms-auto flex items-center gap-3 text-xs font-medium text-brand-700">
+                        {choices.length > FIRST_ROOMS && !allRooms && (
+                          <button type="button" className="hover:underline" onClick={() => setAllRooms(true)}>
+                            {t("Show all {n}", { n: choices.length })}
+                          </button>
+                        )}
+                        {r.status === "Confirmed" && !(flow.room.entire_place && !flow.room.room) && (
+                          <button type="button" className="hover:underline" onClick={() => setUpgrade(true)}>
+                            {rental ? t("Change unit") : t("Change room or upgrade")}
+                          </button>
+                        )}
+                      </span>
+                    </div>
+                    {keysStep && giveKeys && keysOpen && (
+                      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                        <span className="flex items-center gap-2">
+                          <Button variant="outline" className="size-8 justify-center p-0" aria-label={t("Fewer keys")}
+                            disabled={keyCount <= 1} onClick={() => setKeyCount((n) => Math.max(1, n - 1))}>
+                            −
+                          </Button>
+                          <span className="w-5 text-center text-sm font-semibold tabular-nums">{keyCount}</span>
+                          <Button variant="outline" className="size-8 justify-center p-0" aria-label={t("More keys")}
+                            disabled={keyCount >= 10} onClick={() => setKeyCount((n) => Math.min(10, n + 1))}>
+                            +
+                          </Button>
+                        </span>
+                        {flow.keys.manual ? (
                           <input
-                            type="checkbox"
-                            className="size-4"
-                            checked={giveKeys}
-                            onChange={(e) => setGiveKeys(e.target.checked)}
+                            className={cn(inputCls, "min-w-40 flex-1 py-1.5")}
+                            placeholder={t("Key card numbers (optional)")}
+                            aria-label={t("Key card numbers (optional)")}
+                            value={keyCards}
+                            onChange={(e) => setKeyCards(e.target.value)}
                           />
-                          {rental ? t("Give keys") : t("Give room keys")}
-                        </label>
-                        {giveKeys && (
-                          <>
-                            <span className="flex items-center gap-2">
-                              <Button variant="outline" className="size-8 p-0" aria-label={t("Fewer keys")}
-                                disabled={keyCount <= 1} onClick={() => setKeyCount((n) => Math.max(1, n - 1))}>
-                                −
-                              </Button>
-                              <span className="w-5 text-center text-sm font-semibold tabular-nums">{keyCount}</span>
-                              <Button variant="outline" className="size-8 p-0" aria-label={t("More keys")}
-                                disabled={keyCount >= 10} onClick={() => setKeyCount((n) => Math.min(10, n + 1))}>
-                                +
-                              </Button>
-                            </span>
-                            {flow.keys.manual ? (
-                              <input
-                                className={cn(inputCls, "min-w-40 flex-1 py-1.5")}
-                                placeholder={t("Key card numbers (optional)")}
-                                aria-label={t("Key card numbers (optional)")}
-                                value={keyCards}
-                                onChange={(e) => setKeyCards(e.target.value)}
-                              />
-                            ) : (
-                              <span className="text-xs text-zinc-500">
-                                {t("{lock} makes the keys when you check the guest in.", { lock: flow.keys.adapter_label })}
-                              </span>
-                            )}
-                          </>
+                        ) : (
+                          <span className="text-xs text-zinc-500">
+                            {t("{lock} makes the keys when you check the guest in.", { lock: flow.keys.adapter_label })}
+                          </span>
                         )}
                       </div>
                     )}
@@ -1696,7 +1737,14 @@ export default function CheckInDialog(props: {
                     />
                   </button>
                   {/* folded, not removed, as in a section */}
-                  <div className={cn("space-y-2 px-2 pb-2", !moreOpen && "hidden")}>{parts.more.map((s) => renderPart(s))}</div>
+                  <div className={cn("space-y-2 px-2 pb-2", !moreOpen && "hidden")}>
+                    {parts.more.map((s) => renderPart(s))}
+                    {!inHouse && (
+                      <Button variant="ghost" disabled={busy} onClick={() => void saveAndClose()}>
+                        {t("Save for later")}
+                      </Button>
+                    )}
+                  </div>
                 </section>
               )}
             </>
@@ -1783,15 +1831,31 @@ function StayInfoCard({ flow }: { flow: Flow }) {
   )
 }
 
-/** When a room still being cleaned is due; the day is added unless it is today. */
-function ReadyBy(props: { at: string; className?: string }) {
+/** "Sun 20 → Tue 22 Dec"; the month shows on both days when it changes. */
+function staySpan(from: string, to: string) {
+  const weekday = (d: string) => new Date(`${d}T00:00:00`).toLocaleDateString(uiDateLocale(undefined), { weekday: "short" })
+  const start = from.slice(0, 7) === to.slice(0, 7) ? String(Number(from.slice(8))) : shortDay(from)
+  return `${weekday(from)} ${start} → ${weekday(to)} ${shortDay(to)}`
+}
+
+/** "22 Dec" */
+const shortDay = (d: string) =>
+  d ? `${Number(d.slice(8))} ${new Date(`${d}T00:00:00`).toLocaleDateString(uiDateLocale(undefined), { month: "short" })}` : ""
+
+/** Can the guest go in now, or when: "ready now", "ready by 1:30 PM", or the
+ *  room's status. The day is added unless it is today. */
+function RoomReady({ room }: { room: Room }) {
   const { t } = useT()
-  const at = new Date(props.at.replace(" ", "T"))
-  const today = at.toDateString() === new Date().toDateString()
-  const time = at.toLocaleString(uiDateLocale(undefined), {
-    ...(today ? {} : { day: "numeric", month: "short" }), hour: "numeric", minute: "2-digit",
-  })
-  return <span className={cn("text-xs text-zinc-600", props.className)}>{t("Ready by {time}", { time })}</span>
+  if (READY.has(room.housekeeping_status)) return <>{t("ready now")}</>
+  if (room.ready_by) {
+    const at = new Date(room.ready_by.replace(" ", "T"))
+    const today = at.toDateString() === new Date().toDateString()
+    const time = at.toLocaleString(uiDateLocale(undefined), {
+      ...(today ? {} : { day: "numeric", month: "short" }), hour: "numeric", minute: "2-digit",
+    })
+    return <>{t("ready by {time}", { time })}</>
+  }
+  return <span className="font-medium text-orange-700">{t(room.housekeeping_status || "Unknown")}</span>
 }
 
 /** The time Check in will record: the present, not the policy time. Check-out
@@ -1806,22 +1870,15 @@ function ArrivalTime(props: { now: string; checkOutDate: string; checkOutBy: str
   }, [opened])
   const locale = uiDateLocale(undefined)
   const now = new Date(new Date(props.now.replace(" ", "T")).getTime() + passed)
-  const day = new Date(`${props.checkOutDate}T00:00:00`).toLocaleDateString(locale, { day: "numeric", month: "short" })
   return (
-    <dl className="grid grid-cols-2 gap-3 rounded-xl border border-zinc-200 px-4 py-3">
-      <div>
-        <dt className="text-xs text-zinc-500">{t("Check-in time")}</dt>
-        <dd className="font-semibold tabular-nums">
-          {now.toLocaleString(locale, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}
-        </dd>
-      </div>
-      <div>
-        <dt className="text-xs text-zinc-500">{t("Check-out time")}</dt>
-        <dd className="font-semibold tabular-nums">{`${day}, ${arrivalTime(props.checkOutBy, locale)}`}</dd>
-      </div>
-      <p className="col-span-2 text-xs text-zinc-500">
-        {t("Check-in records the present time. If the guest came earlier, correct it on the registration card afterwards.")}
-      </p>
-    </dl>
+    <p className="flex items-center gap-1.5 text-xs text-zinc-500"
+      title={t("Check-in records the present time. If the guest came earlier, correct it on the registration card afterwards.")}>
+      <Clock className="size-3.5 shrink-0" aria-hidden />
+      {t("In now, {time}. Out {day} by {out}.", {
+        time: now.toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" }),
+        day: shortDay(props.checkOutDate),
+        out: arrivalTime(props.checkOutBy, locale),
+      })}
+    </p>
   )
 }

@@ -2,9 +2,9 @@
 blacklisted, and how a rental's guest gets in."""
 
 import frappe
-from frappe.utils import add_to_date, get_datetime, now_datetime
+from frappe.utils import add_to_date, get_datetime, now_datetime, nowdate
 
-from kamra.api import check_in, create_booking, set_guest_blacklist
+from kamra.api import check_in, create_booking, record_advance, set_guest_blacklist
 from kamra.checkin import checkin_flow
 from kamra.tests.audit_fixtures import (
 	PROP_A,
@@ -70,6 +70,21 @@ class CheckinSheetTest(AuditTestCase):
 		self.assertEqual(free, {clean: None, dirty: due, late: None})
 		frappe.db.set_value("Reservation", self.res.name, "room", dirty)
 		self.assertEqual(checkin_flow(self.res.name)["room"]["ready_by"], due)
+
+	def test_the_other_free_rooms_come_beside_the_assigned_one(self):
+		mine, other = (make_room(PROP_A, self.res.room_type, n) for n in ("901", "902"))
+		frappe.db.set_value("Reservation", self.res.name, "room", mine)
+		flow = checkin_flow(self.res.name)
+		self.assertEqual(flow["room"]["room"], mine)
+		self.assertEqual([r["name"] for r in flow["rooms"]], [other])
+
+	def test_names_how_a_single_payment_was_made(self):
+		self.assertIsNone(checkin_flow(self.res.name)["billing"]["paid_with"])
+		record_advance(self.res.name, 100, mode="UPI", reference="UT-1")
+		paid = checkin_flow(self.res.name)["billing"]["paid_with"]
+		self.assertEqual((paid["mode"], paid["date"]), ("UPI", nowdate()))
+		record_advance(self.res.name, 50, mode="Cash")
+		self.assertIsNone(checkin_flow(self.res.name)["billing"]["paid_with"])
 
 	def test_a_guest_not_blacklisted_needs_no_approval(self):
 		self.assertIsNone(checkin_flow(self.res.name)["blacklist_block"])

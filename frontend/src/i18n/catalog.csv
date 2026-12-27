@@ -1926,6 +1926,18 @@ Check in all {v0} waiting rooms of {v1}? Rooms with no room number get a free ro
 Check in one by one,Check in one by one,تسجيل الوصول واحداً تلو الآخر,Registrar entrada una por una,Check-in individual,逐个办理入住,components/GroupControl.tsx,,translated
 Check in the group ({n}),Check in the group ({n}),تسجيل وصول المجموعة ({n}),Registrar entrada del grupo ({n}),Check-in do grupo ({n}),为团队办理入住（{n}）,,n,translated
 Check in to {room},Check in to {room},تسجيل الوصول إلى {room},Registrar entrada en la habitación {room},Fazer check-in no {room},入住 {room},,room,translated
+ready now,ready now,جاهزة الآن,lista ahora,pronto agora,现已就绪,,,translated
+ready by {time},ready by {time},جاهزة بحلول {time},lista a las {time},pronto até {time},{time} 前就绪,,time,translated
+From pre-check-in,From pre-check-in,من تسجيل الوصول المسبق,Del preregistro,Do pré-check-in,来自预登记,,,translated
+Second guest's ID,Second guest's ID,هوية الضيف الثاني,Documento del segundo huésped,Documento do segundo hóspede,第二位客人的证件,,,translated
+Other guests' IDs,Other guests' IDs,هويات الضيوف الآخرين,Documentos de los otros huéspedes,Documentos dos outros hóspedes,其他客人的证件,,,translated
+ID details,ID details,تفاصيل الهوية,Datos del documento,Dados do documento,证件信息,,,translated
+ID still needed for: {names},ID still needed for: {names},الهوية ما زالت مطلوبة لـ: {names},Falta el documento de: {names},Falta o documento de: {names},仍需证件：{names},,names,translated
+Issue {n} key card,Issue {n} key card,إصدار {n} بطاقة مفتاح,Entregar {n} tarjeta llave,Entregar {n} cartão-chave,发放 {n} 张房卡,,n,translated
+Issue {n} key cards,Issue {n} key cards,إصدار {n} بطاقات مفاتيح,Entregar {n} tarjetas llave,Entregar {n} cartões-chave,发放 {n} 张房卡,,n,translated
+Issue {n} key,Issue {n} key,تسليم {n} مفتاح,Entregar {n} llave,Entregar {n} chave,发放 {n} 把钥匙,,n,translated
+Issue {n} keys,Issue {n} keys,تسليم {n} مفاتيح,Entregar {n} llaves,Entregar {n} chaves,发放 {n} 把钥匙,,n,translated
+"In now, {time}. Out {day} by {out}.","In now, {time}. Out {day} by {out}.",الدخول الآن، {time}. المغادرة {day} قبل {out}.,"Entrada ahora, {time}. Salida el {day} antes de las {out}.","Entrada agora, {time}. Saída {day} até {out}.",现在入住，{time}。{day} {out} 前退房。,,time day out,translated
 "Check in to {room}, finish later","Check in to {room}, finish later",تسجيل الوصول إلى {room}، والإكمال لاحقاً,"Registrar la entrada en {room}, completar después","Fazer check-in no {room}, concluir depois",入住 {room}，稍后完成,components/CheckInDialog.tsx,room,translated
 Check in to room {room},Check in to room {room},تسجيل الوصول إلى الغرفة {room},Registrar la entrada en la habitación {room},Fazer check-in no quarto {room},入住 {room},components/CheckInDialog.tsx,room,translated
 Check in whole group ({v0}),Check in whole group ({v0}),تسجيل وصول المجموعة كاملة ({v0}),Registrar entrada de todo el grupo ({v0}),Check-in do grupo inteiro ({v0}),为整个团队办理入住（{v0}）,screens/ReservationDetail.tsx,v0,translated
