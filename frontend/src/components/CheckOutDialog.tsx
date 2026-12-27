@@ -8,7 +8,7 @@ import { serverError } from "../lib/resource"
 import { toFullPath } from "../lib/routing"
 import { useLocale, fmtAmount, sellsAlcohol, taxLabel } from "../lib/money"
 import { useT, t as translate, useUILanguage } from "../lib/i18n"
-import { pushDone } from "../lib/notifications"
+import { pushAlert, pushDone } from "../lib/notifications"
 import { useRental } from "../lib/rental"
 import { numberLabel } from "../lib/roomLabel"
 import { cn } from "../lib/utils"
@@ -23,6 +23,7 @@ import { checkoutWaitsFor, takesAndLeaves, type CheckoutWait } from "../lib/chec
 import TillCard, { type TillState } from "./TillCard"
 import ChangeCompany from "./ChangeCompany"
 import FolioDiscount from "./FolioDiscount"
+import { CheckOutCharge, type ChargeDraft, type LastCharge } from "./CheckOutCharge"
 import { CardNetworkPicker } from "./CardNetworkPicker"
 import { CardSurcharge } from "./CardSurcharge"
 import { cardArgs, cardProblem, isCard } from "../lib/cardNetwork"
@@ -390,6 +391,8 @@ export default function CheckOutDialog(props: {
   const [earlyReason, setEarlyReason] = useState("")
   const [earlyFee, setEarlyFee] = useState<EarlyFee | "">("")
   const [lateOn, setLateOn] = useState(false)
+  const [adding, setAdding] = useState<LastCharge | null>(null)
+  const [typed, setTyped] = useState(false)
   const [lateAmt, setLateAmt] = useState("")
   const [lateDesc, setLateDesc] = useState("")
   const [lateRate, setLateRate] = useState("")
@@ -626,6 +629,21 @@ export default function CheckOutDialog(props: {
     }, false)
   }
 
+  // the guest's own open bill takes a last charge
+  const guestBill = ctx?.folios.find((f) => f.side === "guest" && f.status === "Open" && !f.not_open_yet)?.folio ?? ""
+
+  function openCharge(type: LastCharge | null) {
+    setTyped(false)
+    setAdding(type)
+  }
+
+  function addCharge(charge: ChargeDraft) {
+    return run(async () => {
+      await call("kamra.api.add_folio_charge", { folio: guestBill, ...charge })
+      openCharge(null)
+    }, false)
+  }
+
   function postToRoom(b: PendingBill) {
     return run(async () => {
       if (b.kind === "pos") {
@@ -753,7 +771,7 @@ export default function CheckOutDialog(props: {
     leavingEarly: Boolean(early && !early.applied),
     mayKeepNights: !earlyProblems.length,
     keepNights,
-    lateFeeTyped: needLate && Number(lateAmt) > 0,
+    lateFeeTyped: (needLate && Number(lateAmt) > 0) || (adding !== null && typed),
     companyPays: needCompany,
     companyOk,
     creditBlocked,
@@ -773,7 +791,7 @@ export default function CheckOutDialog(props: {
       case "early": return earlyProblems.length
         ? t("Shorten the stay above to continue.")
         : t("Shorten the stay, or keep the nights on the bill.")
-      case "late_fee": return t("Add the late check-out fee, or clear it.")
+      case "late_fee": return adding ? t("Add the charge to the bill, or cancel it.") : t("Add the late check-out fee, or clear it.")
       case "company": return t("Confirm with the guest that the company pays.")
       case "override": return t("Write the reason for the override to continue.")
       case "till": return t("Open your till above, then collect or refund.")
@@ -801,18 +819,25 @@ export default function CheckOutDialog(props: {
   const waitingFor = payAndGo ? undefined : onlyMoney && splitIssue ? splitIssue : waits ? waitText(waits)
     : tillBlocksInvoice ? t("Open your till above to issue the invoice.") : undefined
 
+  // money is owed: the guest stays in house and the bill waits
+  const billOpen = Boolean(inHouse && collectTotal > EPS)
+  function leaveOpen() {
+    pushAlert(t("The bill stays open. {name} is still checked in.", { name: r?.guest_name ?? "" }))
+    props.onClose()
+  }
+
   const footer = (
     <StepFlowFooter
       compact
-      onCancel={checkedOut ? undefined : close}
-      cancelLabel={t("Cancel")}
+      onCancel={checkedOut ? undefined : billOpen ? leaveOpen : close}
+      cancelLabel={billOpen ? t("Leave bill open") : t("Cancel")}
       error={error}
       busy={busy || !ctx}
       onContinue={() => void (checkedOut ? finishCheckout() : payAndGo ? collectAndCheckOut() : doCheckOut())}
       continueLabel={checkedOut
         ? invoicesPending ? t("Generate invoices & finish") : t("Finish")
         : busy ? t("Saving…")
-          : onlyMoney ? t("Take {amount} and check out", { amount: fmt(collectTotal) }) : t("Check out")}
+          : onlyMoney ? t("Paid · Check out") : t("Check out")}
       continueIcon={<Check className="size-4" aria-hidden />}
       continueDisabled={!ctx || Boolean(waitingFor)}
       disabledReason={waitingFor}
@@ -964,9 +989,20 @@ export default function CheckOutDialog(props: {
                       ))}
                     </div>
                     <div className="mt-2 flex flex-wrap gap-2">
-                      {lateDue && !lateOn && (
-                        <Button variant="outline" className="h-8 px-2.5 text-xs" onClick={() => setLateOn(true)}>
+                      {inHouse && guestBill && adding !== "Minibar" && (
+                        <Button variant="outline" className="h-8 px-2.5 text-xs" onClick={() => openCharge("Minibar")}>
+                          <Plus className="size-3.5" aria-hidden />{t("Minibar")}
+                        </Button>
+                      )}
+                      {(needLate ? lateDue && !lateOn : inHouse && guestBill && adding !== "Late Checkout") && (
+                        <Button variant="outline" className="h-8 px-2.5 text-xs"
+                          onClick={() => needLate ? setLateOn(true) : openCharge("Late Checkout")}>
                           <Plus className="size-3.5" aria-hidden />{t("Late check-out")}
+                        </Button>
+                      )}
+                      {inHouse && guestBill && adding !== "Stolen / Damaged Items" && (
+                        <Button variant="outline" className="h-8 px-2.5 text-xs" onClick={() => openCharge("Stolen / Damaged Items")}>
+                          <Plus className="size-3.5" aria-hidden />{t("Damage")}
                         </Button>
                       )}
                       {canDiscount && !discountOn && (
@@ -975,6 +1011,11 @@ export default function CheckOutDialog(props: {
                         </Button>
                       )}
                     </div>
+                    {adding && (
+                      <CheckOutCharge key={adding} type={adding} busy={busy}
+                        label={adding === "Minibar" ? t("Minibar") : adding === "Late Checkout" ? t("Late check-out") : t("Damage")}
+                        onTyped={setTyped} onAdd={(c) => void addCharge(c)} onCancel={() => openCharge(null)} />
+                    )}
                     {canDiscount && discountOn && (
                       <div className="mt-2 rounded-lg border border-zinc-200 p-3">
                         <FolioDiscount folio={discountFolio}
