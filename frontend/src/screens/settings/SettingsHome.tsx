@@ -2,10 +2,11 @@ import { Building2, ChevronRight } from "lucide-react"
 import { useEffect, useState, type ReactNode } from "react"
 import { Link } from "react-router-dom"
 
-import { PageTitle } from "../../components/ui/page-title"
+import { PageActions, PageTitle } from "../../components/ui/page-title"
 import type { AppNavItem, PropertyMode } from "../../lib/apps"
 import { useT } from "../../lib/i18n"
 import { settingsCards, type OpenCard } from "../../lib/settingsCards"
+import { useMedia } from "../../lib/useMedia"
 import { cn } from "../../lib/utils"
 
 const TYPE_NAME: Record<PropertyMode, string> = { rental: "Rental", hotel: "Hotel", resort: "Resort" }
@@ -50,12 +51,14 @@ export function SettingsHome({
     if (picked) document.getElementById(`settings-${picked}`)?.scrollIntoView({ block: "center" })
   }, [picked])
 
-  const linkCls =
-    "inline-flex items-center rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
+  // beside the title; a phone's top bar has no room for it
+  const wide = useMedia("(min-width: 768px)")
+  const badgeCls = "rounded-md bg-blue-100 px-2 py-0.5 text-xs font-medium text-blue-700 dark:bg-blue-500/20 dark:text-blue-300"
+  const modulesLabel = t("{n} modules on", { n: modulesOn })
   return (
     <div className="mx-auto w-full max-w-6xl space-y-4">
       <PageTitle>{t("Settings")}</PageTitle>
-      {filterBox}
+      {wide ? <PageActions>{filterBox}</PageActions> : filterBox}
 
       {q ? null : (
         <section className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-blue-200 bg-blue-50/60 px-4 py-3.5 dark:border-blue-500/30 dark:bg-blue-500/10">
@@ -65,19 +68,20 @@ export function SettingsHome({
           <div className="min-w-0 flex-1 basis-56">
             <h2 className="text-[15px] font-semibold text-zinc-900">
               {t("Property type: {type}", { type: t(TYPE_NAME[mode]) })}
-              {" · "}
-              {t("{n} modules on", { n: modulesOn })}
             </h2>
             <p className="text-sm text-zinc-600">
               {t("Decides which menu your team sees. It follows the property kind and the modules you run.")}
             </p>
           </div>
           {canSetType ? (
-            <div className="flex flex-wrap gap-2">
-              <Link to="/settings/general?focus=property_kind" className={linkCls}>{t("Property kind")}</Link>
-              <Link to="/settings/modules" className={linkCls}>{t("Modules")}</Link>
+            <div className="flex flex-wrap items-center gap-3">
+              <Link to="/settings/modules" className={cn(badgeCls, "hover:underline")}>{modulesLabel}</Link>
+              <Link to="/settings/general?focus=property_kind"
+                className="inline-flex items-center rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-sm font-medium text-blue-700 hover:bg-blue-50 dark:border-blue-500/40 dark:text-blue-300">
+                {t("Change")}
+              </Link>
             </div>
-          ) : null}
+          ) : <span className={badgeCls}>{modulesLabel}</span>}
         </section>
       )}
 
@@ -113,7 +117,7 @@ function Card({ card, about, picked, found }: { card: OpenCard; about: string; p
       id={`settings-${card.id}`}
       aria-labelledby={`settings-${card.id}-name`}
       className={cn(
-        "overflow-hidden rounded-xl border bg-white",
+        "overflow-hidden rounded-xl border bg-white shadow-sm",
         picked ? "border-brand-600 ring-2 ring-brand-600/30" : "border-zinc-200",
       )}
     >
@@ -124,7 +128,7 @@ function Card({ card, about, picked, found }: { card: OpenCard; about: string; p
         <div className="min-w-0">
           <h2 id={`settings-${card.id}-name`} className="text-sm font-semibold text-zinc-900">{t(card.name)}</h2>
           {card.whole ? (
-            <p className="truncate text-xs text-zinc-600" title={t(about)}>{t(about)}</p>
+            <p className="line-clamp-2 text-xs text-zinc-600" title={t(about)}>{t(about)}</p>
           ) : null}
         </div>
       </header>

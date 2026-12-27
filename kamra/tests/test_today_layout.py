@@ -13,7 +13,7 @@ class TodayLayoutTestCase(UnitTestCase):
 		self.assertEqual(sorted(placed), sorted(WIDGETS))
 		self.assertEqual(
 			[w for w in placed if w not in layout["hidden"]],
-			["kpis", "booking_requests", "arrivals", "departures", "occupancy", "checks"])
+			["kpis", "booking_requests", "arrivals", "occupancy", "checks", "departures"])
 
 	def test_layout_saved_before_the_new_panels(self):
 		saved = {

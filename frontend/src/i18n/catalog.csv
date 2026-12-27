@@ -6209,6 +6209,14 @@ Rooms ready from {time},Rooms ready from {time},الغرف جاهزة من {time
 rooms selected,rooms selected,,,,,screens/PublicBooking.tsx,,needs_translation
 Rooms selected ({n}),Rooms selected ({n}),,,,,screens/PublicBooking.tsx,n,needs_translation
 Rooms sold,Rooms sold,غرف مباعة,Habitaciones vendidas,Quartos vendidos,已售客房,screens/AuditPack.tsx; screens/Dashboard.tsx; screens/Owner.tsx,,translated
+{n} overstay,{n} overstay,{n} تجاوز الإقامة,{n} con estancia excedida,{n} com estadia excedida,{n} 位超期未退,,n,translated
+{n} dirty,{n} dirty,{n} غير نظيفة,{n} sucias,{n} sujos,{n} 间待清洁,,n,translated
+By cleaner,By cleaner,حسب عامل النظافة,Por limpiador,Por camareira,按清洁员,,,translated
+Cleaner,Cleaner,عامل النظافة,Limpiador,Camareira,清洁员,,,translated
+dirty,dirty,غير نظيفة,sucias,sujos,待清洁,,,translated
+problem,problem,مشكلة,con problema,com problema,有问题,,,translated
+No open task,No open task,لا توجد مهمة مفتوحة,Sin tareas abiertas,Sem tarefa aberta,无待办任务,,,translated
+Inspect,Inspect,فحص,Inspeccionar,Inspecionar,检查,,,translated
 Drag across empty nights to book · drag a stay to move it,Drag across empty nights to book · drag a stay to move it,اسحب عبر الليالي الفارغة للحجز · اسحب الإقامة لنقلها,Arrastra sobre noches libres para reservar · arrastra una estancia para moverla,Arraste sobre noites livres para reservar · arraste uma estadia para movê-la,拖过空房夜可预订 · 拖动住宿可移动,,,translated
 Overstay,Overstay,تجاوز الإقامة,Estancia excedida,Estadia excedida,超期未退,,,translated
 Problem,Problem,مشكلة,Problema,Problema,问题,,,translated
@@ -6218,6 +6226,7 @@ The bill stays open. {name} is still checked in.,The bill stays open. {name} is 
 Damage,Damage,ضرر,Daños,Danos,损坏,,,translated
 Add to the bill,Add to the bill,إضافة إلى الفاتورة,Añadir a la cuenta,Adicionar à conta,加入账单,,,translated
 "Add the charge to the bill, or cancel it.","Add the charge to the bill, or cancel it.",أضف الرسم إلى الفاتورة أو ألغِه.,Añade el cargo a la cuenta o cancélalo.,Adicione a cobrança à conta ou cancele-a.,请将费用加入账单，或取消。,,,translated
+Assign cleaning,Assign cleaning,إسناد التنظيف,Asignar limpieza,Atribuir limpeza,分配清洁,,,translated
 Drag a stay to move it,Drag a stay to move it,اسحب الإقامة لنقلها,Arrastra una estancia para moverla,Arraste uma estadia para movê-la,拖动住宿即可移动,,,translated
 2 weeks,2 weeks,أسبوعان,2 semanas,2 semanas,两周,,,translated
 On hold,On hold,قيد الحجز المؤقت,En espera,Em espera,保留中,,,translated

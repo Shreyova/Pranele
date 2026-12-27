@@ -43,8 +43,8 @@ COLUMNS = ("top", "left", "right")
 # The panels that repeat another screen start hidden; Customize shows them.
 DEFAULT_LAYOUT = {
 	"top": ["kpis", "more_numbers"],
-	"left": ["booking_requests", "arrivals", "departures"],
-	"right": ["occupancy", "checks", "room_board", "in_house", "housekeeping", "open_tasks"],
+	"left": ["booking_requests", "arrivals"],
+	"right": ["occupancy", "checks", "departures", "room_board", "in_house", "housekeeping", "open_tasks"],
 	"hidden": ["more_numbers", "room_board", "in_house", "housekeeping", "open_tasks"],
 }
 

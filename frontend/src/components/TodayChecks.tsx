@@ -93,7 +93,7 @@ export default function TodayChecks({ refreshKey }: { refreshKey: number }) {
           sub={close.next_run
             ? t("Runs by itself at {time}", { time: arrivalTime(close.next_run.slice(11, 16), uiDateLocale(undefined)) })
             : t("Manual only")}
-          end={<span className="text-sm font-medium text-brand-700">{t("Review")}</span>}
+          end={<span className="rounded-lg border border-zinc-200 bg-white px-3 py-1.5 text-sm font-medium text-zinc-900">{t("Review")}</span>}
         />
       ) : null}
     </div>

@@ -11,7 +11,7 @@ const code = ts.transpileModule(fs.readFileSync(filename, "utf8"), {
 }).outputText
 const mod = {}
 new Function("exports", code)(mod)
-const { boardStatus, roomAction } = mod
+const { boardStatus, roomAction, roomCount, byCleaner } = mod
 
 const room = (hk, o = {}) => ({
   housekeeping_status: hk, occupancy_status: o.stay ? "Occupied" : "Vacant",
@@ -36,6 +36,24 @@ assert.equal(roomAction(room("Dirty", stay(true)), manager), "check_out", "the g
 assert.equal(roomAction(room("Dirty", stay(true)), cleaner), "mark_clean", "housekeeping never checks out")
 assert.equal(roomAction(room("Clean", stay(false)), manager), "open")
 assert.equal(roomAction(room("Dirty"), manager), "mark_clean")
+
+// a guest who should have left yesterday
+const late = { stay: { reservation: "R3", departing_today: true, check_out_date: "2026-01-09" } }
+assert.equal(roomAction(room("Dirty", late), manager, false, "2026-01-10"), "resolve")
+assert.equal(roomAction(room("Dirty", late), cleaner, false, "2026-01-10"), "mark_clean")
+assert.equal(roomAction(room("Clean", late), manager, false, "2026-01-09"), "check_out", "leaving today is no overstay")
+
+// the counts: an overstay is the problem, a room out of service is none of them
+const counts = [room("Clean"), room("Inspected"), room("Dirty"), room("Dirty", late), room("Clean", block), room("Out of Order")]
+  .map((r) => roomCount(r, "2026-01-10"))
+assert.deepEqual(counts, ["ready", "ready", "dirty", "problem", null, null])
+
+// by cleaner: names in order, then a task with nobody on it, then nothing to do
+const work = (assignee) => ({ task: { assignee } })
+assert.deepEqual(
+  byCleaner([room("Clean"), room("Dirty", work(null)), room("Dirty", work("Meena")), room("Dirty", work("Asha")), room("Clean", work("Meena"))])
+    .map((g) => [g.cleaner, g.rooms.length]),
+  [["Asha", 1], ["Meena", 2], ["", 1], [null, 1]])
 assert.equal(roomAction(room("Dirty", arrival), manager), "mark_clean", "no check-in into a dirty room")
 assert.equal(roomAction(room("Clean", arrival), desk), "check_in")
 assert.equal(roomAction(room("Clean", arrival), manager, true), "mark_ready", "inspected first where the hotel asks for it")

@@ -205,7 +205,10 @@ export default function NeedsYouNow({
           sub={line(room, Number(row.balance_due) > 0 ? `${cur()}${money0(Number(row.balance_due))} ${t("due")}` : "")}
           onOpen={() => onOpen(row.name)}>
           {desk ? (
-            <Button variant="outline" className={small} onClick={() => onCheckOut(row.name)}>{t("Check out")}</Button>
+            <Button variant="outline" className={small}
+              onClick={() => (row.room ? onOpenRoom(row.room) : onCheckOut(row.name))}>
+              {t("Resolve")}
+            </Button>
           ) : null}
         </NeedRow>
       )
@@ -238,7 +241,7 @@ export default function NeedsYouNow({
 
   return (
     <Card className="overflow-hidden">
-      <CardHeader className="justify-start gap-2 bg-amber-50 pb-3">
+      <CardHeader className="justify-start gap-2 border-b border-zinc-200/70 bg-linear-90 from-orange-50 to-white to-65% pb-3 dark:from-orange-400/10">
         <CardTitle>{t("Needs you now")}</CardTitle>
         {total ? <Badge tone="amber">{total}</Badge> : null}
       </CardHeader>

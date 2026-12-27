@@ -45,6 +45,24 @@ export const HK_DOT: Record<HkStatus, string> = {
   "Out of Order": "bg-zinc-500",
 }
 
+/** The 3px bar over a white room tile (its ::before). */
+export const HK_BAR: Record<HkStatus, string> = {
+  Clean: "before:bg-emerald-600",
+  Inspected: "before:bg-brand-600",
+  Ready: "before:bg-teal-500",
+  Dirty: "before:bg-rose-500",
+  "Out of Order": "before:bg-zinc-500",
+}
+
+/** The faint wash in that tile's lower corner. */
+export const HK_WASH: Record<HkStatus, string> = {
+  Clean: "to-emerald-50",
+  Inspected: "to-brand-50",
+  Ready: "to-teal-50",
+  Dirty: "to-rose-50",
+  "Out of Order": "to-zinc-100",
+}
+
 /** Plain text colour (the tape chart's room column, counts). */
 export const HK_TEXT: Record<HkStatus, string> = {
   Clean: "text-emerald-700",
