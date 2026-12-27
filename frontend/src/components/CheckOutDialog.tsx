@@ -8,7 +8,7 @@ import { serverError } from "../lib/resource"
 import { toFullPath } from "../lib/routing"
 import { useLocale, fmtAmount, sellsAlcohol, taxLabel } from "../lib/money"
 import { useT, t as translate, useUILanguage } from "../lib/i18n"
-import { pushAlert, pushDone } from "../lib/notifications"
+import { pushDone } from "../lib/notifications"
 import { useRental } from "../lib/rental"
 import { numberLabel } from "../lib/roomLabel"
 import { cn } from "../lib/utils"
@@ -819,25 +819,18 @@ export default function CheckOutDialog(props: {
   const waitingFor = payAndGo ? undefined : onlyMoney && splitIssue ? splitIssue : waits ? waitText(waits)
     : tillBlocksInvoice ? t("Open your till above to issue the invoice.") : undefined
 
-  // money is owed: the guest stays in house and the bill waits
-  const billOpen = Boolean(inHouse && collectTotal > EPS)
-  function leaveOpen() {
-    pushAlert(t("The bill stays open. {name} is still checked in.", { name: r?.guest_name ?? "" }))
-    props.onClose()
-  }
-
   const footer = (
     <StepFlowFooter
       compact
-      onCancel={checkedOut ? undefined : billOpen ? leaveOpen : close}
-      cancelLabel={billOpen ? t("Leave bill open") : t("Cancel")}
+      onCancel={checkedOut ? undefined : close}
+      cancelLabel={t("Cancel")}
       error={error}
       busy={busy || !ctx}
       onContinue={() => void (checkedOut ? finishCheckout() : payAndGo ? collectAndCheckOut() : doCheckOut())}
       continueLabel={checkedOut
         ? invoicesPending ? t("Generate invoices & finish") : t("Finish")
         : busy ? t("Saving…")
-          : onlyMoney ? t("Paid · Check out") : t("Check out")}
+          : t("Check out")}
       continueIcon={<Check className="size-4" aria-hidden />}
       continueDisabled={!ctx || Boolean(waitingFor)}
       disabledReason={waitingFor}

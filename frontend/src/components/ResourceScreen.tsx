@@ -266,6 +266,8 @@ export interface ScreenConfig {
   /** Open the add and edit form as a popup in the middle of the screen, over white cards on a
    *  light grey body, instead of the side drawer. */
   formDialog?: boolean
+  /** With `formDialog`: the same form, in a sheet from the side. */
+  formSide?: boolean
   /** With `formDialog`: adding gets one Save button with an arrow that offers to save and
    *  close, or to save and clear the form for the next record. Editing keeps Save as it is. */
   saveWords?: { save: string; close: string; next: string }
@@ -1719,7 +1721,7 @@ export function ResourceScreen({
         return (
         <Sheet
           wide={!config.formDialog}
-          centered={config.formDialog}
+          centered={config.formDialog && !config.formSide}
           scrollKey={formResets}
           title={
             editing === "new" && words.addTitle ? t(words.addTitle) : editing === "new"

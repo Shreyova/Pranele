@@ -7,7 +7,7 @@ import { useCallback, useEffect, useMemo, useState } from "react"
 import { Link, useOutletContext, useSearchParams } from "react-router-dom"
 import {
   Brush, ChartNoAxesColumn, CircleAlert, CircleCheck, CircleDot, CircleX, LayoutGrid, List, Lock, LogIn,
-  Plus, RefreshCw, Search, SprayCan, UserRound, Users, type LucideIcon,
+  RefreshCw, Search, SprayCan, UserRound, Users, type LucideIcon,
 } from "lucide-react"
 import type { ShellContext } from "../AppShell"
 import { getRoomsBoard, type BoardRoom, type HkStatus, type RoomPermissions, type RoomsBoard } from "../lib/rooms"
@@ -53,11 +53,12 @@ type StatusFilter =
 
 /** How the rooms are laid out. */
 const VIEWS = [
-  { id: "board", label: "Status", icon: LayoutGrid },
+  { id: "board", label: "Board", icon: LayoutGrid },
   { id: "cleaner", label: "By cleaner", icon: Users },
   { id: "list", label: "List", icon: List },
+  { id: "insights", label: "Insights", icon: ChartNoAxesColumn },
 ] as const
-type View = (typeof VIEWS)[number]["id"] | "insights"
+type View = (typeof VIEWS)[number]["id"]
 
 /** The badge says the housekeeping state in words, beside its icon. */
 const HK_ICON: Record<HkStatus, LucideIcon> = {
@@ -123,8 +124,7 @@ export default function Rooms() {
   const { t, tn } = useT()
   const { refreshKey } = useOutletContext<ShellContext>()
   const [params, setParams] = useSearchParams()
-  const view: View = params.get("view") === "insights" ? "insights"
-    : VIEWS.find((v) => v.id === params.get("view"))?.id ?? "board"
+  const view: View = VIEWS.find((v) => v.id === params.get("view"))?.id ?? "board"
   const open = params.get("room")
   const [board, setBoard] = useState<RoomsBoard | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -132,7 +132,6 @@ export default function Rooms() {
   const [floor, setFloor] = useState("all")
   const [type, setType] = useState("all")
   const [status, setStatus] = useState<StatusFilter>("all")
-  const [filtering, setFiltering] = useState(false)
   // dialogs the drawer hands off to (the drawer hides while one is open)
   const [checkingOut, setCheckingOut] = useState<string | null>(null)
   const [checkingIn, setCheckingIn] = useState<string | null>(null)
@@ -244,10 +243,9 @@ export default function Rooms() {
     f === NO_FLOOR ? t("No floor set") : /floor/i.test(f) ? f : t("Floor {f}", { f })
   const counts = [
     { id: "clean", label: t("ready"), icon: CircleCheck, cls: "text-emerald-700" },
-    { id: "dirty", label: t("dirty"), icon: CircleAlert, cls: "text-rose-700" },
+    { id: "dirty", label: t("dirty"), icon: CircleAlert, cls: "text-amber-800" },
     { id: "problem", label: t("problem"), icon: CircleX, cls: "text-rose-700" },
   ] as const
-  const nFilters = [q.trim(), type !== "all", status !== "all"].filter(Boolean).length
   const tile = (r: BoardRoom) => (
     <RoomTile
       key={r.name}
@@ -273,11 +271,6 @@ export default function Rooms() {
       <PageActions>
         <Button variant="ghost" className="size-9 px-0 max-lg:size-11" onClick={load} aria-label={t("Refresh")} title={t("Refresh")}>
           <RefreshCw className="size-4" />
-        </Button>
-        <Button variant="outline" className="h-9 gap-1.5 max-lg:h-11" aria-pressed={view === "insights"}
-          onClick={() => setParam("view", view === "insights" ? null : "insights")}>
-          <ChartNoAxesColumn className="size-4" aria-hidden />
-          {t("Insights")}
         </Button>
         {/* the tasks list hands ticked rooms to a cleaner */}
         {board?.can.supervise && (
@@ -308,27 +301,6 @@ export default function Rooms() {
             </button>
           ))}
         </div>
-        {view !== "insights" && (
-          <>
-            <select value={floor} onChange={(e) => setFloor(e.target.value)} aria-label={t("Floor")}
-              className={cn(controlCls, "px-3")}>
-              <option value="all">{t("All floors")}</option>
-              {floors.map((f) => (
-                <option key={f} value={f}>
-                  {floorLabel(f)}
-                </option>
-              ))}
-            </select>
-            <Button variant="outline" className="h-9 gap-1.5 max-lg:h-11" aria-expanded={filtering}
-              onClick={() => setFiltering((v) => !v)}>
-              <Plus className="size-4" aria-hidden />
-              {t("Filter")}
-              {nFilters > 0 && (
-                <span className="rounded-full bg-brand-50 px-1.5 text-xs tabular-nums text-brand-700">{nFilters}</span>
-              )}
-            </Button>
-          </>
-        )}
         <div className="-me-1 ms-auto flex flex-wrap items-center">
           {board && view !== "insights" && counts.map(({ id, label, icon: Icon, cls }) => (
             <button key={id} type="button" aria-pressed={status === id}
@@ -348,7 +320,6 @@ export default function Rooms() {
         <RoomInsights onOpenRoom={(r) => setParam("room", r)} />
       ) : (
         <>
-          {filtering && (
           <div className="mb-4 flex flex-wrap items-center gap-1.5">
             <label className="relative block w-full min-w-0 sm:w-56">
               <Search className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-zinc-400" aria-hidden />
@@ -360,6 +331,15 @@ export default function Rooms() {
                 className={cn(controlCls, "w-full ps-9 pe-3")}
               />
             </label>
+            <select value={floor} onChange={(e) => setFloor(e.target.value)} aria-label={t("Floor")}
+              className={cn(controlCls, "px-3")}>
+              <option value="all">{t("All floors")}</option>
+              {floors.map((f) => (
+                <option key={f} value={f}>
+                  {floorLabel(f)}
+                </option>
+              ))}
+            </select>
             <select value={type} onChange={(e) => setType(e.target.value)} aria-label={t("Room type")}
               className={cn(controlCls, "px-3")}>
               <option value="all">{t("All room types")}</option>
@@ -386,7 +366,6 @@ export default function Rooms() {
               </button>
             ))}
           </div>
-          )}
 
           {!board ? (
             !error && (

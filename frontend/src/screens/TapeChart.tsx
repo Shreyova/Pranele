@@ -774,9 +774,9 @@ export default function TapeChart() {
             {t("Rooms sold")}
           </label>
         </Drop>
-        <Button variant="outline" className="h-9" title={t("Auto-assign arrivals")} disabled={allocBusy} onClick={suggestAlloc}>
+        <Button variant="outline" className="h-9" disabled={allocBusy} onClick={suggestAlloc}>
           <Sparkles className="size-4 text-brand-600" />
-          {allocBusy ? t("Thinking...") : t("Auto-assign")}
+          {allocBusy ? t("Thinking...") : t("Auto-assign arrivals")}
         </Button>
         <span className="ms-auto hidden text-xs text-zinc-500 xl:inline">
           {t("Drag across empty nights to book · drag a stay to move it")}

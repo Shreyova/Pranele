@@ -29,6 +29,7 @@ export const floorsConfig: ScreenConfig = {
     addTitle: "Add a floor · one floor", addHint: "A name and its place in the order",
   },
   formDialog: true,
+  formSide: true,
   saveWords: { save: "Save floor", close: "Save floor and close", next: "Save floor and add next" },
   filters: [{ field: "disabled", label: "Status", options: ["0", "1"], optionLabels: { "0": "Active", "1": "Disabled" } }],
   propertyScoped: true,
@@ -57,6 +58,7 @@ export const roomsConfig: ScreenConfig = {
     addTitle: "Add a room · one room", addHint: "Fill in the details",
   },
   formDialog: true,
+  formSide: true,
   saveWords: { save: "Save room", close: "Save room and close", next: "Save room and add next" },
   filters: [
     { field: "housekeeping_status", label: "Status", options: ["Clean", "Dirty", "Inspected", "Ready", "Out of Order"] },
@@ -183,6 +185,7 @@ export const ratePlansConfig: ScreenConfig = {
     { field: "disabled", label: "Status", options: ["0", "1"], optionLabels: { "0": "Active", "1": "Disabled" } },
   ],
   formDialog: true,
+  formSide: true,
   saveWords: { save: "Save rate plan", close: "Save rate plan and close", next: "Save rate plan and add next" },
   searchFields: ["rate_plan_name", "code"],
   orderBy: "rate_plan_name asc",
