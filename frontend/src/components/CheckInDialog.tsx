@@ -1011,8 +1011,6 @@ export default function CheckInDialog(props: {
                 ? t("Save")
                 : earlyTo
                   ? t("Move arrival and check in")
-                  : taking
-                    ? t("Take {amount} and check in", { amount: fmtMoney(taking) })
                   : roomNumber
                     ? t("Check in to {room}", { room: roomNumber })
                     : t("Check in")
