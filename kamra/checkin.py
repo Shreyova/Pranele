@@ -806,8 +806,10 @@ def _flow_payload(res, steps, ctx, guest) -> dict:
 		"pending_backfill": [
 			{"step": s["step_key"], "title": s["title"], "tip": s.get("tip") or ""}
 			for s in soft_pending(steps)],
-		# the other free rooms too when one is assigned: the desk may swap it
-		"rooms": _free_rooms(res),
+		# the other free rooms too when one is assigned: whoever may move stays
+		# between rooms can swap it; the others check in to the room they have
+		"rooms": _free_rooms(res) if not res.room or frappe.has_permission(
+			"Reservation", "handle_stays", ignore_share_permissions=True) else [],
 		# what check_in will record as the arrival, by the same clock, and when
 		# the guest is due out: the agreed time, else the property's
 		"now": str(now_datetime().replace(microsecond=0)),
