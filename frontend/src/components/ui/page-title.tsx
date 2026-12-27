@@ -14,9 +14,15 @@ function InSlot({ id, children }: { id: string; children: ReactNode }) {
   return slot ? createPortal(children, slot) : null
 }
 
-/** The page's title, in the shell's top bar instead of a row of its own. */
-export function PageTitle({ children }: { children: ReactNode }) {
-  return <InSlot id={PAGE_TITLE_SLOT}><h1 className="truncate text-xl font-semibold text-zinc-900">{children}</h1></InSlot>
+/** The page's title, in the shell's top bar instead of a row of its own.
+ *  `over` is a small line above it: Today's date over the greeting. */
+export function PageTitle({ children, over }: { children: ReactNode; over?: ReactNode }) {
+  return (
+    <InSlot id={PAGE_TITLE_SLOT}>
+      {over ? <p className="truncate text-[13px] font-medium text-zinc-500">{over}</p> : null}
+      <h1 className="truncate text-xl font-semibold text-zinc-900">{children}</h1>
+    </InSlot>
+  )
 }
 
 /** The way back to the list, in the title's place, on the page of one record. */

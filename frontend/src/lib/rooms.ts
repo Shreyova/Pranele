@@ -316,8 +316,8 @@ export interface TodayLayoutInfo {
 /** The built-in Today, used until the server answers (and if it can't). */
 export const DEFAULT_TODAY_LAYOUT: TodayLayout = {
   top: ["kpis", "more_numbers"],
-  left: ["booking_requests", "arrivals", "departures"],
-  right: ["occupancy", "checks", "room_board", "in_house", "housekeeping", "open_tasks"],
+  left: ["booking_requests", "arrivals"],
+  right: ["occupancy", "checks", "departures", "room_board", "in_house", "housekeeping", "open_tasks"],
   hidden: ["more_numbers", "room_board", "in_house", "housekeeping", "open_tasks"],
 }
 

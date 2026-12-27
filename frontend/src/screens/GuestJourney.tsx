@@ -607,10 +607,10 @@ function Profile({ name }: { name: string }) {
       ) : null}
 
       <div className="grid grid-cols-2 gap-3 @3xl:grid-cols-4">
-        <DayCard tint="bg-violet-50 dark:bg-violet-500/15" icon={<BedDouble className="size-4" aria-hidden />} label={translate("Stays")} value={stats.stays} />
-        <DayCard tint="bg-sky-50" icon={<Moon className="size-4" aria-hidden />} label={translate("Nights")} value={stats.nights} />
-        <DayCard tint="bg-emerald-50" icon={<Wallet className="size-4" aria-hidden />} label={translate("Lifetime {cur}", { cur: cur() })} value={fmtAmount(stats.lifetime_value)} />
-        <DayCard tint="bg-amber-50" icon={<Tags className="size-4" aria-hidden />} label={translate("Per night")} value={money(perNight)} />
+        <DayCard tone="lavender" icon={<BedDouble className="size-4" aria-hidden />} label={translate("Stays")} value={stats.stays} />
+        <DayCard tone="sky" icon={<Moon className="size-4" aria-hidden />} label={translate("Nights")} value={stats.nights} />
+        <DayCard tone="mint" icon={<Wallet className="size-4" aria-hidden />} label={translate("Lifetime {cur}", { cur: cur() })} value={fmtAmount(stats.lifetime_value)} />
+        <DayCard tone="peach" icon={<Tags className="size-4" aria-hidden />} label={translate("Per night")} value={money(perNight)} />
       </div>
 
       <div className="grid items-start gap-4 @4xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">

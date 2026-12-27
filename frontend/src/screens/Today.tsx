@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useLayoutEffect, useState } from "react"
-import { createPortal } from "react-dom"
+import { useCallback, useEffect, useState } from "react"
 import {
   BedDouble,
+  UserRound,
   Check,
   ChevronRight,
   LogIn,
@@ -29,7 +29,7 @@ import {
   type RoomRow,
   type Snapshot,
 } from "../lib/api"
-import { PageTitle } from "../components/ui/page-title"
+import { PageActions, PageTitle } from "../components/ui/page-title"
 import { Badge } from "../components/ui/badge"
 import { Button } from "../components/ui/button"
 import {
@@ -48,7 +48,6 @@ import NoShowDialog from "../components/NoShowDialog"
 import NeedsYouNow from "../components/NeedsYouNow"
 import DayCard from "../components/DayCard"
 import LoadFailed from "../components/ui/load-failed"
-import { PAGE_ACTION_SLOT } from "../components/ui/row-selection"
 import { serverError } from "../lib/resource"
 import { cur, fmtAmount } from "../lib/money"
 import { useAuth } from "../lib/auth"
@@ -73,7 +72,7 @@ import {
   type TodayLayoutInfo,
   type WidgetId,
 } from "../lib/rooms"
-import { HK_BADGE, HK_DOT, HK_HOVER, HK_TILE, HK_TONE } from "../lib/hkTone"
+import { HK_BADGE, HK_BAR, HK_DOT, HK_HOVER, HK_TILE, HK_TONE } from "../lib/hkTone"
 
 // the menu's status buttons, in the board's colours and workflow order
 const HK_CHOICES: { status: RoomRow["housekeeping_status"]; label: string; tone: string }[] = [
@@ -535,8 +534,6 @@ export default function Today() {
   const { refreshKey, openDetails, openBooking, canBook, mode } = useOutletContext<ShellContext>()
   const { user } = useAuth()
   const navigate = useNavigate()
-  const [actionSlot, setActionSlot] = useState<HTMLElement | null>(null)
-  useLayoutEffect(() => setActionSlot(document.getElementById(PAGE_ACTION_SLOT)), [])
   const [picking, setPicking] = useState<"arrivals" | "departures" | null>(null)
   const [snap, setSnap] = useState<Snapshot | null>(null)
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -710,23 +707,20 @@ export default function Today() {
           // stray tap used to mark a room Clean or Out of Order
           onClick={() => setRoomMenu((m) => (m === room.name ? null : room.name))}
           className={cn(
-            "w-full cursor-pointer rounded-lg border px-2 pb-1.5 pt-2 text-start transition-transform",
+            "relative w-full cursor-pointer overflow-hidden rounded-lg border border-zinc-200 bg-white px-2 pb-1.5 pt-2.5 text-start text-zinc-900 shadow-sm transition-transform",
+            "before:absolute before:inset-x-0 before:top-0 before:h-[3px]",
             "hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-600",
-            occupied
-              ? "border-brand-700 bg-brand-700 dark:bg-brand-600 text-white"
-              : blocked
-                ? hkTone["Out of Order"]
-                : hkTone[room.housekeeping_status],
+            HK_BAR[blocked ? "Out of Order" : room.housekeeping_status],
           )}
         >
           <div className="flex items-center justify-between">
             <span className="text-sm font-semibold">{room.room_number}</span>
-            {occupied && <BedDouble className="size-3.5" aria-hidden />}
+            {occupied && <UserRound className="size-3.5 text-violet-600 dark:text-violet-300" aria-hidden />}
             {arriving && <LogIn className="size-3.5" aria-hidden />}
             {blocked && !arriving && <Lock className="size-3.5" aria-hidden />}
           </div>
           {/* room on the end side for the photo button, so it never covers the label */}
-          <div className="mt-0.5 truncate pe-6 text-xs font-medium uppercase tracking-wide opacity-80">
+          <div className="mt-0.5 truncate pe-6 text-xs font-medium text-zinc-600">
             {occupied
               ? t("Occupied")
               : arriving
@@ -888,9 +882,9 @@ export default function Today() {
   const widgets: Record<WidgetId, React.ReactNode> = {
     kpis: (
       <div className="@container mb-4">
-        <div className="grid grid-cols-2 gap-3 @3xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 @2xl:grid-cols-4">
           <DayCard
-            tint="bg-brand-50"
+            tone="lavender"
             icon={<LogIn className="size-4" />}
             label={t("Arriving today")}
             value={arrivalsN + arrived}
@@ -902,17 +896,17 @@ export default function Today() {
             to="/in-house?tab=arrivals"
           />
           <DayCard
-            tint="bg-amber-50"
+            tone="peach"
             icon={<LogOut className="size-4" />}
             label={t("Leaving today")}
             value={departuresN + gone}
             sub={departuresN ? t(mode === "rental" ? "{n} still in the unit" : "{n} still in the room", { n: departuresN }) : gone ? t("{n} already left", { n: gone }) : ""}
-            chip={overdue ? t("{n} should have left already", { n: overdue }) : ""}
+            chip={overdue ? t("{n} overstay", { n: overdue }) : ""}
             to="/in-house?tab=departures"
           />
           {mode === "rental" && figures ? (
             <DayCard
-              tint="bg-emerald-50"
+              tone="mint"
               icon={<PieChart className="size-4" />}
               label={t("Occupancy, month to date")}
               value={`${kpi?.statistics?.mtd_occupancy_pct ?? 0}%`}
@@ -920,21 +914,21 @@ export default function Today() {
             />
           ) : (
             <DayCard
-              tint="bg-emerald-50"
+              tone="mint"
               icon={<BedDouble className="size-4" />}
               label={t("Rooms ready")}
               value={`${ready.ready}/${ready.total}`}
               sub={[
-                ready.occupied ? t("{n} occupied", { n: ready.occupied }) : "",
+                t("{n} dirty", { n: ready.dirty }),
                 ready.outOfOrder ? t("{n} out of order", { n: ready.outOfOrder }) : "",
               ].filter(Boolean).join(" · ")}
-              chip={ready.dirty ? t("{n} to clean", { n: ready.dirty }) : ""}
+              chip={ready.occupied ? t("{n} occupied", { n: ready.occupied }) : ""}
               to="/room-board"
             />
           )}
           {figures ? (
             <DayCard
-              tint="bg-sky-50"
+              tone="sky"
               icon={<Wallet className="size-4" />}
               label={t("Collected today")}
               value={`${cur()}${inr0(Number(kpi?.collections_today ?? 0))}`}
@@ -947,7 +941,7 @@ export default function Today() {
             />
           ) : (
             <DayCard
-              tint="bg-sky-50"
+              tone="sky"
               icon={<PieChart className="size-4" />}
               label={t("Occupancy")}
               value={`${occupancyPct}%`}
@@ -1212,7 +1206,7 @@ export default function Today() {
             <Badge tone={HK_BADGE.Dirty}>{t("Dirty")}</Badge>
             <Badge tone={HK_BADGE["Out of Order"]}>{t("Out of Order")}</Badge>
             <span className="inline-flex items-center gap-1">
-              <BedDouble className="size-3.5" aria-hidden /> {t("occupied")}
+              <UserRound className="size-3.5 text-violet-600 dark:text-violet-300" aria-hidden /> {t("occupied")}
             </span>
           </div>
         </CardContent>
@@ -1269,6 +1263,11 @@ export default function Today() {
   const top = visible(activeLayout.top)
   const left = visible(activeLayout.left)
   const right = visible(activeLayout.right)
+  // what needs doing and how full it is, side by side and as tall as each
+  // other; the checks right under them take the whole width
+  const pair = left.length > 0 && right.length > 0
+  const checksRow = pair && right[1] === "checks"
+  const columns = pair ? [left.slice(1), right.slice(checksRow ? 2 : 1)] : [left, right]
 
   const walkIn = canBook ? (
     <Button variant="soft" className="whitespace-nowrap" onClick={() => openBooking({ walkIn: true })}>
@@ -1277,26 +1276,26 @@ export default function Today() {
     </Button>
   ) : null
 
+  const customize = (
+    <Button
+      variant="ghost"
+      disabled={!layoutInfo}
+      onClick={() => setCustomizing(true)}
+      title={t("Choose what Today shows")}
+    >
+      <SlidersHorizontal className="size-4" aria-hidden />
+      {t("Customize")}
+    </Button>
+  )
+
   return (
     <div>
-      <PageTitle>{greeting}</PageTitle>
-      {/* beside New booking; on a phone the top bar has no room for both */}
-      {actionSlot ? createPortal(<span className="hidden sm:contents">{walkIn}</span>, actionSlot) : null}
-      <div className="mb-4 flex items-center justify-between gap-3">
-        <p className="text-sm text-zinc-500">{prettyDate}</p>
-        <span className="flex items-center gap-2">
-          <Button
-            variant="ghost"
-            disabled={!layoutInfo}
-            onClick={() => setCustomizing(true)}
-            title={t("Choose what Today shows")}
-          >
-            <SlidersHorizontal className="size-4" aria-hidden />
-            {t("Customize")}
-          </Button>
-          <span className="contents sm:hidden">{walkIn}</span>
-        </span>
-      </div>
+      <PageTitle over={prettyDate}>{greeting}</PageTitle>
+      {/* beside New booking; on a phone the top bar has no room for them */}
+      <PageActions>
+        <span className="hidden sm:contents">{customize}{walkIn}</span>
+      </PageActions>
+      <div className="mb-4 flex items-center justify-end gap-2 sm:hidden">{customize}{walkIn}</div>
 
       {error && (
         <div className="mb-4 rounded-lg border border-rose-200 bg-rose-50 px-4 py-2 text-sm text-rose-700">
@@ -1308,25 +1307,26 @@ export default function Today() {
         <div key={id}>{widgets[id]}</div>
       ))}
 
+      {pair && (
+        <div className="mb-4 grid grid-cols-1 gap-4 lg:grid-cols-2">
+          {[left[0], right[0]].map((id) => (
+            <div key={id} className="min-w-0 empty:hidden *:h-full">
+              {widgets[id]}
+            </div>
+          ))}
+        </div>
+      )}
+      {checksRow && <div className="mb-4 empty:hidden">{widgets.checks}</div>}
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-        {left.length > 0 && (
-          <div className={cn("flex min-w-0 flex-col gap-4", !right.length && "lg:col-span-2")}>
-            {left.map((id) => (
+        {columns.map((ids, i) => ids.length > 0 && (
+          <div key={i} className={cn("flex min-w-0 flex-col gap-4", !columns[1 - i].length && "lg:col-span-2")}>
+            {ids.map((id) => (
               <div key={id} className="min-w-0 empty:hidden">
                 {widgets[id]}
               </div>
             ))}
           </div>
-        )}
-        {right.length > 0 && (
-          <div className={cn("flex min-w-0 flex-col gap-4", !left.length && "lg:col-span-2")}>
-            {right.map((id) => (
-              <div key={id} className="min-w-0 empty:hidden">
-                {widgets[id]}
-              </div>
-            ))}
-          </div>
-        )}
+        ))}
       </div>
       {customizing && layoutInfo && (
         <CustomizeToday
