@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react"
 import { X } from "lucide-react"
 import { Button } from "./button"
+import { cn } from "../../lib/utils"
 import { t as translate, useUILanguage } from "../../lib/i18n"
 
 /**
@@ -20,6 +21,9 @@ export function Sheet(props: {
   /** A popup in the middle of the screen (~720px) instead of a drawer, over a light grey body
    *  so white cards stand out. */
   centered?: boolean
+  /** Beside the title, e.g. the guest's avatar. With it a centred sheet is a compact task
+   *  popup: 680px wide, with a small title and a white body. */
+  lead?: React.ReactNode
   /** Changing it scrolls the body back to the top (a form that was cleared for the next record). */
   scrollKey?: number
 }) {
@@ -68,7 +72,10 @@ export function Sheet(props: {
         tabIndex={-1}
         className={"outline-none " + (
           props.centered
-            ? "absolute left-1/2 top-1/2 flex max-h-[90vh] w-[min(720px,94%)] -translate-x-1/2 -translate-y-1/2 flex-col overflow-hidden rounded-2xl bg-white shadow-2xl animate-fade-in"
+            // centred with margins, not a transform: a transform would trap the
+            // dialogs and cameras opened from inside it within its own box
+            ? "absolute inset-0 m-auto flex h-fit max-h-[90vh] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl animate-fade-in " +
+              (props.lead ? "w-[min(680px,94%)]" : "w-[min(720px,94%)]")
             : props.wide
             ? "absolute inset-y-0 right-0 flex w-full flex-col bg-white shadow-2xl animate-sheet-in md:w-2/3"
             : props.medium
@@ -76,11 +83,14 @@ export function Sheet(props: {
               : "absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-white shadow-2xl animate-sheet-in"
         )}
       >
-        <div className="flex items-start justify-between border-b border-zinc-100 px-6 py-4">
-          <div>
-            <h2 className="text-lg font-semibold">{props.title}</h2>
+        <div className={props.lead
+          ? "flex items-center gap-3 border-b border-zinc-100 px-5 py-3"
+          : "flex items-start justify-between border-b border-zinc-100 px-6 py-4"}>
+          {props.lead}
+          <div className={props.lead ? "min-w-0 flex-1" : undefined}>
+            <h2 className={props.lead ? "truncate text-[15px] font-semibold" : "text-lg font-semibold"}>{props.title}</h2>
             {props.description && (
-              <p className="mt-0.5 text-sm text-zinc-500">
+              <p className={props.lead ? "text-xs text-zinc-500" : "mt-0.5 text-sm text-zinc-500"}>
                 {props.description}
               </p>
             )}
@@ -94,7 +104,7 @@ export function Sheet(props: {
           ref={body}
           className={
             props.centered
-              ? "flex-1 overflow-y-auto bg-zinc-50 px-5 py-4"
+              ? cn("flex-1 overflow-y-auto px-5 py-4", !props.lead && "bg-zinc-50")
               : "flex-1 overflow-y-auto px-6 py-5"
           }
         >
@@ -102,7 +112,7 @@ export function Sheet(props: {
         </div>
 
         {props.footer && (
-          <div className="border-t border-zinc-100 bg-zinc-50 px-6 py-4">
+          <div className={props.lead ? "border-t border-zinc-100 bg-zinc-50 px-5 py-3" : "border-t border-zinc-100 bg-zinc-50 px-6 py-4"}>
             {props.footer}
           </div>
         )}

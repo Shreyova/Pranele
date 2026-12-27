@@ -70,7 +70,8 @@ const inputCls =
 type Shot = { who: "main" } | { who: number; kind: "id" | "photo" }
 
 export default function CheckInGuests({ reservation, guest, guestName, guestPhone, onlineCheckIn, guestHasPhoto,
-  mainAge, mainGender, onMainChange, adults, children, occupants, idTypes, onChanged, onMainRead: fillMain, saveRef, mainDetails, mainMore }: {
+  mainAge, mainGender, onMainChange, adults, children, occupants, idTypes, onChanged, onMainRead: fillMain, saveRef,
+  phoneField, idLine, expanded, onExpand, mainDetails, mainMore }: {
   reservation: string
   guest: string | null
   guestName: string
@@ -79,6 +80,12 @@ export default function CheckInGuests({ reservation, guest, guestName, guestPhon
   guestHasPhoto: boolean
   /** the main guest's age and gender; they save with the details form */
   mainAge: string
+  /** always in sight: the main guest's phone, and one line on the IDs */
+  phoneField: ReactNode
+  idLine: ReactNode
+  /** the rest (nationality, IDs, the other guests), one click away */
+  expanded: boolean
+  onExpand: (open: boolean) => void
   /** contact and ID fields, shown on the main guest's card */
   mainDetails?: ReactNode
   /** the fields seldom needed, under More details with the age and gender */
@@ -163,6 +170,7 @@ export default function CheckInGuests({ reservation, guest, guestName, guestPhon
         return true
       } catch (e) {
         setErr(serverError(e))
+        onExpand(true)
         return false
       }
     }
@@ -175,6 +183,7 @@ export default function CheckInGuests({ reservation, guest, guestName, guestPhon
     setScanning(null)
     setMainRead(r)
     fillMain(r)
+    onExpand(true)
   }
 
   function onOtherRead(i: number, r: IdRead) {
@@ -305,8 +314,45 @@ export default function CheckInGuests({ reservation, guest, guestName, guestPhon
   const total = 1 + rows.length
 
   return (
-    <section className="space-y-3">
+    <section className="flex flex-col gap-3">
       <NationalityList id="checkin-guest-nationalities" />
+      <div className="grid gap-3 sm:grid-cols-2">
+        <div>
+          <span className="mb-1 flex items-baseline justify-between gap-2 text-sm font-medium text-zinc-900">
+            {t("Name")}
+            <button type="button" className="text-xs font-normal text-brand-700 hover:underline" disabled={busy}
+              onClick={() => setChangingGuest(true)}>{t("Not the right guest?")}</button>
+          </span>
+          {/* the profile's own name: another guest is chosen, not typed over it */}
+          <input className={cn(inputCls, "text-base sm:text-sm")} readOnly value={guestName} aria-label={t("Name")} />
+        </div>
+        {phoneField}
+      </div>
+      <div className="flex items-center gap-2.5 text-sm">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2.5 gap-y-1">
+          {idLine}
+          <span className="text-zinc-400" aria-hidden>·</span>
+          <button type="button" aria-expanded={expanded} onClick={() => onExpand(!expanded)}
+            className="inline-flex items-center gap-1 text-zinc-600 hover:text-zinc-900 hover:underline">
+            {rows.length > 1 ? t("Other guests' IDs") : rows.length ? t("Second guest's ID") : t("ID details")}
+            <ChevronDown className={cn("size-3.5 transition-transform", expanded && "rotate-180")} aria-hidden />
+          </button>
+        </div>
+        <Button type="button" variant="outline" className="shrink-0" disabled={busy} onClick={() => setScanning("main")}>
+          <Camera className="size-4" aria-hidden />{t("Scan ID")}
+        </Button>
+      </div>
+      {scanning === "main" && <IdScan onRead={onMainRead} onClose={() => setScanning(null)} />}
+      {mainRead && (
+        <p className="rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-900">
+          {t("Read from the ID: {name}{dob}. Check it is the guest at the desk.", {
+            name: mainRead.full_name || mainRead.id_number,
+            dob: mainRead.date_of_birth ? ` · ${mainRead.date_of_birth}` : "",
+          })}
+        </p>
+      )}
+      {/* folded, not removed: what was typed inside stays */}
+      <div className={cn("space-y-3", !expanded && "hidden")}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h4 className="text-sm font-semibold text-zinc-800">
           {t("Everyone staying ({n})", { n: total })}
@@ -322,12 +368,7 @@ export default function CheckInGuests({ reservation, guest, guestName, guestPhon
         <div className="flex flex-wrap items-center gap-2">
           <UserRound className="size-4 text-zinc-400" aria-hidden />
           <span className="min-w-0 flex-1 truncate text-sm font-semibold">{guestName}</span>
-          <button type="button" className="text-xs text-brand-700 underline" disabled={busy}
-            onClick={() => setChangingGuest(true)}>{t("Not the right guest?")}</button>
           <PhotoButton has={guestHasPhoto} disabled={busy || !guest} onClick={() => setShot({ who: "main" })} />
-          <Button type="button" variant="outline" disabled={busy} onClick={() => setScanning("main")}>
-            <ScanLine className="size-4" />{t("Scan ID")}
-          </Button>
         </div>
         {mainDetails && <div className="mt-2 space-y-2">{mainDetails}</div>}
         <MoreDetails>
@@ -339,17 +380,6 @@ export default function CheckInGuests({ reservation, guest, guestName, guestPhon
             <GenderSelect value={mainGender} onChange={(gender) => onMainChange({ gender })} />
           </div>
         </MoreDetails>
-        {scanning === "main" && (
-          <div className="mt-2"><IdScan onRead={onMainRead} onClose={() => setScanning(null)} /></div>
-        )}
-        {mainRead && (
-          <p className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-xs text-emerald-900">
-            {t("Read from the ID: {name}{dob}. Check it is the guest at the desk.", {
-              name: mainRead.full_name || mainRead.id_number,
-              dob: mainRead.date_of_birth ? ` · ${mainRead.date_of_birth}` : "",
-            })}
-          </p>
-        )}
       </div>
 
       {rows.map((d, i) => (
@@ -439,6 +469,7 @@ export default function CheckInGuests({ reservation, guest, guestName, guestPhon
           </Button>
         )}
         {dirty && <span className="text-xs text-amber-700">{t("Not saved yet")}</span>}
+      </div>
       </div>
       {err && <p className="text-xs font-medium text-rose-700">{err}</p>}
 
