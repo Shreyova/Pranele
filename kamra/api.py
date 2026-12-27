@@ -7789,6 +7789,11 @@ def tape_chart(property: str, start_date: str | None = None, days: int = 14):
 			fields=["name", "room_type_name"])}
 	for r in rooms:
 		r["room_type_name"] = rt_names.get(r.room_type, r.room_type)
+	fields = ["name", "room", "guest", "guest_name", "status",
+	          "check_in_date", "check_out_date", "is_day_use", "adults",
+	          "planned_check_in_time", "planned_check_out_time",
+	          "precheckin_status", "source", "booking_type", "company",
+	          "travel_agent", "group_booking", "hold_expires_on"]
 	bookings = frappe.get_all(
 		"Reservation",
 		filters={
@@ -7796,11 +7801,7 @@ def tape_chart(property: str, start_date: str | None = None, days: int = 14):
 			"status": ("in", ["Confirmed", "Checked In", "Held", "Pending Payment"]),
 			"check_in_date": ("<", end), "check_out_date": (">=", start),
 		},
-		fields=["name", "room", "guest", "guest_name", "status",
-		        "check_in_date", "check_out_date", "is_day_use", "adults",
-		        "planned_check_in_time", "planned_check_out_time",
-		        "precheckin_status", "source", "booking_type", "company",
-		        "travel_agent", "group_booking", "hold_expires_on"],
+		fields=fields,
 	)
 	# a stay that left on the first day is gone from the chart; a day-use stay
 	# on that day checks out the same day and is still on it. The ones that left
@@ -7810,8 +7811,23 @@ def tape_chart(property: str, start_date: str | None = None, days: int = 14):
 	for b in bookings:
 		if not b.is_day_use and getdate(b.check_out_date) <= start:
 			leaving_first_day.setdefault(b.room, []).append(b)
+	# someone still in the room after their last day holds it until they leave,
+	# so their bar runs on to today, whatever day the chart opens on
+	from kamra.business_date import get_business_date
+	today = getdate(get_business_date(property))
+	shown = {b.name for b in bookings}
+	if start <= today:
+		bookings += [b for b in frappe.get_all(
+			"Reservation",
+			filters={"property": property, "room": ("is", "set"), "status": "Checked In",
+			         "check_out_date": ("<", start)},
+			fields=fields) if b.name not in shown]
+	for b in bookings:
+		b["overstay"] = 1 if (b.status == "Checked In" and not b.is_day_use
+		                      and getdate(b.check_out_date) < today) else 0
 	bookings = [b for b in bookings
-	            if b.is_day_use or getdate(b.check_out_date) > start]
+	            if b.is_day_use or getdate(b.check_out_date) > start
+	            or (b.overstay and start <= today)]
 	# VIP flag rides in from the guest profile (one lookup per distinct guest)
 	guests = {b.guest for b in bookings if b.guest}
 	vip = set(frappe.get_all(

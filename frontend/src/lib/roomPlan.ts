@@ -10,8 +10,8 @@ export interface PlanStay {
 
 export type StayTone = "problem" | "hold" | "special" | "in_house" | "confirmed"
 
-/** One colour per bar, the most urgent thing first: a changeover clash, a
- *  booking not confirmed yet, a VIP or a group, then in house or not. */
+/** One colour per bar, the most urgent thing first: a changeover clash or a
+ *  guest who should have left, a booking not confirmed yet, a VIP or a group, then in house or not. */
 export function stayTone(b: PlanStay, clash = false): StayTone {
   if (clash) return "problem"
   if (b.status === "Held" || b.status === "Pending Payment") return "hold"
@@ -22,20 +22,33 @@ export function stayTone(b: PlanStay, clash = false): StayTone {
 /** The bar's soft fill, light and dark. */
 export const STAY_BAR: Record<StayTone, string> = {
   problem: "border-rose-300 bg-rose-100 text-rose-900 hover:bg-rose-200 dark:border-rose-400/50 dark:bg-rose-400/20 dark:hover:bg-rose-400/30",
-  hold: "border-dashed border-amber-500 bg-amber-100 text-amber-900 hover:bg-amber-200 dark:border-amber-400/60 dark:bg-amber-400/15 dark:hover:bg-amber-400/25",
+  hold: "border-dashed border-amber-500 text-amber-900 hover:brightness-95 dark:border-amber-400/60 bg-[repeating-linear-gradient(-45deg,var(--color-amber-100),var(--color-amber-100)_6px,transparent_6px,transparent_11px)] dark:bg-[repeating-linear-gradient(-45deg,rgb(251_191_36/0.18),rgb(251_191_36/0.18)_6px,transparent_6px,transparent_11px)]",
   special: "border-violet-300 bg-violet-100 text-violet-900 hover:bg-violet-200 dark:border-violet-400/50 dark:bg-violet-400/20 dark:text-violet-100 dark:hover:bg-violet-400/30",
   in_house: "border-emerald-300 bg-emerald-100 text-emerald-900 hover:bg-emerald-200 dark:border-emerald-400/50 dark:bg-emerald-400/20 dark:hover:bg-emerald-400/30",
   confirmed: "border-blue-300 bg-blue-100 text-blue-900 hover:bg-blue-200 dark:border-blue-400/50 dark:bg-blue-400/20 dark:text-blue-100 dark:hover:bg-blue-400/30",
 }
 
+/** A room held out of sale: grey stripes. */
+export const BLOCK_BAR =
+  "border-zinc-300 text-zinc-600 bg-[repeating-linear-gradient(-45deg,var(--color-zinc-200),var(--color-zinc-200)_6px,var(--color-zinc-50)_6px,var(--color-zinc-50)_11px)]"
+
 /** Room for the room numbers, beside the dates. */
-export const ROOM_COL = 130
+export const ROOM_COL = 150
 
 /** A day's width: the dates fill the space there is, and scroll sideways
  *  once a day would get narrower than its name. */
 export function dayWidth(space: number, days: number): number {
   const least = days === 1 ? 240 : days <= 7 ? 96 : days <= 10 ? 76 : 60
   return Math.max(least, (space - ROOM_COL) / days)
+}
+
+/** The nights a drag across one room's empty days picks, as [first, last]
+ *  day numbers. It stops before the first day that is taken, either way. */
+export function pickNights(from: number, to: number, taken: (day: number) => boolean): [number, number] {
+  const step = to < from ? -1 : 1
+  let end = from
+  while (end !== to && !taken(end + step)) end += step
+  return step > 0 ? [from, end] : [end, from]
 }
 
 /** The day the plan opens on. A bar ends on the guest's last night, so a plan
