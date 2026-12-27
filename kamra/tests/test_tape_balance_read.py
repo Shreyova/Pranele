@@ -148,3 +148,21 @@ class TestTapeBalanceRead(IntegrationTestCase):
 		                   for r in t["rooms"] for b in r["bookings"]}
 		self.assertEqual(money(new_tape), money(old_tape))
 		self.assertTrue(any(due for _paid, due in money(new_tape).values()))
+
+	def test_part_paid_guest_in_house_still_owes_the_rest_of_the_stay(self):
+		"""The advance covers the nights billed so far (none): the lists used
+		to call the stay Paid while two thirds of it was still owed."""
+		prop, rt = self.hotel()
+		res = self.stay(prop, rt, nights=3, advance=1000)
+		before = self.charges()
+		m = api._stay_balances([res])[res]
+		self.assertEqual(self.charges(), before)
+		total = float(frappe.db.get_value("Reservation", res, "amount_after_tax"))
+		self.assertAlmostEqual(m["paid"], 1000, places=2)
+		self.assertAlmostEqual(m["due"], total - 1000, places=2)
+
+	def test_guest_who_paid_nothing_owes_the_whole_stay_from_check_in(self):
+		prop, rt = self.hotel()
+		res = self.stay(prop, rt, nights=2, advance=0)
+		total = float(frappe.db.get_value("Reservation", res, "amount_after_tax"))
+		self.assertAlmostEqual(api._stay_balances([res])[res]["due"], total, places=2)

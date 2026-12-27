@@ -5642,10 +5642,12 @@ def _stay_balances(names: list) -> dict:
 	# A guest due out has nights the night audit has not posted yet;
 	# check-out posts them before it counts what is owed, so the board prices
 	# them the same way (without writing) rather than show a balance that
-	# check-out then refuses.
+	# check-out then refuses. So has a guest who owes nothing on the nights
+	# billed so far: the lists would call a part-paid stay Paid.
 	today = getdate(nowdate())
 	due_out = [n for n, r in resv.items() if r.status == "Checked In"
-	           and r.check_out_date and getdate(r.check_out_date) <= today]
+	           and r.check_out_date and (getdate(r.check_out_date) <= today or (
+	               n in folios and float(folios[n].due or 0) <= 0))]
 	if due_out:
 		folios.update(_checkout_projection(due_out))
 	out = {}

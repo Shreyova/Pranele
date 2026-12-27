@@ -75,7 +75,7 @@ export function Sheet(props: {
             // centred with margins, not a transform: a transform would trap the
             // dialogs and cameras opened from inside it within its own box
             ? "absolute inset-0 m-auto flex h-fit max-h-[90vh] flex-col overflow-hidden rounded-2xl bg-white shadow-2xl animate-fade-in " +
-              (props.lead ? "w-[min(680px,94%)]" : "w-[min(720px,94%)]")
+              (props.lead ? (props.wide ? "w-[min(880px,94%)]" : "w-[min(680px,94%)]") : "w-[min(720px,94%)]")
             : props.wide
             ? "absolute inset-y-0 right-0 flex w-full flex-col bg-white shadow-2xl animate-sheet-in md:w-2/3"
             : props.medium

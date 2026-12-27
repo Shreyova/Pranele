@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useMemo, useState, type KeyboardEvent, type ReactNode } from "react"
-import { Check, ChevronDown, ExternalLink, Loader2, Printer, TriangleAlert } from "lucide-react"
+import { Check, ChevronDown, ExternalLink, Loader2, Plus, Printer, TriangleAlert } from "lucide-react"
 import { call, newIdempotencyKey } from "../lib/api"
 import { MAX_LINES, allocate, isCash, splitProblem, splitTotals, type PayLine } from "../lib/splitPayment"
 import { checkOutWithCredit } from "./CreditCheckout"
 import { useCashierAuth } from "../lib/cashierAuth"
 import { serverError } from "../lib/resource"
 import { toFullPath } from "../lib/routing"
-import { useLocale, fmtAmount, sellsAlcohol } from "../lib/money"
+import { useLocale, fmtAmount, sellsAlcohol, taxLabel } from "../lib/money"
 import { useT, t as translate, useUILanguage } from "../lib/i18n"
 import { pushDone } from "../lib/notifications"
 import { useRental } from "../lib/rental"
@@ -15,7 +15,10 @@ import { cn } from "../lib/utils"
 import { Button } from "./ui/button"
 import { Sheet } from "./ui/sheet"
 import { StepFlowFooter } from "./StepFlow"
-import { stayDates } from "./EnquiryClashWarning"
+import { nightsBetween } from "../lib/stay"
+import { staySpan } from "../lib/staySpan"
+import { Avatar } from "./ui/avatar"
+import { PayModeSwitch, byUse } from "./PayModeSwitch"
 import { checkoutWaitsFor, takesAndLeaves, type CheckoutWait } from "../lib/checkoutSheet"
 import TillCard, { type TillState } from "./TillCard"
 import ChangeCompany from "./ChangeCompany"
@@ -49,6 +52,7 @@ interface ChargeLine {
   description: string
   amount: number
   gst_amount: number
+  gst_rate: number
   is_alcohol: number
   group: string
   folio: string
@@ -254,6 +258,37 @@ const EARLY_FEES: EarlyFee[] = ["None", "One Night", "All Nights"]
 const GROUP_ORDER = ["Room", "Restaurant", "Laundry", "Spa", "Damages", "Discounts", "Extras"]
 const EPS = 0.009
 
+type BillGroups = Record<string, { lines: ChargeLine[] }>
+
+/** The bill's rows, before tax: the room nights by themselves, then what else
+ *  is on the room (minibar), then the other groups. */
+function billRows(groups: BillGroups) {
+  const rows = new Map<string, { key: string; amount: number; lines: ChargeLine[] }>()
+  for (const g of GROUP_ORDER) {
+    for (const line of groups[g]?.lines ?? []) {
+      const key = g === "Room" ? line.charge_type : g
+      const row = rows.get(key) ?? { key, amount: 0, lines: [] }
+      row.amount += line.amount
+      row.lines.push(line)
+      rows.set(key, row)
+    }
+  }
+  return [...rows.values()]
+}
+
+/** The price of a night when every night costs the same. */
+const evenRate = (lines: ChargeLine[]) =>
+  lines.every((l) => Math.abs(l.amount - lines[0].amount) < EPS) ? lines[0].amount : null
+
+/** The tax on the bill, one row for each rate. */
+function taxRows(groups: BillGroups) {
+  const by = new Map<number, number>()
+  for (const line of Object.values(groups).flatMap((g) => g.lines)) {
+    by.set(line.gst_rate, (by.get(line.gst_rate) ?? 0) + line.gst_amount)
+  }
+  return [...by].filter(([, amount]) => Math.abs(amount) > EPS).sort((a, b) => a[0] - b[0])
+}
+
 const inputCls =
   "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm " +
   "focus:outline-2 focus:outline-offset-1 focus:outline-brand-600"
@@ -332,7 +367,7 @@ export default function CheckOutDialog(props: {
   /** Open another stay's check-out (group companions). */
   onOpenReservation?: (reservation: string) => void
 }) {
-  const { t } = useT()
+  const { t, tn } = useT()
   const rental = useRental()
   const loc = useLocale()
   const { ensureUnlocked } = useCashierAuth()
@@ -354,6 +389,7 @@ export default function CheckOutDialog(props: {
   const [withholdReason, setWithholdReason] = useState("")
   const [earlyReason, setEarlyReason] = useState("")
   const [earlyFee, setEarlyFee] = useState<EarlyFee | "">("")
+  const [lateOn, setLateOn] = useState(false)
   const [lateAmt, setLateAmt] = useState("")
   const [lateDesc, setLateDesc] = useState("")
   const [lateRate, setLateRate] = useState("")
@@ -399,7 +435,7 @@ export default function CheckOutDialog(props: {
       if (!ctx.collect.length) return []
       if (ls.length === 0) {
         return [{ id: newIdempotencyKey(), key: newIdempotencyKey(),
-          mode: ctx.payment_modes[0] || "Cash", amount: String(due), reference: "" }]
+          mode: byUse(ctx.payment_modes)[0] || "Cash", amount: String(due), reference: "" }]
       }
       return ls.length === 1 ? [{ ...ls[0], amount: String(due) }] : ls
     })
@@ -441,6 +477,8 @@ export default function CheckOutDialog(props: {
   // no money moves until it is clear which nights the guest pays for
   const earlyOpen = Boolean(early && !early.applied && (earlyProblems.length > 0 || !keepNights))
   const needLate = Boolean(inHouse && ctx?.late_checkout)
+  // the fee is the desk's to add: a button beside Discount opens it
+  const lateDue = needLate && !ctx?.late_checkout?.already_charged && Boolean(ctx?.late_checkout?.folio)
   const needCompany = Boolean(inHouse && ((ctx?.city_ledger.length ?? 0) > 0 || credit))
   const settleDone = groupReleased || Boolean(ctx?.settled && !settleProblems.length)
   // what stops this check-out and is not already said by its own part of the
@@ -482,6 +520,9 @@ export default function CheckOutDialog(props: {
     }
   }
 
+  // a discount comes off the guest's own bill, while something is owed on it
+  const discountFolio = (ctx?.collect ?? []).find((c) => !c.group_bill)?.folio ?? ""
+  const canDiscount = Boolean(discountFolio)
   const collectTotal = (ctx?.collect ?? []).reduce((s, c) => s + c.amount, 0)
   const refundTotal = (ctx?.refunds ?? []).reduce((s, r) => s + r.amount, 0)
 
@@ -495,7 +536,7 @@ export default function CheckOutDialog(props: {
   function addLine() {
     setPayLines((ls) => ls.length >= MAX_LINES ? ls : [...ls, {
       id: newIdempotencyKey(), key: newIdempotencyKey(),
-      mode: ctx?.payment_modes.find((m) => !ls.some((l) => l.mode === m)) || ctx?.payment_modes[0] || "Cash",
+      mode: byUse(ctx?.payment_modes ?? []).find((m) => !ls.some((l) => l.mode === m)) || ctx?.payment_modes[0] || "Cash",
       amount: splitTotal.left > 0 ? String(splitTotal.left) : "", reference: "",
     }])
   }
@@ -581,6 +622,7 @@ export default function CheckOutDialog(props: {
         levy: lateLevy ? 1 : 0,
       })
       setLateAmt("")
+      setLateOn(false)
     }, false)
   }
 
@@ -761,7 +803,9 @@ export default function CheckOutDialog(props: {
 
   const footer = (
     <StepFlowFooter
-      start={<Button variant="outline" onClick={close}>{checkedOut ? t("Close") : t("Cancel")}</Button>}
+      compact
+      onCancel={checkedOut ? undefined : close}
+      cancelLabel={t("Cancel")}
       error={error}
       busy={busy || !ctx}
       onContinue={() => void (checkedOut ? finishCheckout() : payAndGo ? collectAndCheckOut() : doCheckOut())}
@@ -769,6 +813,7 @@ export default function CheckOutDialog(props: {
         ? invoicesPending ? t("Generate invoices & finish") : t("Finish")
         : busy ? t("Saving…")
           : onlyMoney ? t("Take {amount} and check out", { amount: fmt(collectTotal) }) : t("Check out")}
+      continueIcon={<Check className="size-4" aria-hidden />}
       continueDisabled={!ctx || Boolean(waitingFor)}
       disabledReason={waitingFor}
     />
@@ -776,13 +821,17 @@ export default function CheckOutDialog(props: {
 
   return (
     <Sheet
-      wide
-      title={(r ? t("Check out {name}", { name: r.guest_name }) : t("Check out"))}
-      description={(r ? [
+      centered
+      wide={!checkedOut}
+      lead={<Avatar name={r?.guest_name ?? ""} className="size-7 text-[11px]" />}
+      title={r ? [
+        t("Check out {name}", { name: r.guest_name }),
         r.room_number ? numberLabel(r.room_number, t, rental) : null,
-        r.room_type_name,
-        stayDates(r.check_in_date, r.check_out_date),
-      ].filter(Boolean).join(" · ") : undefined)}
+      ].filter(Boolean).join(" · ") : t("Check out")}
+      description={r ? [
+        staySpan(r.check_in_date, r.check_out_date),
+        tn(nightsBetween(r.check_in_date, r.check_out_date), "{n} night", "{n} nights"),
+      ].join(" · ") : undefined}
       onClose={close}
       footer={footer}
     >
@@ -798,8 +847,9 @@ export default function CheckOutDialog(props: {
           {!checkedOut && (
             <>
               <Problems items={problems} folioLink={folioLink} />
-              <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-                <div className="min-w-0 space-y-4">
+              {/* the money side is tinted to the popup's edges */}
+              <div className="-mx-5 -mb-4 grid border-zinc-100 first:-mt-4 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] [&:not(:first-child)]:border-t">
+                <div className="min-w-0 space-y-4 p-5">
                   {early && (
                     <Section title={t("Leaving early")} tone={early.applied ? "ok" : "warn"}>
                       {early.applied ? (
@@ -868,21 +918,25 @@ export default function CheckOutDialog(props: {
                       {ctx.notices.map((n) => <li key={n.code}>{translate(n.message)}</li>)}
                     </ul>
                   )}
-                  <section className="rounded-xl border border-zinc-200 p-3 sm:p-4">
-                    <h3 className="text-sm font-semibold text-zinc-800">{t("Bill")}</h3>
-                    <div className="mt-1 divide-y divide-zinc-100">
-                      {GROUP_ORDER.filter((g) => ctx.groups[g]).map((g) => {
-                        const grp = ctx.groups[g]
+                  <section>
+                    <h3 className="text-xs font-medium text-zinc-500">{t("Bill")}</h3>
+                    <div className="mt-1">
+                      {billRows(ctx.groups).map((row) => {
+                        const nights = row.key === "Room" ? evenRate(row.lines) : null
                         return (
-                          <details key={g} className="group py-2 text-sm">
+                          <details key={row.key} className="group py-1.5 text-sm">
                             <summary className="flex cursor-pointer list-none items-center gap-1.5 [&::-webkit-details-marker]:hidden">
-                              <span className="text-zinc-800">{g === "Room" && rental ? t("Unit") : t(g)}</span>
-                              {grp.lines.length > 1 && <span className="text-xs text-zinc-400">× {grp.lines.length}</span>}
+                              <span className="text-zinc-800">
+                                {row.key === "Room" && rental ? t("Unit") : t(row.key)}
+                                {nights !== null && ` · ${tn(row.lines.length, "{n} night", "{n} nights")} × ${fmt(nights)}`}
+                              </span>
+                              {nights === null && row.lines.length > 1 &&
+                                <span className="text-xs text-zinc-400">× {row.lines.length}</span>}
                               <ChevronDown className="size-3.5 text-zinc-400 transition-transform group-open:rotate-180" aria-hidden />
-                              <span className="ms-auto tabular-nums text-zinc-900">{fmt(grp.amount)}</span>
+                              <span className="ms-auto tabular-nums text-zinc-900">{fmt(row.amount)}</span>
                             </summary>
                             <ul className="mt-1 space-y-1 text-xs text-zinc-500">
-                              {grp.lines.map((line) => (
+                              {row.lines.map((line) => (
                                 <li key={line.name} className="flex items-start justify-between gap-3">
                                   <span className="min-w-0">
                                     {t(line.charge_type)}
@@ -895,23 +949,104 @@ export default function CheckOutDialog(props: {
                                     ) : null}
                                     <span className="ms-1 text-zinc-400">({t(line.folio_type)})</span>
                                   </span>
-                                  <span className="shrink-0 tabular-nums">{fmt(line.amount + line.gst_amount)}</span>
+                                  <span className="shrink-0 tabular-nums">{fmt(line.amount)}</span>
                                 </li>
                               ))}
                             </ul>
                           </details>
                         )
                       })}
+                      {taxRows(ctx.groups).map(([rate, amount]) => (
+                        <div key={rate} className="flex items-center justify-between gap-3 py-1.5 text-sm">
+                          <span className="text-zinc-800">{taxLabel()} {rate}%</span>
+                          <span className="tabular-nums text-zinc-900">{fmt(amount)}</span>
+                        </div>
+                      ))}
                     </div>
-                    <dl className="space-y-1.5 border-t border-dashed border-zinc-300 pt-3 text-sm">
-                      <BillRow label={t("Charges")} value={fmt(ctx.totals.charges)} />
-                      <BillRow label={t("Paid so far")} value={fmt(ctx.totals.paid)} />
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      {lateDue && !lateOn && (
+                        <Button variant="outline" className="h-8 px-2.5 text-xs" onClick={() => setLateOn(true)}>
+                          <Plus className="size-3.5" aria-hidden />{t("Late check-out")}
+                        </Button>
+                      )}
+                      {canDiscount && !discountOn && (
+                        <Button variant="outline" className="h-8 px-2.5 text-xs" onClick={() => setDiscountOn(true)}>
+                          <Plus className="size-3.5" aria-hidden />{t("Discount")}
+                        </Button>
+                      )}
+                    </div>
+                    {canDiscount && discountOn && (
+                      <div className="mt-2 rounded-lg border border-zinc-200 p-3">
+                        <FolioDiscount folio={discountFolio}
+                          act={async (fn) => {
+                            setError(null)
+                            try { await fn() } catch (e) { setError(serverError(e)) }
+                          }}
+                          onPosted={() => { setDiscountOn(false); void load() }} />
+                      </div>
+                    )}
+                    {needLate && ctx.late_checkout && (lateOn || !lateDue) && (
+                    <div className="mt-2"><Section title={t("Late check-out")} tone="warn">
+                      <p className="text-sm text-zinc-700">
+                        {t("Check-out time is {time}; it is now {now}.", {
+                          time: ctx.late_checkout.checkout_time, now: ctx.late_checkout.now,
+                        })}{" "}
+                        {ctx.late_checkout.already_charged
+                          ? t("A late check-out charge is already on the bill.")
+                          : t("Add the late check-out fee your property charges, or leave it empty to waive it.")}
+                      </p>
+                      {!ctx.late_checkout.already_charged && (ctx.late_checkout.folio ? (
+                        <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                          <label className="block text-xs">
+                            <span className="mb-1 block text-zinc-500">{t("Amount")}</span>
+                            <input className={inputCls} type="number" min="0" inputMode="decimal"
+                              value={lateAmt} onChange={(e) => setLateAmt(e.target.value)} />
+                          </label>
+                          <label className="block text-xs">
+                            <span className="mb-1 block text-zinc-500">{t("Tax rate")}</span>
+                            <select className={inputCls} value={lateRate} onChange={(e) => setLateRate(e.target.value)}>
+                              {Array.from(new Set([...(loc.tax_rates ?? []), ctx.late_checkout.tax_rate])).map((n) => (
+                                <option key={n} value={String(n)}>{n}%</option>
+                              ))}
+                            </select>
+                          </label>
+                          <label className="block text-xs">
+                            <span className="mb-1 block text-zinc-500">{t("Description")}</span>
+                            <input className={inputCls} value={lateDesc} onChange={(e) => setLateDesc(e.target.value)} />
+                          </label>
+                          {ctx.late_checkout.levy && (
+                            <label className="flex items-center gap-1.5 text-xs text-zinc-600 sm:col-span-3">
+                              <input type="checkbox" className="size-4 accent-brand-600"
+                                checked={lateLevy} onChange={(e) => setLateLevy(e.target.checked)} />
+                              {t("Add {levy}", { levy: ctx.late_checkout.levy })}
+                            </label>
+                          )}
+                          <div className="sm:col-span-3">
+                            <Button disabled={busy || !(Number(lateAmt) > 0)} onClick={() => void addLateFee()}>
+                              {t("Add late check-out fee")}
+                            </Button>
+                          </div>
+                        </div>
+                      ) : (
+                        <p className="mt-2 text-sm text-rose-700">
+                          {t("The guest bill is closed, so a charge can't be added here. Open the bill.")}
+                        </p>
+                      ))}
+                    </Section></div>
+                    )}
+                    <dl className="mt-3 space-y-1.5 border-t border-dashed border-zinc-300 pt-3 text-sm">
+                      <div className="flex justify-between gap-3">
+                        <dt className="text-zinc-500">{t("Paid so far")}</dt>
+                        <dd className={cn("tabular-nums", ctx.totals.paid > EPS ? "text-emerald-700" : "text-zinc-800")}>
+                          {ctx.totals.paid > EPS ? `−${fmt(ctx.totals.paid)}` : fmt(ctx.totals.paid)}
+                        </dd>
+                      </div>
                       {ctx.totals.to_city_ledger > EPS && (
                         <BillRow label={t("Company pays at check-out")} value={fmt(ctx.totals.to_city_ledger)} />
                       )}
                       <div className="flex items-baseline justify-between gap-3 pt-1">
                         <dt className="font-semibold text-zinc-900">
-                          {ctx.totals.refund_due > EPS && ctx.totals.owed <= EPS ? t("Owed to guest") : t("Guest owes")}
+                          {ctx.totals.refund_due > EPS && ctx.totals.owed <= EPS ? t("Owed to guest") : t("To pay")}
                         </dt>
                         <dd className="text-2xl font-semibold tabular-nums tracking-tight text-zinc-900">
                           {fmt(ctx.totals.refund_due > EPS && ctx.totals.owed <= EPS ? ctx.totals.refund_due : ctx.totals.owed)}
@@ -1100,55 +1235,6 @@ export default function CheckOutDialog(props: {
                       )}
                     </Section>
                   )}
-                  {needLate && ctx.late_checkout && (
-                    <Section title={t("Late check-out")} tone="warn">
-                      <p className="text-sm text-zinc-700">
-                        {t("Check-out time is {time}; it is now {now}.", {
-                          time: ctx.late_checkout.checkout_time, now: ctx.late_checkout.now,
-                        })}{" "}
-                        {ctx.late_checkout.already_charged
-                          ? t("A late check-out charge is already on the bill.")
-                          : t("Add the late check-out fee your property charges, or leave it empty to waive it.")}
-                      </p>
-                      {!ctx.late_checkout.already_charged && (ctx.late_checkout.folio ? (
-                        <div className="mt-3 grid gap-2 sm:grid-cols-3">
-                          <label className="block text-xs">
-                            <span className="mb-1 block text-zinc-500">{t("Amount")}</span>
-                            <input className={inputCls} type="number" min="0" inputMode="decimal"
-                              value={lateAmt} onChange={(e) => setLateAmt(e.target.value)} />
-                          </label>
-                          <label className="block text-xs">
-                            <span className="mb-1 block text-zinc-500">{t("Tax rate")}</span>
-                            <select className={inputCls} value={lateRate} onChange={(e) => setLateRate(e.target.value)}>
-                              {Array.from(new Set([...(loc.tax_rates ?? []), ctx.late_checkout.tax_rate])).map((n) => (
-                                <option key={n} value={String(n)}>{n}%</option>
-                              ))}
-                            </select>
-                          </label>
-                          <label className="block text-xs">
-                            <span className="mb-1 block text-zinc-500">{t("Description")}</span>
-                            <input className={inputCls} value={lateDesc} onChange={(e) => setLateDesc(e.target.value)} />
-                          </label>
-                          {ctx.late_checkout.levy && (
-                            <label className="flex items-center gap-1.5 text-xs text-zinc-600 sm:col-span-3">
-                              <input type="checkbox" className="size-4 accent-brand-600"
-                                checked={lateLevy} onChange={(e) => setLateLevy(e.target.checked)} />
-                              {t("Add {levy}", { levy: ctx.late_checkout.levy })}
-                            </label>
-                          )}
-                          <div className="sm:col-span-3">
-                            <Button disabled={busy || !(Number(lateAmt) > 0)} onClick={() => void addLateFee()}>
-                              {t("Add late check-out fee")}
-                            </Button>
-                          </div>
-                        </div>
-                      ) : (
-                        <p className="mt-2 text-sm text-rose-700">
-                          {t("The guest bill is closed, so a charge can't be added here. Open the bill.")}
-                        </p>
-                      ))}
-                    </Section>
-                  )}
                   {guestSteps.length > 0 && (
                     <Fold title={`${t("Check-out routine")} · ${guestSteps.filter((g) => ticked[g.step_key] || g.state === "done").length}/${guestSteps.length}`}>
                       <div className="space-y-2" onKeyDown={onGuestKey}>
@@ -1204,6 +1290,8 @@ export default function CheckOutDialog(props: {
                       </div>
                     </Fold>
                   )}
+                  {/* one plain bill needs no list of bills */}
+                  {(ctx.folios.length > 1 || ctx.folios.some((f) => f.side !== "guest")) && (
                   <ul className="space-y-1 text-xs text-zinc-500">
                     {ctx.folios.map((f) => (
                       <li key={f.folio} className="flex flex-wrap items-center justify-between gap-2">
@@ -1233,8 +1321,9 @@ export default function CheckOutDialog(props: {
                       </li>
                     ))}
                   </ul>
+                  )}
                 </div>
-                <div className="min-w-0 space-y-4">
+                <div className="min-w-0 space-y-4 border-t border-zinc-100 bg-zinc-50 p-5 md:border-s md:border-t-0">
                   {deskFeatures?.express_checkout && inHouse && ctx.settled && ctx.actions.can_checkout &&
                     !ctx.blockers.length && !ctx.city_ledger.length && !ctx.refunds.length &&
                     Math.abs(ctx.totals.balance) <= EPS && !(early && !early.applied) && !roomWaiting && (
@@ -1344,50 +1433,28 @@ export default function CheckOutDialog(props: {
                   )}
 
                   {ctx.collect.length > 0 && (
-                    <Section title={ctx.collect.every((c) => c.group_bill)
-                      ? t("The group bill owes {amount}", { amount: fmt(collectTotal) })
-                      : ctx.collect.some((c) => c.group_bill)
-                        ? t("To collect {amount}, including the group bill", { amount: fmt(collectTotal) })
-                        : t("The guest owes {amount}", { amount: fmt(collectTotal) })}>
-                      <ul className="mb-3 space-y-1 text-sm text-zinc-700">
-                        {ctx.collect.map((c) => (
-                          <li key={c.folio} className="flex justify-between gap-2">
-                            <span>{t("{type} bill", { type: t(c.folio_type) })}{c.not_open_yet ? "" : ` · ${c.folio}`}</span>
-                            <span className="font-medium tabular-nums">{fmt(c.amount)}</span>
-                          </li>
-                        ))}
-                      </ul>
-                      {!ctx.collect.some((c) => !c.group_bill) ? null : discountOn ? (
-                        <div className="mb-3 rounded-lg border border-zinc-200 p-3">
-                          <FolioDiscount folio={ctx.collect.find((c) => !c.group_bill)?.folio ?? ctx.collect[0].folio}
-                            act={async (fn) => {
-                              setError(null)
-                              try { await fn() } catch (e) { setError(serverError(e)) }
-                            }}
-                            onPosted={() => { setDiscountOn(false); void load() }} />
-                        </div>
-                      ) : (
-                        <button type="button" className="mb-3 text-xs font-medium text-brand-700 hover:underline"
-                          onClick={() => setDiscountOn(true)}>
-                          {t("Give a discount before collecting")}
-                        </button>
+                    <section>
+                      <h3 className="mb-2 text-xs font-medium text-zinc-500">
+                        {ctx.collect.every((c) => c.group_bill)
+                          ? t("The group bill owes {amount}", { amount: fmt(collectTotal) })
+                          : ctx.collect.some((c) => c.group_bill)
+                            ? t("To collect {amount}, including the group bill", { amount: fmt(collectTotal) })
+                            : t("Pay with")}
+                      </h3>
+                      {ctx.collect.length > 1 && (
+                        <ul className="mb-3 space-y-1 text-sm text-zinc-700">
+                          {ctx.collect.map((c) => (
+                            <li key={c.folio} className="flex justify-between gap-2">
+                              <span>{t("{type} bill", { type: t(c.folio_type) })}{c.not_open_yet ? "" : ` · ${c.folio}`}</span>
+                              <span className="font-medium tabular-nums">{fmt(c.amount)}</span>
+                            </li>
+                          ))}
+                        </ul>
                       )}
-                      <div className="space-y-2">
+                      <div className="space-y-3">
                         {payLines.length === 1 && (
-                          <div role="radiogroup" aria-label={t("Payment mode")} className="flex flex-wrap gap-2">
-                            {ctx.payment_modes.map((m) => (
-                              <button key={m} type="button" role="radio" aria-checked={payLines[0].mode === m}
-                                onClick={() => updateLine(payLines[0].id, { mode: m })}
-                                className={cn(
-                                  "rounded-lg border px-3 py-2 text-sm font-medium",
-                                  payLines[0].mode === m
-                                    ? "border-brand-600 bg-brand-50 text-brand-800"
-                                    : "border-zinc-200 bg-white text-zinc-700 hover:border-brand-300",
-                                )}>
-                                {t(m)}
-                              </button>
-                            ))}
-                          </div>
+                          <PayModeSwitch modes={ctx.payment_modes} value={payLines[0].mode}
+                            onChange={(mode) => updateLine(payLines[0].id, { mode })} />
                         )}
                         {payLines.map((l, i) => (
                           <div key={l.id} className={cn("grid items-end gap-2", payLines.length > 1 && "grid-cols-[1fr_7rem_auto]")}>
@@ -1433,9 +1500,11 @@ export default function CheckOutDialog(props: {
                           disabled={payLines.length >= MAX_LINES} onClick={addLine}>
                           {t("+ Add another payment mode")}
                         </button>
-                        <span className="tabular-nums text-zinc-600">
-                          {t("Entered {entered} · Left {left}", { entered: fmt(splitTotal.entered), left: fmt(splitTotal.left) })}
-                        </span>
+                        {(payLines.length > 1 || Math.abs(splitTotal.left) > EPS) && (
+                          <span className="tabular-nums text-zinc-600">
+                            {t("Entered {entered} · Left {left}", { entered: fmt(splitTotal.entered), left: fmt(splitTotal.left) })}
+                          </span>
+                        )}
                       </div>
                       {!onlyMoney && splitIssue && payLines.length > 0 && (
                         <p className="mt-1 text-xs text-amber-700">{splitIssue}</p>
@@ -1446,7 +1515,7 @@ export default function CheckOutDialog(props: {
                           {t("Collect {amount}", { amount: fmt(collectTotal) })}
                         </Button>
                       )}
-                    </Section>
+                    </section>
                   )}
 
                   {ctx.refunds.length > 0 && (
@@ -1518,9 +1587,10 @@ export default function CheckOutDialog(props: {
                       onCancel={() => setChangingCompany(false)}
                       onDone={() => { setChangingCompany(false); setCompanyOk(false); void load() }} />
                   ) : (
-                    <Button variant="outline" onClick={() => setChangingCompany(true)}>
-                      {t("Change company")}
-                    </Button>
+                    <button type="button" className="text-sm font-medium text-brand-700 hover:underline"
+                      onClick={() => setChangingCompany(true)}>
+                      {ctx.reservation.company ? t("Change company") : t("Bill to a company instead")}
+                    </button>
                   ))}
                   {groupReleased && (
                     <Section title={t("The group bill stays unpaid")} tone="warn">
