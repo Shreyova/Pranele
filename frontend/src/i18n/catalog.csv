@@ -6209,12 +6209,18 @@ Rooms ready from {time},Rooms ready from {time},الغرف جاهزة من {time
 rooms selected,rooms selected,,,,,screens/PublicBooking.tsx,,needs_translation
 Rooms selected ({n}),Rooms selected ({n}),,,,,screens/PublicBooking.tsx,n,needs_translation
 Rooms sold,Rooms sold,غرف مباعة,Habitaciones vendidas,Quartos vendidos,已售客房,screens/AuditPack.tsx; screens/Dashboard.tsx; screens/Owner.tsx,,translated
+Drag across empty nights to book · drag a stay to move it,Drag across empty nights to book · drag a stay to move it,اسحب عبر الليالي الفارغة للحجز · اسحب الإقامة لنقلها,Arrastra sobre noches libres para reservar · arrastra una estancia para moverla,Arraste sobre noites livres para reservar · arraste uma estadia para movê-la,拖过空房夜可预订 · 拖动住宿可移动,,,translated
+Overstay,Overstay,تجاوز الإقامة,Estancia excedida,Estadia excedida,超期未退,,,translated
+Problem,Problem,مشكلة,Problema,Problema,问题,,,translated
 Paid · Check out,Paid · Check out,تم الدفع · تسجيل المغادرة,Pagado · Hacer check-out,Pago · Fazer check-out,已付款 · 退房,,,translated
 Leave bill open,Leave bill open,ترك الفاتورة مفتوحة,Dejar la cuenta abierta,Deixar a conta aberta,保留未结账单,,,translated
 The bill stays open. {name} is still checked in.,The bill stays open. {name} is still checked in.,تبقى الفاتورة مفتوحة. ما زال {name} مقيمًا.,La cuenta sigue abierta. {name} sigue alojado.,A conta continua aberta. {name} continua hospedado.,账单保持未结。{name} 仍在住。,,name,translated
 Damage,Damage,ضرر,Daños,Danos,损坏,,,translated
 Add to the bill,Add to the bill,إضافة إلى الفاتورة,Añadir a la cuenta,Adicionar à conta,加入账单,,,translated
 "Add the charge to the bill, or cancel it.","Add the charge to the bill, or cancel it.",أضف الرسم إلى الفاتورة أو ألغِه.,Añade el cargo a la cuenta o cancélalo.,Adicione a cobrança à conta ou cancele-a.,请将费用加入账单，或取消。,,,translated
+Drag a stay to move it,Drag a stay to move it,اسحب الإقامة لنقلها,Arrastra una estancia para moverla,Arraste uma estadia para movê-la,拖动住宿即可移动,,,translated
+2 weeks,2 weeks,أسبوعان,2 semanas,2 semanas,两周,,,translated
+On hold,On hold,قيد الحجز المؤقت,En espera,Em espera,保留中,,,translated
 Rooms they can give back free (%),Rooms they can give back free (%),الغرف التي يمكن إرجاعها مجاناً (%),Habitaciones que pueden devolver sin cargo (%),Margem de liberação sem custo (%),可免费释放的客房比例（%）,components/GroupBookingDialog.tsx; components/GroupControl.tsx,,translated
 Rooms total (with tax),Rooms total (with tax),إجمالي الغرف (مع الضريبة),Total de habitaciones (con impuestos),Total dos quartos (com impostos),房费合计（含税）,components/GroupBookingDialog.tsx,,translated
 Rooms total {v0} (before tax {v1} + tax {v2}),Rooms total {v0} (before tax {v1} + tax {v2}),إجمالي الغرف {v0} (قبل الضريبة {v1} + الضريبة {v2}),Total de habitaciones {v0} (antes de impuestos {v1} + impuestos {v2}),Total dos quartos {v0} (antes dos impostos {v1} + impostos {v2}),房费合计 {v0}（税前 {v1} + 税 {v2}）,components/GroupBookingDialog.tsx,v0 v1 v2,translated

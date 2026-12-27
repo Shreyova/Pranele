@@ -13,7 +13,7 @@ const load = (name) => {
   new Function("exports", "require", code)(mod, (path) => load(path.replace("./", "")))
   return mod
 }
-const { stayTone, dayWidth, planHome, nightSpan, ROOM_COL } = load("roomPlan")
+const { stayTone, dayWidth, planHome, nightSpan, pickNights, ROOM_COL } = load("roomPlan")
 
 assert.equal(stayTone({ status: "Confirmed" }), "confirmed")
 assert.equal(stayTone({ status: "Checked In" }), "in_house")
@@ -35,6 +35,13 @@ assert.equal(dayWidth(1090, 30), 60, "so does a month")
 assert.equal(planHome("2026-12-26", 14), "2026-12-25")
 assert.equal(planHome("2027-01-01", 30), "2026-12-31")
 assert.equal(planHome("2026-12-26", 1), "2026-12-26", "a one-day view opens on today")
+
+// drag across empty nights: forwards, backwards, and never over a stay
+const taken = (d) => d === 5
+assert.deepEqual(pickNights(2, 4, taken), [2, 4])
+assert.deepEqual(pickNights(2, 9, taken), [2, 4], "stops before a stay")
+assert.deepEqual(pickNights(8, 1, taken), [6, 8], "backwards too")
+assert.deepEqual(pickNights(3, 3, taken), [3, 3])
 
 // the hourly view: a guest leaving today is not staying over
 const day = { date: "2026-12-26", start_hour: 6, end_hour: 23, checkin_time: "14:00", checkout_time: "11:00" }
