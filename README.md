@@ -22,7 +22,7 @@ Pranele is an open-source, AI-native operating system for small hotels, resorts,
 
 ## What this repository is
 
-Pranele PMS is a Frappe v16 app with a React, Vite and Tailwind frontend in `frontend/`, served at `/pranele`. The Python app is named `kamra` in code and commands, after the [open-source project it is based on](#built-on).
+Pranele PMS is a Frappe v16 app with a React, Vite and Tailwind frontend in `frontend/`, served at `/pranele`. In code and commands the app is called `kamra`.
 
 > **Status:** Early stage. Live with the first lodges in Karnataka since December 2026.
 
@@ -77,15 +77,6 @@ cd apps/kamra/frontend && npm install && npm run dev   # hot-reload UI on :5173
 
 Pull requests target `main`. The `develop` and `upstream-main` branches are upstream's. More in [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md) and [docs-dev.md](docs-dev.md).
 
-### Syncing with upstream
-
-Upstream changes come in through a `sync/upstream-YYYY-MM-DD` branch, preferably from a release tag, rebuilt, checked and merged by pull request. Urgent security fixes can come in between releases.
-
-```bash
-git remote add upstream https://github.com/Kamra-PMS/kamra-pms.git
-git fetch upstream --tags
-```
-
 ## Contributing
 
 Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and follow the [code of conduct](CODE_OF_CONDUCT.md).
@@ -99,11 +90,11 @@ Please report security problems privately, not in a public issue. See [SECURITY.
 - [Kamra PMS](https://github.com/Kamra-PMS/kamra-pms)
 - [Frappe Framework](https://github.com/frappe/frappe)
 
-We are grateful to both communities for their open work. Pranele is an independent project, not affiliated with or endorsed by either. The Kamra name and mark belong to the Kamra project; see [TRADEMARK.md](TRADEMARK.md).
+We are grateful to the Frappe, Kamra PMS, Beckn and ONDC communities, whose open work gives Pranele its foundation. Pranele is an independent project with its own name and brand, and is not affiliated with or endorsed by Frappe, Kamra PMS, Beckn/ONDC.
 
 ## License
 
-[AGPL 3.0](license.txt). Code from Kamra PMS was released under [Apache-2.0](license-kamra-apache-2.0.txt); that licence and the original copyright notices are kept.
+[AGPL 3.0](license.txt). Code from the project it is built on came under [Apache-2.0](license-apache-2.0.txt); that licence and the original copyright notices are kept.
 
 ## About
 
