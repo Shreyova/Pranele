@@ -38,6 +38,16 @@ The picture above is **Today**, the page the front desk starts from: who is arri
 
 ![The Room board: a card for each room with its guest, cleaning status and next step](docs/screenshots/pranele/room-board.png)
 
+### Dark mode
+
+Every person can switch to dark mode for their own screen.
+
+![The Today page in dark mode](docs/screenshots/pranele/today-dark.png)
+
+| Room plan | Room board |
+| --- | --- |
+| ![The Room plan in dark mode](docs/screenshots/pranele/room-plan-dark.png) | ![The Room board in dark mode](docs/screenshots/pranele/room-board-dark.png) |
+
 ## What it does
 
 - **Front desk:** Today page, room plan, walk-ins, check-in and check-out, and online check-in by link.
