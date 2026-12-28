@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { useT } from "../lib/i18n"
 import { PHONE_DIAL_CODES, dialForCountry, isMaskedContact, isPhoneComplete, joinPhone, phoneLengthForDial, splitPhone } from "../lib/phone"
 
@@ -24,6 +24,14 @@ export default function PhoneInput(props: {
   const invalid = !!props.value.trim() && !isPhoneComplete(props.value, props.country)
   const outsideRange = local.length < min || local.length > max
   const dialLabel = dial ? `+${dial}` : t("Select")
+  // typed before the hotel's country loaded: it gets the hotel's code then
+  const waitsForCode = useRef(false)
+  const { value, onChange } = props
+  useEffect(() => {
+    if (!waitsForCode.current || !dial) return
+    waitsForCode.current = false
+    if (value && !/^(\+|00)/.test(value)) onChange(joinPhone(dial, value))
+  }, [dial, value, onChange])
   if (isMaskedContact(props.value)) {
     // the role hides guest contact: show what is on file, keep it as it is
     return (
@@ -45,8 +53,10 @@ export default function PhoneInput(props: {
       props.onChange(pasted.dial ? joinPhone(pasted.dial, pasted.local) : raw)
     } else {
       setSelection({ country: props.country, dial })
-      const digits = joinPhone("", raw)
-      props.onChange(dial ? joinPhone(dial, raw) : digits ? `+${digits}` : "")
+      // without a code the digits stay as typed: a + would make their first
+      // ones a calling code (98100 11031 became Iran's +98)
+      waitsForCode.current = !dial
+      props.onChange(joinPhone(dial, raw))
     }
   }
   return (
