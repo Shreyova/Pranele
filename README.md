@@ -94,7 +94,7 @@ We are grateful to the Frappe, Kamra PMS, Beckn and ONDC communities, whose open
 
 ## License
 
-[AGPL 3.0](license.txt). Code from the project it is built on came under [Apache-2.0](license-apache-2.0.txt); that licence and the original copyright notices are kept.
+[AGPL 3.0](license.txt). Code from the project it is built on stays under [Apache-2.0](license-apache-2.0.txt), and the original copyright notices are kept. See [NOTICE](NOTICE).
 
 ## About
 
