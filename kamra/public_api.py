@@ -2148,11 +2148,12 @@ def hosting_enquiry(full_name: str, email: str, phone: str = "",
 	})
 	doc.insert(ignore_permissions=True)
 	frappe.db.commit()  # nosemgrep: frappe-manual-commit -- persists the completed operation before returning to an external/public caller; reviewed as intentional
+	from kamra.pranele_brand import BRAND_NAME, CONTACT_EMAIL
 	esc = frappe.utils.escape_html  # a visitor typed these: no markup in the team's inbox
 	try:
 		frappe.sendmail(
-			recipients=["hello@kamrapms.com"],
-			subject=f"Kamra {doc.interest or 'Cloud'} enquiry: {doc.full_name}"
+			recipients=[CONTACT_EMAIL],
+			subject=f"{BRAND_NAME} {doc.interest or 'Cloud'} enquiry: {doc.full_name}"
 			        + (f" ({doc.property_name})" if doc.property_name else ""),
 			message=(
 				f"<p><b>{esc(doc.full_name)}</b> &lt;{esc(doc.email)}&gt;"
@@ -2184,6 +2185,8 @@ def _send_enquiry_receipt(doc, booking_url):
 	"""Best-effort confirmation to the person who asked, with the demo booking
 	link. Replies go to the team inbox."""
 	from frappe.utils import escape_html
+
+	from kamra.pranele_brand import BRAND_NAME, CONTACT_EMAIL
 	book = (f'<p><a href="{escape_html(booking_url)}" style="display:inline-block;'
 	        'padding:10px 18px;background:#0f766e;color:#fff;border-radius:6px;'
 	        'text-decoration:none">Book a demo</a></p>'
@@ -2192,15 +2195,15 @@ def _send_enquiry_receipt(doc, booking_url):
 	try:
 		frappe.sendmail(
 			recipients=[doc.email],
-			reply_to="hello@kamrapms.com",
-			subject="We've got your enquiry - Kamra PMS",
+			reply_to=CONTACT_EMAIL,
+			subject=f"We've got your enquiry - {BRAND_NAME} PMS",
 			message=(
 				f"<p>Hi {escape_html(doc.full_name.split()[0])},</p>"
 				"<p>Thanks for getting in touch. We've received your enquiry "
 				f"(ref {escape_html(doc.name)}) and will reply within a day.</p>"
-				+ ("<p>Want to see Kamra in action sooner? Book a demo with us:</p>"
+				+ (f"<p>Want to see {BRAND_NAME} in action sooner? Book a demo with us:</p>"
 				   if booking_url else "") + book
-				+ "<p>Kamra PMS team<br>hello@kamrapms.com</p>"
+				+ f"<p>{BRAND_NAME} PMS team<br>{CONTACT_EMAIL}</p>"
 			),
 		)
 	except Exception:
