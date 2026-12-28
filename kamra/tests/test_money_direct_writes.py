@@ -121,11 +121,12 @@ class MoneyDirectWritesTestCase(IntegrationTestCase):
 			doc.update(change)
 			with self.assertRaises(frappe.PermissionError, msg=str(change)):
 				doc.save()
-		doc = frappe.get_doc("Reservation", name)
-		self.assertTrue(doc.night_rates)
-		doc.night_rates[0].rate = 1
-		with self.assertRaises(frappe.PermissionError):
-			doc.save()
+		for field in ("rate", "price_before_long_stay"):
+			doc = frappe.get_doc("Reservation", name)
+			self.assertTrue(doc.night_rates)
+			doc.night_rates[0].set(field, 1)
+			with self.assertRaises(frappe.PermissionError, msg=field):
+				doc.save()
 		# a note is still a plain edit
 		doc = frappe.get_doc("Reservation", name)
 		doc.special_requests = "Late check-in"

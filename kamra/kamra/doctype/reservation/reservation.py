@@ -24,7 +24,8 @@ _MONEY_FIELDS = ("auto_price", "amount_before_tax", "tax_amount", "amount_after_
                  "exempt_tax_amount", "levy_exempt", "over_capacity_charge",
                  "rate_lock_key", "price_kept_for")
 _MONEY_ROWS = {"night_rates": ("stay_date", "rate", "gst_rate", "meal_amount",
-                               "hand_price", "demand_premium_pct"),
+                               "hand_price", "demand_premium_pct",
+                               "price_before_long_stay"),
                "addons": ("experience", "qty", "rate", "amount", "gst_rate",
                           "levy_percent", "posted")}
 
