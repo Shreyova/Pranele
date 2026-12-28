@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { useState } from "react"
 import { CheckCircle2, Download, FileUp, Scale, ShieldAlert } from "lucide-react"
 

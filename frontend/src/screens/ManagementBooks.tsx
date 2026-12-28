@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /** Management books: profit and loss for a period (/profit-and-loss) and what
  *  is owed on a date (/balance-sheet). Every figure, totals included, comes
  *  from kamra.books. Not statutory accounts: the page says so. */

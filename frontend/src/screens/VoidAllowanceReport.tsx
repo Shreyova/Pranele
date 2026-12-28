@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  Voids & allowances: every void, allowance and cancelled invoice on the
     property in a date window - who reversed what, when and why. Read
     straight from the action log by kamra.reports.void_allowance_report, so

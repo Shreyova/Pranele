@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Floor master: the patch, auto-create on save, rename, delete, the board
 payloads and the bulk Add rooms endpoint."""
 

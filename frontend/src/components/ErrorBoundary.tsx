@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { Component, type ReactNode } from "react"
 import { Link, useLocation } from "react-router-dom"
 import { RefreshCw } from "lucide-react"

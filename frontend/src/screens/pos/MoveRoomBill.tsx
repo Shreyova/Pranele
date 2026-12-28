@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  A bill charged to the wrong room, moved to the right one the same
     business day (kamra.pos.move_room_bill). The charge leaves the first
     guest's folio and lands on the right guest's, by the room-service

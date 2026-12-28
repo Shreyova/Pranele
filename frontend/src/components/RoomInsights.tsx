@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  Room insights: which rooms work hardest, which rarely sell, what each
     earned, how long they were out of service and how long cleans take.
     All numbers come from kamra.rooms.room_insights (server computed). */

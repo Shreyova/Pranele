@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /** F&B kitchen printers: add each printer, how it connects, paper/copies,
  *  fallback, and which outlets × stations it prints KOTs for. */
 

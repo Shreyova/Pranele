@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """WhatsApp over Meta's Cloud API - bring your own number, no gateway.
 
 The open-source half of Kamra's WhatsApp story (the managed gateway and

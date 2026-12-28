@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Operational dashboards - one property, and the whole portfolio.
 
 Property dashboard: the day at a glance for a single hotel, arranged by

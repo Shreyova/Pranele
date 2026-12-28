@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """The Kamra Marketplace: what's in your plan, and what you can plug in.
 
 Card kinds, each with its own install model - never conflated:

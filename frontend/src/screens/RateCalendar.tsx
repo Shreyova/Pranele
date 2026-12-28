@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /** Rate calendar: what every room type costs, date by date, and what moved
  *  it. BAR (the base price) is the starting point; seasons and busy-house
  *  rules move it. This screen explains the rate; the quote is what charges.

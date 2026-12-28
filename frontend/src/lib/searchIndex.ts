@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /** Things search (Ctrl/Cmd+K) can jump to besides the sidebar pages: the
  *  jobs people think of by name ("cash drop", "refund", "night audit") and
  *  where they are done. Pages come from the app registry; settings come

@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Banquet management: the rules a function is priced, sold and settled by.
 
 The eval harness proves the whole app hangs together; these are the unit

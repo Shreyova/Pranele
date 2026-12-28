@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  The folio's Notes, Documents and Audit tabs (kamra.folio_tabs). Notes are
     staff notes with who wrote them and when. Documents are private files on
     the folio (a company PO, an ID), uploaded with Frappe's upload_file so

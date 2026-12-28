@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  What the function actually made.
 
     Every banquet system prices the sell side. Almost none show the buy

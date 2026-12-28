@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  Kitchen stock over a period: what each ingredient started with, what came
     in and went out by kind, and what was left (kamra.inventory.stock_summary).
     One row per ingredient per outlet - never a merged total. */

@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Reports that used to take one day take a From/To range too."""
 
 from __future__ import annotations

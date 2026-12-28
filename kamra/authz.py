@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Endpoint authorization - Frappe checks doctype permissions on ORM
 paths, but raw-SQL reads and db.set_value writes sail past them. Every
 whitelisted Kamra endpoint therefore declares who may call it - and,

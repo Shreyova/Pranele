@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  Room check alerts on this phone (kamra.push): the browser gives a push
     address, the server rings it. Turning on needs a tap; signing out turns
     it off (lib/api.ts logout). */

@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Room-type capacity checks serialize before they count inventory."""
 
 from unittest.mock import patch

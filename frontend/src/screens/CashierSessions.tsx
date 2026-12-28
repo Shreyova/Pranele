@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /** Sessions: every till session of one business date, with what it should
  *  hold, what was counted and the difference. A till is opened and closed
  *  here with the same forms as on My till. */

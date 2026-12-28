@@ -100,3 +100,5 @@ board.
   it takes is logged.
 - **MCP** connects Claude or any MCP client to the same tools — see
   [AI & API setup](ai-and-api.md).
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

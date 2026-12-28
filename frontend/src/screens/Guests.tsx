@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { Columns3, Download, Search, Star, StarOff } from "lucide-react"
 import { Link, useNavigate } from "react-router-dom"

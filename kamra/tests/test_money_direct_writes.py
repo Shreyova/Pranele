@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Money records are written by Kamra's endpoints, not by a plain edit
 (Desk, /api/resource, frappe.client).
 

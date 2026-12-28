@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  Availability by room type for 14 days: how many are left each night and
     at what rate. A click on a night starts a booking there. */
 

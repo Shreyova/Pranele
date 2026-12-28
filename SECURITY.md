@@ -24,3 +24,5 @@ If the problem is in Kamra PMS and not in Pranele's changes, please also report 
 ## Test data
 
 Never put real guest, staff, payment or ID document data in a report, an issue or a test. Use made-up data.
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

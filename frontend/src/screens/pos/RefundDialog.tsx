@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  Giving money back on a paid bill: the whole of what is left, chosen items
     or an amount, with a reason and an approval (see refundApproval). The figures come from
     kamra.pos_refunds (refund_options, refund_quote), so the screen never

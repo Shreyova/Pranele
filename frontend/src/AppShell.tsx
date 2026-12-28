@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { Fragment, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { PAGE_TITLE_SLOT } from "./components/ui/page-title"
 import { PAGE_ACTION_SLOT } from "./components/ui/row-selection"

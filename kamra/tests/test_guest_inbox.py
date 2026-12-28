@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Guest reviews and channel messages (#537): read from Channex (faked at
 webhooks.safe_request), linked to the stay, answered back through the channel;
 a reply draft never sends itself."""

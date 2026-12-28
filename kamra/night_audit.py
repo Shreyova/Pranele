@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Night audit checklist and the saved audit pack.
 
 Before the night audit closes a business date the night auditor walks a

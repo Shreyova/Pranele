@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  The choices a dish asks for (milk, ice, extras) - a sheet on the till.
 
     The server owns the rules and the prices: it judges what is sent against the

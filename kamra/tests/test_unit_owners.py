@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Unit owners see their own units and nobody else's (#639).
 
 Guest name and phone stay off unless the owner record says so. A login

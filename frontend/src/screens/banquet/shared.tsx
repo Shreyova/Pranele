@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  Vocabulary shared by the banquet screens: how a function's status looks,
     how money and pax are written, and the small form primitives the sheet,
     the diary and the catalogue all reuse. */

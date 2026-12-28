@@ -262,3 +262,5 @@ because that is the price Kamra sent.
 No. The integrations are open source like everything else. You pay the
 channel manager directly for their service; with an
 [implementation](https://kamrapms.com/implementation/) we can set it up for you.
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

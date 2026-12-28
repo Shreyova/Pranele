@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  Daily close: one card per property the user can reach, with the business
     date, whether it is ready to close and what the last close posted, then
     the history of past audits (a date range, exportable) with their packs. */

@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  Guest QR ordering (/order/:code?table=T, or ?t=<stay link token>).
 
     The guest sees the outlet's menu and sends an order. It waits in the POS

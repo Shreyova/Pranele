@@ -13,8 +13,11 @@ stays under the Apache License, Version 2.0 (license-apache-2.0.txt):
 
 Changes: Shreyova and contributors have modified files of Kamra PMS since
 November 2026, and added and removed others. The last Kamra release merged in
-is 2.8.12. The git history shows every change, its date and its author. To list
-the modified files:
+is 2.8.12. Each modified file says so in a comment, except the formats that
+have no comments (JSON, CSV, the web app manifest and the alert sound), the
+pull request template and license.txt, which now holds the AGPL: we modified
+those files too. The git history shows every change, its date and its author.
+To list the modified files:
 
   git diff --name-only --diff-filter=M ee18da4f556ba5f5a3d7dc8ee15ad386b128f5ad HEAD
 

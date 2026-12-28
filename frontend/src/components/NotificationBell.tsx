@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /** The bell in the top bar: what each department should know, kept for 30
  *  days. A person sees only the modules they work in (kamra.notifications
  *  decides), and the count is what arrived since they last opened it. */

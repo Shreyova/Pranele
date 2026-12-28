@@ -1,5 +1,6 @@
 # Copyright (c) 2026, HeyKoala and contributors
 # For license information, please see license.txt
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 
 """Request to Book: the staff inbox and the accept / decline decision.
 

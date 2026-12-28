@@ -203,3 +203,5 @@ Pages and values come from one registry in `kamra/settings.py`
 (`settings_schema`, `save_settings`); code reads a value with
 `get_setting(property, key)`. Staff and roles are in `kamra/staff.py`. See
 the [API reference](/api-reference).
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

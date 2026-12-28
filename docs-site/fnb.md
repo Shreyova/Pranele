@@ -832,3 +832,5 @@ closes; `order_detail`, `orders_list` and `bill_data` return them as
 `served_by` and `cashier`, by name. The orders list
 (`orders_list`) and guest panel (`guest_panel`, `find_customer`,
 `attach_customer`) are scoped to the outlet's property.
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

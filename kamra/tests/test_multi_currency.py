@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Billing in more than one currency (#411).
 
 The books stay in the hotel's currency. A guest may pay in foreign cash or

@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /** Books check: whether the Guest and Deposit ledgers agree with every folio,
  *  what each of the four ledgers holds and who makes it up, and the journal by
  *  transaction code. Read only: every figure comes from kamra.ledger. */

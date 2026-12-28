@@ -333,3 +333,5 @@ ADR, RevPAR, revenue by group, collections by mode and the AR balance, the
 same figures the manager flash shows for that date. Later postings dated
 that day do not change it. Dates closed before snapshots existed have none.
 The MCP tools are `business_date` and `kpi_snapshots`.
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

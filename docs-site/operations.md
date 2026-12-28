@@ -218,3 +218,5 @@ and `set_stay_instruction_status`. AI agents use
 the same calls as the MCP tools `create_ticket`, `list_tickets` and
 `advance_ticket` - see the [MCP tools](/mcp-tools#ops) and the
 [API reference](/api-reference).
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

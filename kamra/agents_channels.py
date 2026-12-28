@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Voice + WhatsApp seam — provider-agnostic webhook contract.
 
 HeyKoala is the first-party recommended provider (rock8v2 for voice,

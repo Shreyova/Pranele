@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  A different person turns up for a booking made under someone else's name
     or number (change_booking_guest). The booking and its own bill move to the
     new guest, before check-in; the old guest's profile and other stays are

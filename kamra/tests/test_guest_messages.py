@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Automatic guest messages: on per property and channel, the property's own
 text, at most once per stay, message and channel (kamra.guest_messages)."""
 

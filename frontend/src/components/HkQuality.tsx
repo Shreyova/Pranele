@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  Housekeeping Board panels (#560), each behind its Housekeeping setting:
     - room status cases: rooms the front office and housekeeping disagree on,
       opened as a case with an owner and closed with a reason

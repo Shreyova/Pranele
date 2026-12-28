@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /** Central reservations: the trips that span several properties, booking one
  *  (crs/BookTrip) and one trip's stays and money (crs/TripSheet). */
 import { useEffect, useRef, useState, type KeyboardEvent } from "react"

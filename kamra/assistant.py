@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Kamra Agent - the in-app assistant. BYOK, optional, governed.
 
 Talks to any OpenAI-compatible chat endpoint (OpenAI, OpenRouter, Groq,

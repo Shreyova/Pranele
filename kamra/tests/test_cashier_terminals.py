@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Many tills per property: terminals, who holds which, the cash office,
 and which station prints bills as against KOTs.
 

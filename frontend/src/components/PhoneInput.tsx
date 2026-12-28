@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { useEffect, useRef, useState } from "react"
 import { useT } from "../lib/i18n"
 import { PHONE_DIAL_CODES, dialForCountry, isMaskedContact, isPhoneComplete, joinPhone, phoneLengthForDial, splitPhone } from "../lib/phone"

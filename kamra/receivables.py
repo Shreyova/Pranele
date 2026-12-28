@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Accounts receivable: set up a company's account, bill it directly, move
 a bill between accounts.
 

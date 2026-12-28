@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  Sounds and shows an alert when something new lands that someone else
     made: a booking, a service ticket, a laundry order. The short messages
     screens push after an action (pushDone) show in the same corner, without

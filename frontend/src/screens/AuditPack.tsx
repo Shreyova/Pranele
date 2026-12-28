@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  The audit pack: the End of Day's final reports, read from the JSON the
     night audit saved on its Night Audit Run - so a past night prints
     exactly what was printed that night. One report at a time with Print /

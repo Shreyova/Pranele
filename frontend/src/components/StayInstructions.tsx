@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  Special instructions on a stay - one line per department (a VIP amenity
     for Housekeeping, a 6am wake-up for the Front Desk), Open until someone
     marks it Done. Reads and writes go through the role-gated

@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  Mark an arrival a no-show from Today, the reservation or End of Day
     (eod_mark_no_show). The confirm shows what the policy posts first (the
     same numbers no_show_preview computes from the posting code), then, if

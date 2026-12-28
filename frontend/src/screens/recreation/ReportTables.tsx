@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /** Recreation reports (#877): attendance, utilisation, revenue by
  *  facility, treatment and therapist, membership sales, walk-in revenue,
  *  complimentary guest access, memberships expiring and one customer's

@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Recreation desk (#632), day one: a gym (or pool, spa, …) for in-house
 guests and for members.
 

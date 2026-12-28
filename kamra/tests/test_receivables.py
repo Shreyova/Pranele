@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Accounts receivable by hand: account setup, invoices raised on an account
 (no stay), moving a bill between accounts, restricted accounts.
 

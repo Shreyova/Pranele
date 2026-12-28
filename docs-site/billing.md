@@ -1109,3 +1109,5 @@ The REST endpoints live in `kamra.api` (folios, payments, deposits),
 (Finance, Hotel Admin). See the
 [API reference](/api-reference#core-front-desk-folios-guests-rooms) and
 [Books check](/api-reference#ledgers-trial-balance-city-ledger-ar-fx-desk).
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

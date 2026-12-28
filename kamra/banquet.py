@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Banquets - the function business, from first phone call to final bill.
 
 The shape of the work, and the shape of this module:

@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  Change a booking's room from wherever the desk is - the reservation
     drawer or the GRC - not only the tape chart (#113). Same writer and the
     same availability rules as the tape chart (movable_rooms / move_reservation);

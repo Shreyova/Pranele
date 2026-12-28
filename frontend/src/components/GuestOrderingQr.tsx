@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  Guest QR ordering for one outlet (Outlets drawer): turn it on or off and
     print the QR codes - one for the outlet, one per table. The codes are
     drawn on the server (kamra.guest_ordering.guest_ordering_sheet). */

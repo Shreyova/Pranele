@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /** Checks for the kitchen stock screens' pure helpers: unit costs (lib/stockCost.ts), what a Receive row
  *  adds up to and sends, which fields a form saves (lib/formPayload.ts), and what a recipe costs
  *  (lib/recipeCost.ts), an entry's date (lib/stockDates.ts) and the till's out-of-stock notice

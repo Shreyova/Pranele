@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  The guest profile's Documents card: the ID type, number, place of issue,
     dates, the scan, and the address proof, with whether the papers are
     already on file, still valid, and have been used on earlier stays, so

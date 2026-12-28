@@ -204,3 +204,5 @@ and property-scoped. Changes go through the existing writers:
 `add_folio_payment`. AI agents use the read-only `rooms_board`,
 `room_detail`, `room_availability`, `room_history` and `room_insights`
 tools. See [MCP tools](/mcp-tools) and the [API reference](/api-reference).
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

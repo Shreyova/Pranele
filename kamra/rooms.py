@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Rooms - one place to see and manage every room.
 
 The Rooms screen (/kamra/room-board) reads from here: a board of every

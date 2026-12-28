@@ -1092,3 +1092,5 @@ Record access over Desk and REST (standard rights, permission level 0):
 | ZATCA Settings | Hotel Admin | read, write, create |
 | ZATCA Settings | Finance | read |
 <!-- permissions:end -->
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

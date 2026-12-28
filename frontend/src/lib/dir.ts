@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /** Interface direction / language. Stored per device (like the theme) and
  * applied to the document so the whole UI flips together. Direction comes
  * from the language registry (not a hard-coded `=== "ar"`), so another

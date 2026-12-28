@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { RateOptions } from "./RateOptions"
 import { useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"

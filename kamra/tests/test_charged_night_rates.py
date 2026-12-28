@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """A rate change on a stay in house never re-prices a night already on the
 folio (settings: charged_night_rate_change). Each policy is driven by an
 extension into a long-stay tier, and the booking total must equal what the

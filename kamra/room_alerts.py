@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Ring housekeeping phones for a room check until somebody takes it.
 
 The scheduler runs ring_due every minute. Frappe's own tick is 4 minutes

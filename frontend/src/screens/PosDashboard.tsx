@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /** F&B Dashboard: one outlet's day, or a range of days. Sales, covers, what is
  *  still open, how fast the kitchen is, and what a manager signs off
  *  (complimentary bills, voided lines, cancelled bills). Read only; today

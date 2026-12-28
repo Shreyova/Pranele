@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Gym desk and memberships (#632).
 
 In-house complimentary access posts nothing. Paid access posts to the

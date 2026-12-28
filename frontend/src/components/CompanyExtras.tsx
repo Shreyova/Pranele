@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { useEffect, useState } from "react"
 import { listResource, type Row } from "../lib/resource"
 import BillingRulesEditor from "./BillingRulesEditor"

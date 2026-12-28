@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Opera-style cashier till: open/close sessions, float, paid-outs, drops,
 and a unified cash trail for front-office + POS.
 

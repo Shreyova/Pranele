@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  Banquets - the sales desk.
 
     Three things a banquet manager does before lunch: chase what's gone

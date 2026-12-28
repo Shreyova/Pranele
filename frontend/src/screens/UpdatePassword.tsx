@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /* Set a new password from a reset-email key (?key=), or change the current
    user's password when already signed in. Uses Frappe's update_password. */
 

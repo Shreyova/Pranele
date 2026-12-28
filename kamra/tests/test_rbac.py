@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Roles and access on Frappe's own permission system.
 
 Every staff action is `@require_perm(doctype, ptype)`: a Permission Type
