@@ -75,8 +75,6 @@ test("a walk-in is booked, pays and is checked in", async ({ page }) => {
   await page.getByRole("button", { name: "Walk-in", exact: true }).click()
   const form = page.getByRole("dialog", { name: "Walk-in" })
   await form.getByLabel("Guest name").fill(guest)
-  // typed before the hotel's calling code shows, 98… is read as Iran's +98
-  await expect(form.getByLabel("Country calling code").locator("option:checked")).toHaveText("+91")
   await form.getByRole("textbox", { name: "Phone" }).fill("9810011031")
   await form.getByRole("button", { name: "Collect ₹4,200.00 and continue to check-in" }).click()
 
@@ -90,4 +88,22 @@ test("a walk-in is booked, pays and is checked in", async ({ page }) => {
   })
   expect(saved.status).toBe("Checked In")
   expect((await savedBill(page, saved.name)).payments_total).toBe(NIGHT_WITH_TAX)
+})
+
+test("a phone number typed before the hotel's details load gets the hotel's calling code", async ({ page }) => {
+  let load = () => {}
+  const typed = new Promise<void>((resolve) => { load = resolve })
+  await page.route("**/kamra.api.booking_options*", async (route) => {
+    await typed
+    await route.continue()
+  })
+  await page.goto("/pranele/")
+  await page.getByRole("button", { name: "Walk-in", exact: true }).click()
+  const form = page.getByRole("dialog", { name: "Walk-in" })
+  const phone = form.getByRole("textbox", { name: "Phone" })
+  await phone.pressSequentially("9810011031")
+  load()
+  await expect(form.getByLabel("Country calling code").locator("option:checked")).toHaveText("+91")
+  await expect(phone).toHaveValue("9810011031")
+  await expect(form.getByText("Check the phone number and calling code.")).toBeHidden()
 })
