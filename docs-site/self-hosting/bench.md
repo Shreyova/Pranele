@@ -1,6 +1,6 @@
 # Install with bench (bare metal)
 
-For teams who prefer a classic Frappe bench over Docker.
+For your own server, with a classic Frappe bench.
 
 ## Prerequisites
 
@@ -14,7 +14,7 @@ For teams who prefer a classic Frappe bench over Docker.
 pip install frappe-bench
 bench init --frappe-branch v16.50.0 frappe-bench && cd frappe-bench
 bench get-app payments --branch version-16
-bench get-app kamra https://github.com/Kamra-PMS/kamra-pms --branch main
+bench get-app kamra https://github.com/Shreyova/Pranele --branch main
 bench new-site pms.yourhotel.com --admin-password <strong-password>
 bench --site pms.yourhotel.com install-app kamra
 sudo bench setup production $(whoami)   # nginx + supervisor + SSL
@@ -41,3 +41,5 @@ To add company books (and payroll) on this bench, install ERPNext and
 Frappe HR on the **same site** - do not put them in Kamra’s default
 image unless every property needs them. Commands and roles:
 [ERPNext and Frappe HR with Kamra](/self-hosting/erpnext-hr).
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

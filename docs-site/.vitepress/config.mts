@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { readFileSync, existsSync } from "node:fs"
 import { fileURLToPath } from "node:url"
 import { dirname, join } from "node:path"
@@ -52,7 +53,6 @@ const SIDEBAR: { text: ReturnType<typeof L>; collapsed?: boolean; items: [Return
       [L("What's new", "Novedades", "الجديد"), "releases"],
       [L("Video course", "Curso en video", "دورة الفيديو"), "video-course"],
       [L("Try the live demo", "Pruebe la demo", "جرّب العرض الحي"), "demo"],
-      [L("Quickstart (Docker)", "Inicio rápido (Docker)", "البدء السريع (Docker)"), "quickstart"],
       [L("Go-live checklist", "Lista para la puesta en marcha", "قائمة بدء التشغيل"), "go-live"],
       [L("Go-live runbook (one night)", "Guía de puesta en marcha (una noche)", "دليل بدء التشغيل (ليلة واحدة)"), "go-live-runbook"],
     ],
@@ -97,11 +97,6 @@ const SIDEBAR: { text: ReturnType<typeof L>; collapsed?: boolean; items: [Return
     collapsed: true,
     items: [
       [L("Overview & requirements", "Resumen y requisitos", "نظرة عامة والمتطلبات"), "self-hosting/"],
-      [L("Hostinger", "Hostinger", "Hostinger"), "self-hosting/hostinger"],
-      [L("DigitalOcean", "DigitalOcean", "DigitalOcean"), "self-hosting/digitalocean"],
-      [L("Linode (Akamai)", "Linode (Akamai)", "Linode (Akamai)"), "self-hosting/linode"],
-      [L("AWS", "AWS", "AWS"), "self-hosting/aws"],
-      [L("AWS / Azure / GCP marketplaces", "Marketplaces de AWS / Azure / GCP", "أسواق AWS / Azure / GCP"), "self-hosting/marketplace/hyperscalers"],
       [L("Install with bench", "Instalar con bench", "التثبيت باستخدام bench"), "self-hosting/bench"],
       [L("A box at the hotel (offline)", "Un equipo en el hotel (sin conexión)", "جهاز في الفندق (دون اتصال)"), "self-hosting/hotel-box"],
       [L("Frappe Cloud marketplace", "Marketplace de Frappe Cloud", "سوق Frappe Cloud"), "self-hosting/frappe-cloud"],

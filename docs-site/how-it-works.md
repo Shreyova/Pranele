@@ -92,7 +92,7 @@ flowchart TB
 | `/mcp` | Agents | Streamable HTTP MCP (OAuth 2.1) |
 
 Production SPA assets are **prebuilt** under `kamra/public/frontend`.
-Marketplace and Docker installs do not run `npm` on the server.
+Marketplace installs do not run `npm` on the server.
 
 ## Stay lifecycle
 
@@ -274,3 +274,5 @@ From `hooks.py` (typical):
 - [Connect your AI](/ai-and-mcp) - Claude and MCP
 - [REST API](/api) and [API reference](/api-reference)
 - [Self-hosting](/self-hosting/) or [Frappe Cloud](/self-hosting/frappe-cloud)
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

@@ -271,11 +271,11 @@ def _version_check(latest: dict) -> dict:
 
 def _upgrade_payload() -> dict:
 	return {
-		"docs": "https://kamrapms.com/docs/self-hosting/",
+		"docs": "https://github.com/Shreyova/Pranele/blob/main/docs/self-hosting.md",
 		"releases": GITHUB_RELEASES,
-		# No Docker command: the published images and install.sh are Kamra's,
-		# and updating with them would replace Pranele. Add one here when
-		# Pranele has its own image.
+		# No Docker command: the published images are Kamra's, and updating
+		# with them would replace Pranele. Add one here when Pranele has its
+		# own image.
 		# Hard rule: no backup, no update.
 		"bench": (
 			"bench --site <site> backup --with-files && "
@@ -409,7 +409,7 @@ def dismiss_update_nag(tag: str, snooze_days: int = 0):
 @require_roles("System Manager", "Administrator")
 def take_site_backup(with_files: int = 1):
 	"""Full site backup before an update. Hard rule: operators (and
-	`deploy/update-bench.sh` / `install.sh update`) must succeed here
+	`deploy/update-bench.sh`) must succeed here
 	before migrate. Returns the archive paths under private/backups."""
 	from frappe.utils.backups import new_backup
 

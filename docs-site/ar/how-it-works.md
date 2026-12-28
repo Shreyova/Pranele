@@ -92,7 +92,7 @@ flowchart TB
 | `/mcp` | الوكلاء | MCP عبر Streamable HTTP (OAuth 2.1) |
 
 ملفات واجهة SPA للإنتاج **مبنية مسبقا** في `kamra/public/frontend`.
-تثبيتات السوق وDocker لا تشغّل `npm` على الخادم.
+تثبيتات السوق لا تشغّل `npm` على الخادم.
 
 ## دورة حياة الإقامة
 
@@ -270,3 +270,5 @@ flowchart LR
 - [اربط ذكاءك الاصطناعي](/ai-and-mcp): Claude و MCP
 - [REST API](/api) و[مرجع API](/api-reference)
 - [الاستضافة الذاتية](/self-hosting/) أو [Frappe Cloud](/self-hosting/frappe-cloud)
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

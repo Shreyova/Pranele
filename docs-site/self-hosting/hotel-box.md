@@ -26,14 +26,7 @@ router (a DHCP reservation), for example `192.168.1.20`.
 
 ## Install
 
-Install with the [Docker quickstart](/quickstart) on the box:
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/Kamra-PMS/kamra-pms/main/deploy/install.sh | KAMRA_PULL=1 bash
-```
-
-`KAMRA_PULL=1` downloads the ready-made image instead of building it,
-which matters on a slow line. For the site name, use a name staff can
+[Install with bench](/self-hosting/bench) on the box. For the site name, use a name staff can
 reach on the hotel network, for example `pms.hotel.local`, and add it to
 the router's DNS (or each computer's hosts file) pointing at the box.
 
@@ -82,18 +75,17 @@ channel manager's own tools.
 The box is a single computer, so back it up off the box every night:
 
 ```bash
-# on the box, as a nightly root cron job
-docker compose -p kamra exec -T backend bench --site all backup --with-files
+# on the box, as a nightly cron job of the bench user, in the bench folder
+bench --site all backup --with-files
 ```
 
-The backups land in `sites/<site>/private/backups` inside the backend
-container (`docker compose -p kamra exec backend ls sites/*/private/backups`
-lists them). Copy them to the external disk and, when the line is up, to
+The backups land in `sites/<site>/private/backups`. Copy them to the external disk and, when the line is up, to
 a cloud bucket. Test a restore on another computer once a
 quarter: a backup you have never restored is a guess.
 
 ## Updates
 
-Update outside busy hours: `sudo /opt/kamra/install.sh update` takes a
-backup first and stops if it fails. See
-[Updating](/self-hosting/#updating-docker-install).
+Update outside busy hours: `deploy/update-bench.sh` takes a backup
+first and stops if it fails. See [Updating](/self-hosting/#updating).
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

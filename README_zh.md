@@ -128,22 +128,13 @@ Kamra 由 [HeyKoala](https://heykoala.ai)（Koala AI Solutions Pvt Ltd）构建�
 | 方式 | 适合谁 | 指南 |
 |---|---|---|
 | **Frappe Cloud Marketplace** | 托管部署，无需自管服务器（需要一个私有 bench） | [通过 Frappe Cloud 安装](https://kamrapms.com/docs/self-hosting/frappe-cloud) |
-| **VPS 上的 Docker** | Hostinger、DigitalOcean、Linode、AWS 或你自己的机器 | [快速开始](https://kamrapms.com/docs/quickstart) |
 | **Bench** | 已经在跑 Frappe 或 ERPNext 的团队 | [Bench 安装](https://kamrapms.com/docs/self-hosting/bench) |
-
-**Docker**（最低 2 vCPU / 4 GB，三个提示：域名、管理员邮箱、管理员密码）：
-
-```bash
-curl -fsSL https://raw.githubusercontent.com/Kamra-PMS/kamra-pms/main/deploy/install.sh | bash
-```
-
-在印度和东南亚最便宜的方案：通过 [Kamra 推荐链接](https://www.hostinger.com/in?REFERRALCODE=kamrapms) 购买 Hostinger KVM 2（八折，或使用优惠码 `KAMRAPMS`；这也有助于 Kamra 持续发展）。[Hostinger 指南](https://kamrapms.com/docs/self-hosting/hostinger)。
 
 **Bench：**
 
 ```bash
 bench get-app payments --branch version-16
-bench get-app kamra https://github.com/Kamra-PMS/kamra-pms --branch main
+bench get-app kamra https://github.com/Shreyova/Pranele --branch main
 bench --site your-site install-app kamra
 ```
 
@@ -230,3 +221,5 @@ cd apps/kamra/frontend && npm install && npm run dev   # 界面热重载在 :517
 ---
 
 *Kamra 意为"房间"。我们标志里的那扇门，是故意开着的。*
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

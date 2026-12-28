@@ -215,8 +215,9 @@ install. It never upgrades on its own.
 
 | Path | Guide |
 | --- | --- |
-| Docker on your VPS | [Quickstart](/quickstart) |
-| Provider guides | [Self-hosting](/self-hosting/) |
+| Your own server | [Self-hosting](/self-hosting/) |
 | Frappe Cloud Marketplace | [Frappe Cloud](/self-hosting/frappe-cloud) |
 | Classic bench | [Install with bench](/self-hosting/bench) |
 | Same site as ERPNext / HR | [ERPNext & Frappe HR](/self-hosting/erpnext-hr) |
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

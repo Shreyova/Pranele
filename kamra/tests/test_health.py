@@ -77,9 +77,9 @@ class HealthTestCase(AuditTestCase):
 		self.assertEqual(out["installed"]["site"], frappe.local.site)
 		self.assertIn("bench", out["upgrade"])
 		# an update must never fetch Kamra's own package over Pranele
-		steps = " ".join(v for k, v in out["upgrade"].items() if k in ("bench", "note"))
+		steps = " ".join(v for k, v in out["upgrade"].items() if k in ("bench", "note", "docs"))
 		self.assertIn("github.com/Shreyova/Pranele", steps)
-		for kamras in ("ghcr.io", "install.sh", "Kamra-PMS"):
+		for kamras in ("ghcr.io", "install.sh", "Kamra-PMS", "kamrapms.com"):
 			self.assertNotIn(kamras, steps)
 		self.assertFalse([k for k in out["upgrade"] if k.startswith("docker")])
 

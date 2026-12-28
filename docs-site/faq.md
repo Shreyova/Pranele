@@ -18,8 +18,7 @@ scales only with the server your property needs.
 There aren't any. After `bench new-site … --admin-password <password>`,
 open `/kamra` and sign in as **Administrator** or **admin@example.com**
 with that password. Forgot it:
-`bench --site <site> set-admin-password <new-password>` (on Docker, prefix
-with `docker compose exec backend`). Staff should then get their own email
+`bench --site <site> set-admin-password <new-password>`. Staff should then get their own email
 logins.
 
 ## What does self-hosting really require?
@@ -71,17 +70,19 @@ in the repo.
 ## Can I downgrade after trying a newer version?
 
 **Not from a button in `/kamra`.** System Health only documents how to
-upgrade; it does not change the install. On a self-hosted Docker site,
-pin the release you want again:
+upgrade; it does not change the install. On your own bench,
+check out the version you want again:
 
 ```bash
-sudo KAMRA_TAG=v2.6.19 /opt/kamra/install.sh update
+bench --site <site> backup --with-files
+git -C apps/kamra fetch --tags && git -C apps/kamra checkout <version>
+bench --site <site> migrate && bench build --app kamra && bench restart
 ```
 
-Use the tag you were on before. Updates always backup first; if migrate
+Use the version you were on before. If migrate
 has already moved the database forward, restore that backup when the
-older image will not run cleanly. Details:
-[Going back (downgrade)](/quickstart#going-back-downgrade).
+older version will not run cleanly. Details:
+[Going back (downgrade)](/self-hosting/#going-back-downgrade).
 
 ## How do I give a guest a discount?
 
@@ -138,3 +139,5 @@ and requests, discussions for questions. Security reports: see
 [HeyKoala](https://heykoala.ai). The PMS is our open-source foundation;
 we make money hosting it and building AI hotel staff on top - not by
 gating features.
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

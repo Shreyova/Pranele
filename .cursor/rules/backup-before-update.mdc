@@ -11,6 +11,8 @@ Before any production or customer-trial Kamra update:
 2. Confirm it succeeded and note the archive under `sites/<site>/private/backups`.
 3. Only then pull / recreate / `bench migrate` / restart.
 
-Docker path: `sudo /opt/kamra/install.sh update` already backs up first and **aborts if backup fails** — use that when the site was installed with `install.sh`.
+`deploy/update-bench.sh <site>` backs up first and **aborts if backup fails**.
 
 If backup fails, stop. Do not migrate. Do not suggest an upgrade command that skips the backup step.
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

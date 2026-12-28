@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Bench-path update with the same hard rule as install.sh update:
-#   no backup → no update.
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
+# Update a bench install with one hard rule: no backup → no update.
 # Usage: ./deploy/update-bench.sh <site> [kamra-git-ref]
 #   site   e.g. jaref.kamrapms.com
 #   ref    optional branch/tag for apps/kamra (default: current branch pull)

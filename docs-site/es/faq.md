@@ -20,8 +20,7 @@ del servidor que necesite su alojamiento.
 No hay. Después de `bench new-site … --admin-password <password>`, abra
 `/kamra` e inicie sesión como **Administrator** o **admin@example.com**
 con esa contraseña. Si la olvidó:
-`bench --site <site> set-admin-password <new-password>` (en Docker, añada
-delante `docker compose exec backend`). Después, cada miembro del personal
+`bench --site <site> set-admin-password <new-password>`. Después, cada miembro del personal
 debe tener su propio acceso con su correo electrónico.
 
 ## ¿Qué hace falta de verdad para instalarlo en mi propio servidor?
@@ -77,17 +76,18 @@ en el repositorio.
 ## ¿Puedo volver a una versión anterior después de probar una más nueva?
 
 **No desde un botón en `/kamra`.** Estado del sistema solo explica cómo
-actualizar; no cambia la instalación. En un sitio Docker en su propio
-servidor, vuelva a fijar la versión que quiera:
+actualizar; no cambia la instalación. En su propio bench,
+vuelva a la versión que quiera:
 
 ```bash
-sudo KAMRA_TAG=v2.6.19 /opt/kamra/install.sh update
+bench --site <site> backup --with-files
+git -C apps/kamra fetch --tags && git -C apps/kamra checkout <version>
+bench --site <site> migrate && bench build --app kamra && bench restart
 ```
 
-Use la etiqueta que tenía antes. Las actualizaciones siempre hacen primero
-una copia de seguridad; si la migración ya ha avanzado la base de datos,
-restaure esa copia cuando la imagen anterior no funcione bien. Detalles:
-[Going back (downgrade)](/quickstart#going-back-downgrade).
+Use la versión que tenía antes. Si la migración ya ha avanzado la base de datos,
+restaure esa copia cuando la versión anterior no funcione bien. Detalles:
+[Going back (downgrade)](/self-hosting/#going-back-downgrade).
 
 ## ¿Cómo doy un descuento a un huésped?
 
@@ -146,3 +146,5 @@ seguridad: consulte `SECURITY.md` y no abra issues públicos para ellos.
 [HeyKoala](https://heykoala.ai). El PMS es nuestra base de código abierto;
 ganamos dinero alojándolo y creando personal de hotel con IA sobre él, no
 bloqueando funciones.
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

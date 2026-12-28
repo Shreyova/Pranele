@@ -48,7 +48,7 @@ Public (`allow_guest`) endpoints must be rate-limited.
 
 ## Operations rule: no backup, no update
 
-Any update of a live site (Docker `deploy/install.sh update`, `git pull` + `bench migrate`, an image pin) takes a full backup first: `bench --site <site> backup --with-files`. If the backup fails, stop.
+Any update of a live site (`deploy/update-bench.sh`, or `git pull` + `bench migrate`) takes a full backup first: `bench --site <site> backup --with-files`. If the backup fails, stop.
 
 ## Do not
 
@@ -61,3 +61,5 @@ Any update of a live site (Docker `deploy/install.sh update`, `git pull` + `benc
 - Docs: https://kamrapms.com/docs/ · How it works: https://kamrapms.com/docs/how-it-works
 - MCP setup: https://kamrapms.com/mcp/ · For AI agents using Kamra (not coding on it): https://kamrapms.com/agents.md
 - Live demo: https://demo.kamrapms.com/
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

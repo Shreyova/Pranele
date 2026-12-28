@@ -4,10 +4,9 @@
 
 """WordPress-style first boot for a fresh Kamra site.
 
-Called after ``bench new-site … --install-app kamra`` (install.sh, cloud-init,
-DigitalOcean/Linode 1-click). Safe to re-run: it only fills blanks.
+Called after ``bench new-site … --install-app kamra``. Safe to re-run: it only fills blanks.
 
-Env (optional, read once then left alone — install.sh wipes ADMIN_PASSWORD):
+Env (optional, read once then left alone):
 
 * ``KAMRA_ADMIN_EMAIL`` — set on the Administrator user
 * ``KAMRA_SITE_URL`` — https://pms.example.com → ``host_name``
