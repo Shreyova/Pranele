@@ -98,6 +98,7 @@ Pull requests target `main`. The `develop` and `upstream-main` branches are upst
 ## Contributing
 
 Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and follow the [code of conduct](CODE_OF_CONDUCT.md).
+We welcome developers and industry leaders to take part in our community discussions at https://shreyova.discourse.group to improve Pranele.
 
 ## Security
 
