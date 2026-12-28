@@ -67,6 +67,8 @@ The same pages work in a phone's browser.
 - **AI assistant:** Ask Pranele AI agent answers questions and helps with desk work, within each person's own access.
 - **Many hotels on one site:** Manage multiple hotels and vacation rentals from single site. Data of guests, companies, travel agents, and guest files stay isolated at the hotel/vacation rental level.
 
+See the [roadmap](docs/roadmap.md) for what is planned.
+
 ## Install
 
 On a Frappe 16 bench:

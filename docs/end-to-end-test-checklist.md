@@ -90,18 +90,18 @@ These results are from 28 December 2026, on version 2.8.12 (commit 6febfc8). 39 
 
 | Issue | Problem |
 | --- | --- |
-| [#266](https://github.com/Shreyova/pranele-pms/issues/266) | Changing a stay's dates: nights already booked change price too (waiting for a decision) |
-| [#267](https://github.com/Shreyova/pranele-pms/issues/267) | Bill page: too wide for a phone |
-| [#268](https://github.com/Shreyova/pranele-pms/issues/268) | Popups open under the page header |
-| [#269](https://github.com/Shreyova/pranele-pms/issues/269) | Room move: housekeeping is not told to clean the old room |
-| [#270](https://github.com/Shreyova/pranele-pms/issues/270) | Check-in: an occupied room is shown as "ready now" |
-| [#271](https://github.com/Shreyova/pranele-pms/issues/271) | Check-in for two adults: the main guest's ID is hard to find |
-| [#272](https://github.com/Shreyova/pranele-pms/issues/272) | Bill page: a UPI or card payment is accepted without its reference |
-| [#273](https://github.com/Shreyova/pranele-pms/issues/273) | Daily close: unpaid departures are called "zero-balance" |
-| [#274](https://github.com/Shreyova/pranele-pms/issues/274) | Check-out: the text about leaving early does not match the charge |
-| [#275](https://github.com/Shreyova/pranele-pms/issues/275) | Check-out: the old balance shows for a moment after payment |
-| [#276](https://github.com/Shreyova/pranele-pms/issues/276) | Opening several tabs right after sign-in can show an error page |
-| [#277](https://github.com/Shreyova/pranele-pms/issues/277) | Small display issues: dates, names and cut-off titles |
+| [#266](https://github.com/Shreyova/Pranele/issues/266) | Changing a stay's dates: nights already booked change price too (waiting for a decision) |
+| [#267](https://github.com/Shreyova/Pranele/issues/267) | Bill page: too wide for a phone |
+| [#268](https://github.com/Shreyova/Pranele/issues/268) | Popups open under the page header |
+| [#269](https://github.com/Shreyova/Pranele/issues/269) | Room move: housekeeping is not told to clean the old room |
+| [#270](https://github.com/Shreyova/Pranele/issues/270) | Check-in: an occupied room is shown as "ready now" |
+| [#271](https://github.com/Shreyova/Pranele/issues/271) | Check-in for two adults: the main guest's ID is hard to find |
+| [#272](https://github.com/Shreyova/Pranele/issues/272) | Bill page: a UPI or card payment is accepted without its reference |
+| [#273](https://github.com/Shreyova/Pranele/issues/273) | Daily close: unpaid departures are called "zero-balance" |
+| [#274](https://github.com/Shreyova/Pranele/issues/274) | Check-out: the text about leaving early does not match the charge |
+| [#275](https://github.com/Shreyova/Pranele/issues/275) | Check-out: the old balance shows for a moment after payment |
+| [#276](https://github.com/Shreyova/Pranele/issues/276) | Opening several tabs right after sign-in can show an error page |
+| [#277](https://github.com/Shreyova/Pranele/issues/277) | Small display issues: dates, names and cut-off titles |
 
 ## Not tested
 
