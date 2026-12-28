@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 
 import { login, loginWithCode, requestPasswordReset, serverError, type CodeStep } from "../lib/api"
+import SourceLink from "../components/SourceLink"
 import { Button } from "../components/ui/button"
 import { getSiteInfo, versionLabel } from "../lib/siteInfo"
 import { getLang, setLang, type Lang } from "../lib/dir"
@@ -361,11 +362,10 @@ export default function Login(props: { onSuccess: () => void }) {
           </div>
         </div>
         )}
-        {version && (
-          <p className="mt-6 text-center text-xs text-[#6f7a71]">
-            Pranele v{version}
-          </p>
-        )}
+        <p className="mt-6 text-center text-xs text-[#6f7a71]">
+          {version && <>Pranele v{version} · </>}
+          <SourceLink />
+        </p>
       </div>
     </div>
   )

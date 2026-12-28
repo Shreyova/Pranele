@@ -6787,6 +6787,7 @@ Sound {state},Sound {state},الصوت {state},Sonido {state},Som {state},声音
 Soup,Soup,شوربة,Sopa,Sopa,汤,,,translated
 source,source,المصدر,origen,fonte,来源,,,translated
 Source,Source,المصدر,Origen,Fonte,来源,screens/CurrencyDesk.tsx; screens/InHouse.tsx; screens/RegistrationCard.tsx; screens/Today.tsx,,translated
+Source code,Source code,الشيفرة المصدرية,Código fuente,Código-fonte,源代码,components/SourceLink.tsx; AppShell.tsx,,translated
 Source tag,Source tag,وسم المصدر,Etiqueta de origen,Tag de origem,来源标签,components/BookingLinks.tsx,,translated
 Soy,Soy,الصويا,Soya,Soja,大豆,../../kamra/settings.py,,translated
 Spa,Spa,السبا,Spa,Termas,水疗,components/AgentGuide.tsx,,translated

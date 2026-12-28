@@ -1,12 +1,12 @@
 app_name = "kamra"
-app_title = "Kamra"
-app_publisher = "HeyKoala"
+app_title = "Pranele"
+app_publisher = "Shreyova"
 app_description = (
 	"Open-source, AI-native hotel PMS — front desk, direct booking, "
 	"housekeeping, folios and GST billing, with an MCP tool layer so AI "
 	"agents can run the property."
 )
-app_email = "hello@kamrapms.com"
+app_email = "namaste@shreyova.com"
 app_license = "agpl-3.0"
 
 # Branding shown in the Desk navbar, app switcher and marketplace listing.

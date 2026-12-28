@@ -14,6 +14,9 @@ from frappe import _
 PRANELE_BLUE = "#2563eb"
 BRAND_NAME = "Pranele"
 
+# Where people reach us; hooks.py's app_email is the same address.
+CONTACT_EMAIL = "namaste@shreyova.com"
+
 # Kamra's old default booking-page accent (and its preset name). A property
 # still on it never picked a colour, so it moves to Pranele blue.
 OLD_DEFAULT_ACCENTS = ("", "#0f6b54", "Emerald")

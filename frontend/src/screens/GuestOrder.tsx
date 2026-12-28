@@ -13,6 +13,7 @@ import { adoptUiLocale, cur, fmtAmount } from "../lib/money"
 import { useT } from "../lib/i18n"
 import { Button } from "../components/ui/button"
 import { LanguageSwitcher } from "../components/LanguageSwitcher"
+import SourceLink from "../components/SourceLink"
 import ModifierSheet, { extrasOf, type ModGroup } from "./pos/ModifierSheet"
 
 interface Dish {
@@ -211,6 +212,7 @@ export default function GuestOrder() {
           onClose={() => setChoosing(null)}
         />
       )}
+      <p className="mt-6 text-center text-xs text-zinc-400"><SourceLink /></p>
     </main>
   )
 }

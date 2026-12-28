@@ -57,13 +57,17 @@ checkDirectory(path.join(root, "src"))
 // React hooks are imported normally; these checks call only the pure t()/tn().
 const require = createRequire(import.meta.url)
 let language = "en"
-const output = ts.transpileModule(fs.readFileSync(path.join(root, "src/lib/i18n.ts"), "utf8"), {
+const commonJs = (file) => ts.transpileModule(fs.readFileSync(path.join(root, file), "utf8"), {
   compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
 }).outputText
+const output = commonJs("src/lib/i18n.ts")
+const brandModule = {}
+new Function("exports", commonJs("src/lib/brand.ts"))(brandModule)
 const api = {}
 new Function("require", "exports", output)((name) => {
   if (name === "react") return require("react")
   if (name === "./dir") return { getLang: () => language }
+  if (name === "./brand") return brandModule
   if (name === "./locales") return { dictionaryFor: (key) => dictionaries[key] ?? {} }
   throw new Error(`Unexpected translator import: ${name}`)
 }, api)
@@ -120,6 +124,21 @@ language = "th"
 assert.equal(api.t("Phone"), "โทรศัพท์")
 assert.equal(api.t("Today"), "วันนี้")
 assert.equal(api.tn(2, "{n} night", "{n} nights"), "2 คืน")
+// The product is called Pranele on screen, in every language; Kamra's own
+// services, its releases and technical names keep theirs.
+language = "en"
+assert.equal(api.t("Can't reach Kamra right now."), "Can't reach Pranele right now.")
+assert.equal(api.t("Put {role} back to Kamra's defaults?", { role: "Kamra" }), "Put Kamra back to Pranele's defaults?", "Names people typed stay as they are")
+for (const kept of ["Kamra Verify", "Linked to Kamra Connect.", "Open Marketplace → Kamra Enterprise", "X-Kamra-Signature", "1-Kamra|2-PMS"])
+  assert.equal(api.t(kept), kept)
+assert.equal(api.t("Kamra {latest} is available", { latest: "2.9" }), "Kamra 2.9 is available")
+for (const [code, dictionary] of Object.entries(dictionaries)) {
+  language = code
+  for (const key of Object.keys(dictionary).filter((k) => /Kamra/.test(k))) {
+    const left = api.t(key).replace(/Kamra[ -](Verify|Connect|Enterprise)|X-Kamra-|\d-Kamra|Kamra \{/g, "")
+    assert.ok(!/Kamra|كامرا/.test(left), `${code}: still says Kamra: ${api.t(key)}`)
+  }
+}
 language = "unknown"
 assert.equal(api.t("Phone"), "Phone")
 const app = fs.readFileSync(path.join(root, "src/App.tsx"), "utf8")

@@ -278,7 +278,7 @@ def _upgrade_payload() -> dict:
 		# aborts if backup fails; bench operators must do the same first step.
 		"bench": (
 			"bench --site <site> backup --with-files && "
-			"bench get-app kamra https://github.com/Kamra-PMS/kamra-pms "
+			"bench get-app kamra https://github.com/Shreyova/Pranele "
 			"--branch main && bench --site <site> migrate && bench build "
 			"--app kamra && bench restart"
 		),
