@@ -32,6 +32,7 @@ import { CardNetworkPicker } from "../components/CardNetworkPicker"
 import { CardSurcharge } from "../components/CardSurcharge"
 import { refundApproval } from "../lib/refunds"
 import { cardArgs, cardProblem, isCard } from "../lib/cardNetwork"
+import { isCash } from "../lib/splitPayment"
 import EmailInvoice from "../components/EmailInvoice"
 
 
@@ -546,7 +547,7 @@ export default function FolioView() {
 
   return (
     <div>
-      <div className="mb-4 flex items-center justify-between print:hidden">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2 print:hidden">
         <Link
           to="/billing"
           className="inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-800"
@@ -554,7 +555,7 @@ export default function FolioView() {
           <ArrowLeft className="size-4" aria-hidden />
           {t("Billing")}
         </Link>
-        <div className="flex gap-2">
+        <div className="flex gap-2 max-sm:flex-wrap">
           {siblings.length > 1 && (
             <div className="flex flex-wrap items-center gap-1 rounded-lg bg-zinc-100 p-1">
               {siblings.map((s) => {
@@ -1287,11 +1288,11 @@ export default function FolioView() {
                         </th>
                       )}
                       <th className="py-2 pr-3 text-right">{t("Amount {cur}", { cur: cur() })}</th>
-                      {rateColumn && <th className="py-2 pr-3 text-right">{taxLabel()} %</th>}
-                      {taxed && !combined && <th className="py-2 pr-3 text-right">{taxLabel()} {cur()}</th>}
+                      {rateColumn && <th className="hidden py-2 pr-3 text-right sm:table-cell print:table-cell">{taxLabel()} %</th>}
+                      {taxed && !combined && <th className="hidden py-2 pr-3 text-right sm:table-cell print:table-cell">{taxLabel()} {cur()}</th>}
                       {!combined && <th className="py-2 text-right">{t("Total {cur}", { cur: cur() })}</th>}
                       {editable && (
-                        <th className="py-2 pl-3 print:hidden" aria-label={t("Actions")} />
+                        <th className="hidden py-2 pl-3 sm:table-cell print:hidden" aria-label={t("Actions")} />
                       )}
                     </tr>
                   </thead>
@@ -1300,9 +1301,75 @@ export default function FolioView() {
                       if (folded.has(c.name)) return null
                       // a voided line and its reversal stay on the bill; neither is voided or moved again
                       const voided = !!c.reversal_of || folio.charges.some((r) => r.reversal_of === c.name)
+                      const actions = editable && !voided && (
+                        <>
+                        {c.charge_type !== "Allowance" &&
+                          (voidFor === c.name ? (
+                            <span className="mr-1.5 inline-flex items-center gap-1 max-sm:flex-wrap max-sm:justify-end">
+                              <input
+                                className={`${inputCls} w-52`}
+                                placeholder={t("Reason (required - goes on the record)")}
+                                value={voidReason}
+                                onChange={(e) => setVoidReason(e.target.value)}
+                              />
+                              <button
+                                className="rounded-md border border-rose-300 bg-rose-50 px-2 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+                                disabled={busy || !voidReason.trim()}
+                                onClick={() =>
+                                  act(async () => {
+                                    await call("kamra.api.void_folio_charge",
+                                      withPin({
+                                        folio: folio.name,
+                                        charge_row: c.name,
+                                        reason: voidReason.trim(),
+                                      }))
+                                    setVoidFor(null)
+                                    setVoidReason("")
+                                  })
+                                }
+                              >
+                                {t("Confirm void")}
+                              </button>
+                              <button
+                                className="text-xs text-zinc-400 hover:text-zinc-700"
+                                onClick={() => {
+                                  setVoidFor(null)
+                                  setVoidReason("")
+                                }}
+                              >
+                                {t("Cancel")}
+                              </button>
+                            </span>
+                          ) : (
+                            <button
+                              aria-label={t("Void this charge")}
+                              className="mr-1.5 inline-flex items-center gap-1 rounded-md border border-zinc-200 px-2 py-1 text-xs text-zinc-500 hover:border-rose-400 hover:text-rose-700"
+                              onClick={() => {
+                                setVoidFor(c.name)
+                                setVoidReason("")
+                              }}
+                            >
+                              <Trash2 className="size-3" aria-hidden />
+                              {t("Void")}
+                            </button>
+                          ))}
+                        {open && !selected.has(c.name) && (
+                          <button
+                            aria-label={t("Move or split this charge")}
+                            className="inline-flex items-center gap-1 rounded-md border border-zinc-200 px-2 py-1 text-xs text-zinc-500 hover:border-brand-400 hover:text-zinc-800"
+                            onClick={() =>
+                              setSelected((prev) => new Set(prev).add(c.name))
+                            }
+                          >
+                            <ArrowRightLeft className="size-3" aria-hidden />
+                            {t("Move")}
+                          </button>
+                        )}
+                        </>
+                      )
                       return (
                       <Fragment key={c.name ?? i}>
-                        <tr className={voided ? "text-zinc-400" : undefined}>
+                        <tr className={`${voided ? "text-zinc-400" : ""} ${actions || rateColumn ? "max-sm:border-b-0" : ""}`}>
                           {editable && (
                             <td className="py-2 pr-2 print:hidden">
                               {!voided && <input
@@ -1345,76 +1412,26 @@ export default function FolioView() {
                             </td>
                           )}
                           <td className="py-2 pr-3 text-right">{inr(c.amount)}</td>
-                          {rateColumn && <td className="py-2 pr-3 text-right">{c.gst_rate}%</td>}
-                          {taxed && !combined && <td className="py-2 pr-3 text-right">{inr(c.gst_amount)}</td>}
+                          {rateColumn && <td className="hidden py-2 pr-3 text-right sm:table-cell print:table-cell">{c.gst_rate}%</td>}
+                          {taxed && !combined && <td className="hidden py-2 pr-3 text-right sm:table-cell print:table-cell">{inr(c.gst_amount)}</td>}
                           {!combined && <td className="py-2 text-right font-medium">{inr(c.total)}</td>}
                           {editable && (
-                            <td className="relative whitespace-nowrap py-2 pl-3 text-right print:hidden">
-                              {c.charge_type !== "Allowance" && !voided &&
-                                (voidFor === c.name ? (
-                                  <span className="mr-1.5 inline-flex items-center gap-1">
-                                    <input
-                                      className={`${inputCls} w-52`}
-                                      placeholder={t("Reason (required - goes on the record)")}
-                                      value={voidReason}
-                                      onChange={(e) => setVoidReason(e.target.value)}
-                                    />
-                                    <button
-                                      className="rounded-md border border-rose-300 bg-rose-50 px-2 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100 disabled:opacity-50"
-                                      disabled={busy || !voidReason.trim()}
-                                      onClick={() =>
-                                        act(async () => {
-                                          await call("kamra.api.void_folio_charge",
-                                            withPin({
-                                              folio: folio.name,
-                                              charge_row: c.name,
-                                              reason: voidReason.trim(),
-                                            }))
-                                          setVoidFor(null)
-                                          setVoidReason("")
-                                        })
-                                      }
-                                    >
-                                      {t("Confirm void")}
-                                    </button>
-                                    <button
-                                      className="text-xs text-zinc-400 hover:text-zinc-700"
-                                      onClick={() => {
-                                        setVoidFor(null)
-                                        setVoidReason("")
-                                      }}
-                                    >
-                                      {t("Cancel")}
-                                    </button>
-                                  </span>
-                                ) : (
-                                  <button
-                                    aria-label={t("Void this charge")}
-                                    className="mr-1.5 inline-flex items-center gap-1 rounded-md border border-zinc-200 px-2 py-1 text-xs text-zinc-500 hover:border-rose-400 hover:text-rose-700"
-                                    onClick={() => {
-                                      setVoidFor(c.name)
-                                      setVoidReason("")
-                                    }}
-                                  >
-                                    <Trash2 className="size-3" aria-hidden />
-                                    {t("Void")}
-                                  </button>
-                                ))}
-                              {open && !voided && !selected.has(c.name) && (
-                                <button
-                                  aria-label={t("Move or split this charge")}
-                                  className="inline-flex items-center gap-1 rounded-md border border-zinc-200 px-2 py-1 text-xs text-zinc-500 hover:border-brand-400 hover:text-zinc-800"
-                                  onClick={() =>
-                                    setSelected((prev) => new Set(prev).add(c.name))
-                                  }
-                                >
-                                  <ArrowRightLeft className="size-3" aria-hidden />
-                                  {t("Move")}
-                                </button>
-                              )}
+                            <td className="relative hidden whitespace-nowrap py-2 pl-3 text-right sm:table-cell print:hidden">
+                              {actions}
                             </td>
                           )}
                         </tr>
+                        {/* a phone has no room for the columns above: they go under the line */}
+                        {(actions || rateColumn) && (
+                          <tr className={`sm:hidden print:hidden ${voided ? "text-zinc-400" : "text-zinc-500"}`}>
+                            <td colSpan={9} className="pb-2">
+                              <div className="flex flex-wrap items-center justify-end gap-1.5 text-xs">
+                                {rateColumn && <span className="mr-auto">{taxLabel()} {c.gst_rate}%{!combined && <> · {cur()}{inr(c.gst_amount)}</>}</span>}
+                                {actions}
+                              </div>
+                            </td>
+                          </tr>
+                        )}
                       </Fragment>
                       )
                     })}
@@ -2108,7 +2125,7 @@ export default function FolioView() {
               />
               <input
                 className={`${inputCls} flex-1`}
-                placeholder={t("Reference (optional)")}
+                placeholder={isCash(payment.mode) ? t("Reference (optional)") : t("Reference (required)")}
                 value={payment.reference}
                 onChange={(e) =>
                   setPayment({ ...payment, reference: e.target.value })
@@ -2122,7 +2139,8 @@ export default function FolioView() {
                 </span>
               )}
               <Button
-                disabled={busy || !payment.amount || !!cardProblem(payment.mode, payment.network, payment.last4)}
+                disabled={busy || !payment.amount || (!isCash(payment.mode) && !payment.reference.trim())
+                  || !!cardProblem(payment.mode, payment.network, payment.last4)}
                 onClick={() =>
                   act(async () => {
                     await call("kamra.api.add_folio_payment", withPin({
