@@ -10,7 +10,7 @@ Prana (ಪ್ರಾಣ – life) + Nele (ನೆಲೆ – abode) = Pranele - The
 
 Pranele is an open-source, AI-native operating system for small hotels, resorts, and vacation rentals, with an optional companion app for tour and taxi operators as well as Beckn/ONDC NDTS support (coming soon). It is built for small-hotels and vacation rentals: simple to set up, works in local languages, and has no per room/user subscription and no lock-in.
 
-[![CI](https://github.com/Shreyova/pranele-pms/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Shreyova/pranele-pms/actions/workflows/ci.yml)
+[![CI](https://github.com/Shreyova/Pranele/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Shreyova/Pranele/actions/workflows/ci.yml)
 [![License: AGPL 3.0](https://img.shields.io/badge/license-AGPL--3.0-2563eb)](license.txt)
 [![Frappe 16](https://img.shields.io/badge/Frappe-16-2563eb)](https://github.com/frappe/frappe)
 
@@ -55,7 +55,7 @@ On a Frappe 16 bench:
 
 ```bash
 bench get-app payments --branch version-16
-bench get-app https://github.com/Shreyova/pranele-pms --branch main
+bench get-app https://github.com/Shreyova/Pranele --branch main
 bench --site your-site install-app kamra
 ```
 
@@ -68,7 +68,7 @@ On Frappe Cloud, add this repository to the bench group on the `main` branch, de
 ```bash
 bench init --frappe-branch v16.50.0 frappe-bench && cd frappe-bench
 bench get-app payments --branch version-16
-bench get-app https://github.com/Shreyova/pranele-pms --branch main
+bench get-app https://github.com/Shreyova/Pranele --branch main
 bench new-site pms.localhost --admin-password admin
 bench --site pms.localhost install-app kamra
 bench serve --port 8000
