@@ -42,13 +42,13 @@ export async function day(page: Page, days = 0): Promise<string> {
   return d.toISOString().slice(0, 10)
 }
 
-/** A booking for one night that arrives today, with no room yet. */
-export async function arrival(page: Page, guest: string): Promise<Stay> {
+/** A booking that arrives today, with no room yet. */
+export async function arrival(page: Page, guest: string, nights = 1, adults = 1): Promise<Stay> {
   // a name of its own, so a second try is not mistaken for the first
   const guest_name = `${guest} ${Date.now().toString(36)}`
   const { reservation } = await api<{ reservation: string }>(page, "kamra.api.create_booking", {
-    property: HOTEL, room_type: `${HOTEL}-STD`, guest_name, phone: "+919810011021", adults: 1,
-    check_in_date: await day(page), check_out_date: await day(page, 1), source: "Phone", assign_room: 0,
+    property: HOTEL, room_type: `${HOTEL}-STD`, guest_name, phone: "+919810011021", adults,
+    check_in_date: await day(page), check_out_date: await day(page, nights), source: "Phone", assign_room: 0,
   })
   return { name: reservation, guest_name }
 }
@@ -90,6 +90,15 @@ export interface Bill {
 
 /** The guest's own bill, as the server holds it. */
 export const savedBill = (page: Page, stay: string) => api<Bill>(page, "kamra.api.get_folio", { reservation: stay })
+
+/** Check-out from the side panel of All bookings, for a guest on any dates. */
+export async function openFromPanel(page: Page, stay: Stay): Promise<Locator> {
+  await page.goto(`/pranele/reservations?open=${stay.name}`)
+  await page.getByLabel("Details and agent").getByRole("button", { name: "Check out", exact: true }).click()
+  const popup = page.getByRole("dialog")
+  await expect(popup.getByRole("heading", { name: `Check out ${stay.guest_name}` })).toBeVisible()
+  return popup
+}
 
 /** Today's Arrivals or Departures row of this guest, and its button. */
 export async function openFromToday(page: Page, stay: Stay, button: "Check in" | "Check out"): Promise<Locator> {

@@ -6,6 +6,7 @@
     it on the audit pack's list for the morning. */
 
 import { useEffect, useState } from "react"
+import { createPortal } from "react-dom"
 import { X } from "lucide-react"
 import { call } from "../lib/api"
 import { useCashierAuth } from "../lib/cashierAuth"
@@ -121,7 +122,7 @@ export default function NoShowDialog(props: {
 
   const close = credit > 0 ? props.onDone : props.onClose
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={t("Mark no-show")}>
       <div className="absolute inset-0 bg-black/40" onClick={close} aria-hidden />
       <div className="relative w-full max-w-md rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl">
@@ -236,6 +237,7 @@ export default function NoShowDialog(props: {
           )}
         </footer>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

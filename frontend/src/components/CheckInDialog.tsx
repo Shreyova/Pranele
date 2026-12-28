@@ -75,6 +75,8 @@ interface Room {
   housekeeping_status: string
   /** when its open cleaning is due, while it is not ready */
   ready_by: string | null
+  /** the guest still in it */
+  occupied_by?: string | null
 }
 
 interface Flow {
@@ -183,6 +185,7 @@ interface Flow {
     room_number: string | null
     housekeeping_status: string | null
     ready_by: string | null
+    occupied_by?: string | null
     entire_place: string[] | null
     room_type_name: string | null
     assigned_by: string | null
@@ -495,6 +498,7 @@ export default function CheckInDialog(props: {
   dirty.current = detailsDirty
   // typed or ticked and not saved yet: closing asks first
   const touched = useRef(false)
+  const [guestsUnsaved, setGuestsUnsaved] = useState(false)
   const saveGuests = useRef<(() => Promise<boolean>) | null>(null)
 
   const adopt = useCallback((f: Flow) => {
@@ -817,7 +821,8 @@ export default function CheckInDialog(props: {
   // the guest's own room first, then the other free rooms of its type
   const mine: Room | null = flow?.room.room
     ? { name: flow.room.room, room_number: flow.room.room_number ?? "",
-        housekeeping_status: flow.room.housekeeping_status ?? "", ready_by: flow.room.ready_by }
+        housekeeping_status: flow.room.housekeeping_status ?? "", ready_by: flow.room.ready_by,
+        occupied_by: flow.room.occupied_by }
     : null
   const choices = [...(mine ? [mine] : []), ...(r?.status === "Confirmed" ? flow?.rooms ?? [] : [])]
   const chosen = choices.find((x) => x.name === (room || mine?.name))
@@ -1003,7 +1008,9 @@ export default function CheckInDialog(props: {
               : earlyTo && !early
                 ? t("Check-in needs the new price first.")
                 : payBlocked ? payBlocked
-                : t("Still to do: {steps}", { steps: waiting.map(titleOf).join(", ") })}
+                : guestsUnsaved && waiting.some((s) => s.step_key === "guest_ids")
+                  ? t("Press Save guests to keep the guests' IDs you typed.")
+                  : t("Still to do: {steps}", { steps: waiting.map(titleOf).join(", ") })}
           continueLabel={
             busy
               ? t("Saving…")
@@ -1117,6 +1124,7 @@ export default function CheckInDialog(props: {
                     <CheckInGuests
                       key={flow.ids.occupants.map((o) => o.row).join(",")}
                       saveRef={saveGuests}
+                      onUnsaved={setGuestsUnsaved}
                       phoneField={field("phone", t("Phone"), "tel")}
                       idLine={
                         <p className={cn("flex items-start gap-1.5", flow.ids.ok ? "text-zinc-900" : "text-amber-700")}>
@@ -1427,7 +1435,13 @@ export default function CheckInDialog(props: {
                             </button>
                           ))}
                         </div>
-                        {chosen?.housekeeping_status === "Dirty" && !chosen.ready_by && (
+                        {chosen?.occupied_by && (
+                          <p className="text-sm font-medium text-orange-700">
+                            {t("{name} is still in {room}. Check them out first, or pick another room.", {
+                              name: chosen.occupied_by, room: chosen.room_number })}
+                          </p>
+                        )}
+                        {!chosen?.occupied_by && chosen?.housekeeping_status === "Dirty" && !chosen.ready_by && (
                           <p className="text-sm font-medium text-orange-700">
                             {rental
                               ? t("This unit is not cleaned yet. Ask housekeeping first.")
@@ -1804,6 +1818,7 @@ function StayInfoCard({ flow }: { flow: Flow }) {
  *  room's status. The day is added unless it is today. */
 function RoomReady({ room }: { room: Room }) {
   const { t } = useT()
+  if (room.occupied_by) return <span className="font-medium text-orange-700">{t("Occupied")}</span>
   if (READY.has(room.housekeeping_status)) return <>{t("ready now")}</>
   if (room.ready_by) {
     const at = new Date(room.ready_by.replace(" ", "T"))

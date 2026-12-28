@@ -71,6 +71,14 @@ class CheckinSheetTest(AuditTestCase):
 		frappe.db.set_value("Reservation", self.res.name, "room", dirty)
 		self.assertEqual(checkin_flow(self.res.name)["room"]["ready_by"], due)
 
+	def test_a_room_the_last_guest_has_not_left_is_occupied(self):
+		room = make_room(PROP_A, self.res.room_type, "901")
+		last = make_reservation(PROP_A, self.res.room_type, d(-1), TODAY, status="Checked In", room=room)
+		frappe.db.set_value("Reservation", self.res.name, "room", room)
+		self.assertEqual(checkin_flow(self.res.name)["room"]["occupied_by"], last.guest_name)
+		frappe.db.set_value("Reservation", last.name, "status", "Checked Out")
+		self.assertIsNone(checkin_flow(self.res.name)["room"]["occupied_by"])
+
 	def test_the_other_free_rooms_come_beside_the_assigned_one(self):
 		mine, other = (make_room(PROP_A, self.res.room_type, n) for n in ("901", "902"))
 		frappe.db.set_value("Reservation", self.res.name, "room", mine)

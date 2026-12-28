@@ -8581,5 +8581,9 @@
   "Save room type": "حفظ نوع الغرفة",
   "Save room type and close": "حفظ نوع الغرفة وإغلاق",
   "Save room type and add next": "حفظ نوع الغرفة وإضافة التالي",
-  "More save options": "المزيد من خيارات الحفظ"
+  "More save options": "المزيد من خيارات الحفظ",
+  "All guests' IDs": "هويات جميع الضيوف",
+  "{name} is still in {room}. Check them out first, or pick another room.": "لا يزال {name} في {room}. سجّل مغادرته أولا، أو اختر غرفة أخرى.",
+  "Press Save guests to keep the guests' IDs you typed.": "اضغط «حفظ الضيوف» لحفظ هويات الضيوف التي كتبتها.",
+  "Booked to {booked}. Shortening ends the stay {date}: the nights stayed are billed, plus {amount} for the unused nights, and the room goes back on sale.": "محجوز حتى {booked}. التقصير ينهي الإقامة في {date}: تُحتسب الليالي التي أقامها، إضافة إلى {amount} عن الليالي غير المستخدمة، وتعود الغرفة للبيع."
 }

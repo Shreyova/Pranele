@@ -8579,5 +8579,9 @@
   "Save room type": "कमरे का प्रकार सहेजें",
   "Save room type and close": "कमरे का प्रकार सहेजें और बंद करें",
   "Save room type and add next": "कमरे का प्रकार सहेजें और अगला जोड़ें",
-  "More save options": "सहेजने के और विकल्प"
+  "More save options": "सहेजने के और विकल्प",
+  "All guests' IDs": "सभी मेहमानों की ID",
+  "{name} is still in {room}. Check them out first, or pick another room.": "{name} अभी भी {room} में हैं। पहले उनका चेक-आउट करें, या दूसरा कमरा चुनें।",
+  "Press Save guests to keep the guests' IDs you typed.": "लिखी हुई ID सहेजने के लिए \"गेस्ट सेव करें\" दबाएँ।",
+  "Booked to {booked}. Shortening ends the stay {date}: the nights stayed are billed, plus {amount} for the unused nights, and the room goes back on sale.": "{booked} तक बुक। छोटा करने पर ठहराव {date} को समाप्त होगा: ठहरी रातों का बिल बनेगा, साथ में बची रातों के {amount}, और कमरा फिर से बिक्री पर आएगा।"
 }

@@ -298,6 +298,7 @@ class BillingApprovalsSplitTestCase(AuditTestCase):
 		row = next(r for r in api.allowance_requests(PROP_A, status="Approved")["requests"]
 		           if r["serial"] == first)
 		self.assertEqual(row["decided_by_title"], "Duty Manager")
+		self.assertEqual(row["requested_by_name"], frappe.db.get_value("User", DESK, "full_name"))
 		frappe.db.set_value("User", GM, "kamra_job_title", "")
 		with self.assertRaisesRegex(frappe.ValidationError, "posted allowance"):
 			api.allowance_voucher(refused["request"])

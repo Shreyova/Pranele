@@ -1844,5 +1844,9 @@
   "Save room type": "I-save ang uri ng kuwarto",
   "Save room type and close": "I-save ang uri ng kuwarto at isara",
   "Save room type and add next": "I-save ang uri ng kuwarto at magdagdag ng susunod",
-  "More save options": "Iba pang opsyon sa pag-save"
+  "More save options": "Iba pang opsyon sa pag-save",
+  "All guests' IDs": "ID ng lahat ng guest",
+  "{name} is still in {room}. Check them out first, or pick another room.": "Nasa {room} pa si {name}. I-check out muna siya, o pumili ng ibang room.",
+  "Press Save guests to keep the guests' IDs you typed.": "Pindutin ang I-save ang mga guest para ma-save ang mga ID na tinype mo.",
+  "Booked to {booked}. Shortening ends the stay {date}: the nights stayed are billed, plus {amount} for the unused nights, and the room goes back on sale.": "Booked hanggang {booked}. Pag pinaikli, magtatapos ang stay sa {date}: mabibill ang mga night na tinuloy, dagdag ang {amount} para sa hindi nagamit na nights, at ibabalik sa benta ang room."
 }

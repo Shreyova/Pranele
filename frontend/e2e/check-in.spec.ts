@@ -107,3 +107,12 @@ test("a phone number typed before the hotel's details load gets the hotel's call
   await expect(phone).toHaveValue("9810011031")
   await expect(form.getByText("Check the phone number and calling code.")).toBeHidden()
 })
+
+test("two adults: the form says where the IDs go and that they must be saved", async ({ page }) => {
+  const stay = await arrival(page, "Divya", 1, 2)
+  const popup = await openFromToday(page, stay, "Check in")
+  await popup.getByRole("group", { name: "Room" }).getByRole("button").first().click()
+  await popup.getByRole("button", { name: "All guests' IDs" }).click()
+  await popup.getByPlaceholder("ID number").fill("KA0120110099999")
+  await expect(popup.getByTestId("disabled-reason")).toContainText("Press Save guests")
+})

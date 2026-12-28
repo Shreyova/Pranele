@@ -16,6 +16,7 @@ import { Button } from "./ui/button"
 import { Sheet } from "./ui/sheet"
 import { StepFlowFooter } from "./StepFlow"
 import { nightsBetween } from "../lib/stay"
+import { shortDay } from "../lib/shortDay"
 import { staySpan } from "../lib/staySpan"
 import { Avatar } from "./ui/avatar"
 import { PayModeSwitch, byUse } from "./PayModeSwitch"
@@ -256,7 +257,7 @@ export interface CheckoutContext {
 type EarlyFee = "None" | "One Night" | "All Nights"
 const EARLY_FEES: EarlyFee[] = ["None", "One Night", "All Nights"]
 
-const GROUP_ORDER = ["Room", "Restaurant", "Laundry", "Spa", "Damages", "Discounts", "Extras"]
+const GROUP_ORDER = ["Room", "Restaurant", "Minibar", "Laundry", "Spa", "Damages", "Discounts", "Extras"]
 const EPS = 0.009
 
 type BillGroups = Record<string, { lines: ChargeLine[] }>
@@ -476,6 +477,7 @@ export default function CheckOutDialog(props: {
   const inHouse = ctx?.reservation.status === "Checked In"
 
   const early = ctx?.early_departure ?? null
+  const earlyCharge = early?.fees?.[earlyFee || early.policy || "None"] ?? 0
   const earlyProblems = blockersFor("early")
   // no money moves until it is clear which nights the guest pays for
   const earlyOpen = Boolean(early && !early.applied && (earlyProblems.length > 0 || !keepNights))
@@ -737,6 +739,8 @@ export default function CheckOutDialog(props: {
   }
 
   const readyInvoices = readyToInvoice(ctx)
+  // checked out, and the bills on screen are still the ones from before
+  const settling = checkedOut && ctx?.reservation.status === "Checked In"
   const invoicesPending = checkedOut && readyInvoices.length > 0
   const tillBlocksInvoice = Boolean(invoicesPending && ctx && !ctx.till.open)
 
@@ -873,7 +877,7 @@ export default function CheckOutDialog(props: {
                       {early.applied ? (
                         <p className="text-sm text-zinc-700">
                           {t("The stay now ends {date} (booked to {booked}).", {
-                            date: early.new_check_out, booked: early.booked_check_out })}
+                            date: shortDay(early.new_check_out), booked: shortDay(early.booked_check_out) })}
                           {early.reason ? ` ${early.reason}` : ""}
                         </p>
                       ) : (
@@ -882,8 +886,11 @@ export default function CheckOutDialog(props: {
                             {t("Leaving early: {n} nights unused", { n: early.unused_nights ?? 0 })}
                           </p>
                           <p>
-                            {t("Booked to {booked}. Shortening ends the stay {date}: only the nights stayed are billed, and the room goes back on sale.", {
-                              booked: early.booked_check_out, date: early.new_check_out })}
+                            {earlyCharge > 0
+                              ? t("Booked to {booked}. Shortening ends the stay {date}: the nights stayed are billed, plus {amount} for the unused nights, and the room goes back on sale.", {
+                                  booked: shortDay(early.booked_check_out), date: shortDay(early.new_check_out), amount: fmt(earlyCharge) })
+                              : t("Booked to {booked}. Shortening ends the stay {date}: only the nights stayed are billed, and the room goes back on sale.", {
+                                  booked: shortDay(early.booked_check_out), date: shortDay(early.new_check_out) })}
                           </p>
                           <label className="block text-xs">
                             <span className="mb-1 block text-zinc-500">
@@ -1140,7 +1147,7 @@ export default function CheckOutDialog(props: {
                               <span>
                                 {t(l.charge_type)}
                                 {l.description ? `: ${l.description}` : ""}
-                                {l.posting_date ? ` · ${l.posting_date}` : ""}
+                                {l.posting_date ? ` · ${shortDay(l.posting_date)}` : ""}
                               </span>
                               <span className="shrink-0 tabular-nums">
                                 {fmt(l.amount + l.gst_amount)}
@@ -1704,6 +1711,8 @@ export default function CheckOutDialog(props: {
                             </span>
                           ) : !f.has_charges ? (
                             <span className="text-xs text-zinc-500">{t("Nothing to invoice")}</span>
+                          ) : settling && !loadError ? (
+                            <span className="text-xs text-zinc-500">{t("Loading…")}</span>
                           ) : Math.abs(f.balance) > EPS ? (
                             <a href={folioLink(f.folio)} target="_blank" rel="noreferrer"
                               className="text-xs font-medium text-rose-700 underline">

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test"
-import { NIGHT_WITH_TAX, api, closeTill, departure, openFromToday, openTill, savedBill, savedStay } from "./desk"
+import { HOTEL, NIGHT_WITH_TAX, api, arrival, closeTill, day, departure, openFromPanel, openFromToday, openTill, savedBill, savedStay } from "./desk"
 
 test("a guest pays the bill and is checked out in one press", async ({ page }) => {
   await openTill(page)
@@ -47,6 +47,8 @@ test("a minibar charge is added and the bill is split over cash and UPI", async 
   await expect(popup.getByLabel("Amount", { exact: true }).nth(1)).toHaveValue("4000")
   await popup.getByLabel("Payment mode").nth(1).selectOption("UPI")
 
+  await expect(popup.locator("summary").filter({ hasText: "Minibar" })).toBeVisible()
+
   // UPI needs its reference
   const checkOut = popup.getByRole("button", { name: "Check out", exact: true })
   await expect(checkOut).toBeDisabled()
@@ -73,4 +75,50 @@ test("check-out waits until the till is open", async ({ page }) => {
   await expect(checkOut).toBeEnabled()
   await popup.getByRole("button", { name: "Cancel" }).click()
   expect((await savedStay(page, stay.name)).status).toBe("Checked In")
+})
+
+test("the popup opened from the side panel is above the page header", async ({ page }) => {
+  const stay = await departure(page)
+  const popup = await openFromPanel(page, stay)
+  const title = popup.getByRole("heading", { name: `Check out ${stay.guest_name}` })
+  // what is drawn at the title's place is the title, not the header over it
+  await expect.poll(() => title.evaluate((el) => {
+    const box = el.getBoundingClientRect()
+    return el.contains(document.elementFromPoint(box.left + 5, box.top + box.height / 2))
+  })).toBe(true)
+})
+
+test("the balance from before the payment is not shown after check-out", async ({ page }) => {
+  await openTill(page)
+  const stay = await departure(page)
+  const popup = await openFromToday(page, stay, "Check out")
+  await popup.getByRole("radio", { name: "Cash" }).click()
+  await popup.getByLabel("Amount", { exact: true }).fill(String(NIGHT_WITH_TAX))
+
+  // hold the reload that follows the check-out
+  let left = false
+  let release = () => {}
+  const held = new Promise<void>((done) => { release = done })
+  await page.route("**/api/method/kamra.api.check_out*", async (route) => { left = true; await route.continue() })
+  await page.route("**/api/method/kamra.api.checkout_context*", async (route) => {
+    if (left) await held
+    await route.continue()
+  })
+  await popup.getByRole("button", { name: "Check out", exact: true }).click()
+  await expect(popup.getByText(`${stay.guest_name} is checked out.`)).toBeVisible()
+  await expect(popup.getByText("Loading…")).toBeVisible()
+  await expect(popup.getByText(/Has a balance of/)).toHaveCount(0)
+  release()
+  await expect(popup.getByRole("link", { name: "View or print" })).toBeVisible()
+})
+
+test("leaving early says what the unused nights cost", async ({ page }) => {
+  const stay = await arrival(page, "Esha", 3)
+  const [room] = await api<{ name: string }[]>(page, "kamra.api.available_rooms", {
+    property: HOTEL, room_type: `${HOTEL}-STD`, check_in_date: await day(page), check_out_date: await day(page, 3),
+  })
+  await api(page, "kamra.api.check_in", { reservation: stay.name, room: room.name })
+  const popup = await openFromPanel(page, stay)
+  // the hotel's policy charges every unused night
+  await expect(popup.getByText(/Shortening ends the stay/)).toContainText(/plus .*\d.* for the unused nights/)
 })

@@ -20,7 +20,7 @@ export function PageTitle({ children, over }: { children: ReactNode; over?: Reac
   return (
     <InSlot id={PAGE_TITLE_SLOT}>
       {over ? <p className="truncate text-[13px] font-medium text-zinc-500">{over}</p> : null}
-      <h1 className="truncate text-xl font-semibold text-zinc-900">{children}</h1>
+      <h1 className="text-xl font-semibold text-zinc-900 max-sm:line-clamp-2 max-sm:text-base max-sm:leading-tight sm:truncate">{children}</h1>
     </InSlot>
   )
 }

@@ -8566,5 +8566,9 @@
   "Save room type": "ಕೋಣೆಯ ವಿಧವನ್ನು ಉಳಿಸಿ",
   "Save room type and close": "ಕೋಣೆಯ ವಿಧವನ್ನು ಉಳಿಸಿ ಮತ್ತು ಮುಚ್ಚಿ",
   "Save room type and add next": "ಕೋಣೆಯ ವಿಧವನ್ನು ಉಳಿಸಿ ಮತ್ತು ಮುಂದಿನದನ್ನು ಸೇರಿಸಿ",
-  "More save options": "ಇನ್ನಷ್ಟು ಉಳಿಸುವ ಆಯ್ಕೆಗಳು"
+  "More save options": "ಇನ್ನಷ್ಟು ಉಳಿಸುವ ಆಯ್ಕೆಗಳು",
+  "All guests' IDs": "ಎಲ್ಲಾ ಅತಿಥಿಗಳ ID",
+  "{name} is still in {room}. Check them out first, or pick another room.": "{name} ಇನ್ನೂ {room} ನಲ್ಲಿದ್ದಾರೆ. ಮೊದಲು ಅವರ ಚೆಕ್-ಔಟ್ ಮಾಡಿ, ಅಥವಾ ಬೇರೆ ರೂಮ್ ಆಯ್ಕೆಮಾಡಿ.",
+  "Press Save guests to keep the guests' IDs you typed.": "ನೀವು ಟೈಪ್ ಮಾಡಿದ ID ಗಳನ್ನು ಉಳಿಸಲು \"ಅತಿಥಿಗಳನ್ನು ಸೇವ್ ಮಾಡಿ\" ಒತ್ತಿ.",
+  "Booked to {booked}. Shortening ends the stay {date}: the nights stayed are billed, plus {amount} for the unused nights, and the room goes back on sale.": "{booked} ವರೆಗೆ ಬುಕ್ ಆಗಿದೆ. ಕಡಿಮೆ ಮಾಡಿದರೆ ವಾಸ್ತವ್ಯ {date} ರಂದು ಮುಗಿಯುತ್ತದೆ: ಉಳಿದ ರಾತ್ರಿಗಳಿಗೆ ಬಿಲ್ ಆಗುತ್ತದೆ, ಜೊತೆಗೆ ಬಳಸದ ರಾತ್ರಿಗಳಿಗೆ {amount}, ಮತ್ತು ರೂಮ್ ಮತ್ತೆ ಮಾರಾಟಕ್ಕೆ ಬರುತ್ತದೆ."
 }

@@ -8674,5 +8674,9 @@
   "Save room type": "அறை வகையைச் சேமி",
   "Save room type and close": "அறை வகையைச் சேமித்து மூடு",
   "Save room type and add next": "அறை வகையைச் சேமித்து அடுத்ததைச் சேர்",
-  "More save options": "மேலும் சேமிப்பு விருப்பங்கள்"
+  "More save options": "மேலும் சேமிப்பு விருப்பங்கள்",
+  "All guests' IDs": "எல்லா விருந்தினர்களின் ID",
+  "{name} is still in {room}. Check them out first, or pick another room.": "{name} இன்னும் {room} அறையில் இருக்கிறார். முதலில் அவரைச் செக்-அவுட் செய்யவும், அல்லது வேறு அறையைத் தேர்ந்தெடுக்கவும்.",
+  "Press Save guests to keep the guests' IDs you typed.": "நீங்கள் டைப் செய்த ID-களைச் சேமிக்க \"கெஸ்ட்களைச் சேவ் செய்\" அழுத்தவும்.",
+  "Booked to {booked}. Shortening ends the stay {date}: the nights stayed are billed, plus {amount} for the unused nights, and the room goes back on sale.": "{booked} வரை புக் செய்யப்பட்டது. குறைத்தால் தங்குதல் {date} அன்று முடியும்: தங்கிய இரவுகளுக்கும், பயன்படுத்தாத இரவுகளுக்கு {amount} சேர்த்தும் பில் செய்யப்படும், அறை மீண்டும் விற்பனைக்கு வரும்."
 }

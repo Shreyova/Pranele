@@ -1,5 +1,7 @@
 import { RateOptions } from "./RateOptions"
 import { useEffect, useRef, useState } from "react"
+import { createPortal } from "react-dom"
+import { shortDay } from "../lib/shortDay"
 import { htmlToText } from "../lib/utils"
 import { useNavigate } from "react-router-dom"
 import { ChevronDown, Loader2, Megaphone, Plus, ShieldAlert, Star, Trash2, X } from "lucide-react"
@@ -1088,7 +1090,7 @@ export function BookingDialog(props: {
     return x && q > 0 ? s + q * ((form.levy_exempt ? x.exempt_gross : x.levy_gross) ?? x.price * (1 + x.gst_rate / 100)) : s
   }, 0)
 
-  return (
+  return createPortal(
     <div
       className="fixed inset-0 z-50"
       role="dialog"
@@ -1242,14 +1244,14 @@ export function BookingDialog(props: {
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <span className="text-zinc-500">{t("Check-in")}</span>
                 <span className="font-medium">
-                  {form.check_in_date}
+                  {shortDay(form.check_in_date)}
                   {!dayUse && !walkIn && stayIn ? ` · ${stayIn}` : ""}
                 </span>
               </div>
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <span className="text-zinc-500">{t("Check-out")}</span>
                 <span className="font-medium">
-                  {checkOut}
+                  {shortDay(checkOut)}
                   {!dayUse && !walkIn && stayOut ? ` · ${stayOut}` : ""}
                 </span>
               </div>
@@ -2787,8 +2789,8 @@ export function BookingDialog(props: {
                       </div>
                       <p className="mt-1 text-xs text-zinc-400">
                         {dayUse
-                          ? `${form.check_in_date} · ${slot.from}-${slot.to}`
-                          : `${form.check_in_date} → ${checkOut}`}
+                          ? `${shortDay(form.check_in_date)} · ${slot.from}-${slot.to}`
+                          : `${shortDay(form.check_in_date)} → ${shortDay(checkOut)}`}
                       </p>
                       {otaTotal > 0 && (
                         <p className="mt-1 text-xs font-medium text-indigo-600">
@@ -2963,6 +2965,7 @@ export function BookingDialog(props: {
           }}
         />
       )}
-    </div>
+    </div>,
+    document.body,
   )
 }

@@ -8906,5 +8906,9 @@
   "Save room type": "Simpan tipe kamar",
   "Save room type and close": "Simpan tipe kamar dan tutup",
   "Save room type and add next": "Simpan tipe kamar dan tambah berikutnya",
-  "More save options": "Opsi simpan lainnya"
+  "More save options": "Opsi simpan lainnya",
+  "All guests' IDs": "ID semua tamu",
+  "{name} is still in {room}. Check them out first, or pick another room.": "{name} masih di {room}. Check-out dulu tamunya, atau pilih kamar lain.",
+  "Press Save guests to keep the guests' IDs you typed.": "Tekan Simpan tamu agar ID tamu yang Anda ketik tersimpan.",
+  "Booked to {booked}. Shortening ends the stay {date}: the nights stayed are billed, plus {amount} for the unused nights, and the room goes back on sale.": "Dipesan sampai {booked}. Jika dipersingkat, masa menginap berakhir {date}: malam yang sudah dijalani ditagih, ditambah {amount} untuk malam yang tidak dipakai, dan kamar kembali dijual."
 }

@@ -4,6 +4,7 @@
     stay, so a booking billed to a company gets a reminder to check that. */
 
 import { useEffect, useState } from "react"
+import { createPortal } from "react-dom"
 import { CheckCircle2, X } from "lucide-react"
 import { call } from "../lib/api"
 import { serverError } from "../lib/resource"
@@ -72,7 +73,7 @@ export default function ChangeSourceDialog(props: {
 
   const close = done ? props.onDone : props.onClose
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={t("Change source")}>
       <div className="absolute inset-0 bg-black/40" onClick={close} aria-hidden />
       <div className="relative w-full max-w-md rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl">
@@ -150,6 +151,7 @@ export default function ChangeSourceDialog(props: {
           </>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

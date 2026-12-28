@@ -4588,7 +4588,7 @@ def allowance_requests(property: str, status: str = "Pending",
 		"Folio", filters={"name": ["in", list({r.folio for r in rows}) or [""]]},
 		fields=["name", "status", "bill_to_name"])}
 	people = {u.name: u for u in frappe.get_all(
-		"User", filters={"name": ["in", list({r.decided_by for r in rows if r.decided_by}) or [""]]},
+		"User", filters={"name": ["in", list({u for r in rows for u in (r.decided_by, r.requested_by) if u}) or [""]]},
 		fields=["name", "full_name", "kamra_job_title"])}
 	for r in rows:
 		s = stays.get(r.reservation) or {}
@@ -4597,6 +4597,7 @@ def allowance_requests(property: str, status: str = "Pending",
 		r.update(guest_name=s.get("guest_name"), room=s.get("room"),
 		         folio_status=f.get("status"),
 		         bill_to_name=f.get("bill_to_name"),
+		         requested_by_name=(people.get(r.requested_by) or {}).get("full_name"),
 		         decided_by_name=u.get("full_name"),
 		         decided_by_title=u.get("kamra_job_title"))
 	from kamra.credit import _is_agent
