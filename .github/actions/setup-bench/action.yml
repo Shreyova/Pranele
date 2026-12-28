@@ -1,0 +1,58 @@
+name: Set up a bench with Kamra
+description: >-
+  Frappe bench with Kamra installed on test.localhost, ready to run tests.
+  Needs the app checked out at apps/kamra and MariaDB on port 3306.
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.14"
+
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 24
+
+    - name: Install system deps
+      shell: bash
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -qq -y redis-server mariadb-client
+        sudo service redis-server start
+        npm install -g yarn
+
+    - name: Configure MariaDB
+      shell: bash
+      run: |
+        mysql -h 127.0.0.1 -uroot -proot -e "
+          SET GLOBAL character_set_server = 'utf8mb4';
+          SET GLOBAL collation_server = 'utf8mb4_unicode_ci';"
+
+    - name: Init bench
+      shell: bash
+      run: |
+        pip install frappe-bench
+        # pinned to a stable release tag, not the version-16 branch tip;
+        # v16.50.0 is the first v16 release fixed for CVE-2026-137550
+        bench init --skip-redis-config-generation --skip-assets \
+          --frappe-branch v16.50.0 frappe-bench
+        cd frappe-bench
+        bench set-config -g db_host 127.0.0.1
+        bench set-config -g redis_cache redis://127.0.0.1:6379
+        bench set-config -g redis_queue redis://127.0.0.1:6379
+        bench set-config -g redis_socketio redis://127.0.0.1:6379
+
+    - name: Install app & site
+      shell: bash
+      run: |
+        cd frappe-bench
+        # pinned: payments head can need a newer Frappe than the one above
+        bench get-app payments --branch v16.0.2
+        bench get-app kamra "${GITHUB_WORKSPACE}/apps/kamra"
+        bench new-site test.localhost \
+          --mariadb-user-host-login-scope='%' \
+          --db-root-password root --admin-password admin
+        bench --site test.localhost install-app kamra
+        bench --site test.localhost set-config developer_mode 1
+        bench --site test.localhost set-config allow_tests true

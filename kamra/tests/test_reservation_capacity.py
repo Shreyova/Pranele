@@ -19,6 +19,10 @@ class ReservationCapacityTestCase(IntegrationTestCase):
 			"room_type": self.room_type, "room_number": "101"}).insert(ignore_permissions=True)
 		self.guest = frappe.get_doc({"doctype": "Guest", "first_name": "Capacity Guest"}).insert(ignore_permissions=True).name
 
+	def add_room(self, number):
+		frappe.get_doc({"doctype": "Room", "property": self.property,
+			"room_type": self.room_type, "room_number": number}).insert(ignore_permissions=True)
+
 	def reservation(self, status="Confirmed"):
 		return frappe.get_doc({"doctype": "Reservation", "property": self.property,
 			"room_type": self.room_type, "guest": self.guest, "status": status,
@@ -106,6 +110,8 @@ class ReservationCapacityTestCase(IntegrationTestCase):
 			"Reservation", {"property": self.property, "status": "Confirmed"}), 1)
 
 	def test_ota_reference_is_unique_for_a_live_stay(self):
+		# a free room for both stays, so only the shared reference can refuse
+		self.add_room("102")
 		first = self.reservation()
 		first.ota_ref = "OTA-ONCE"
 		first.insert(ignore_permissions=True)
@@ -126,6 +132,7 @@ class ReservationCapacityTestCase(IntegrationTestCase):
 		self.assertEqual(second.ota_live_key, f"{self.property}::OTA-ONCE")
 
 	def test_duplicate_ota_refs_are_reported_and_not_deleted(self):
+		self.add_room("102")
 		from kamra.patches.v47.report_duplicate_ota_refs import execute
 		kept = self.reservation()
 		kept.ota_ref = "OTA-DUP"

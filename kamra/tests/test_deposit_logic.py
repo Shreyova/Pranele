@@ -1,30 +1,40 @@
 # Copyright (c) 2026, HeyKoala and contributors
 # For license information, please see license.txt
 
-"""Pure tests for deposit_satisfied logic without a Frappe site."""
+"""When a stay counts as having met the hotel's security deposit policy."""
+
+import unittest
+from unittest.mock import patch
+
+import frappe
+
+from kamra.deposit import deposit_satisfied
 
 
-def deposit_satisfied_logic(required: float, status: str | None, collected: float) -> bool:
-	if required <= 0:
-		return True
-	if status is None:
-		return False
-	if status == "Waived":
-		return True
-	return collected + 0.01 >= required
+class DepositSatisfiedTests(unittest.TestCase):
+	def satisfied(self, policy, status=None, collected=0, required=None):
+		row = frappe._dict(status=status, collected_amount=collected,
+		                   required_amount=policy if required is None else required) if status else None
+		with patch("kamra.deposit._policy_amount", return_value=policy), \
+		     patch("kamra.deposit._has_doctype", return_value=True), \
+		     patch.object(frappe.db, "get_value",
+		                  side_effect=lambda dt, *a, **k: row if dt == "Security Deposit" else "Hotel"):
+			return deposit_satisfied("RES-1")
 
+	def test_no_deposit_required(self):
+		self.assertTrue(self.satisfied(0))
 
-def test_no_deposit_required():
-	assert deposit_satisfied_logic(0, None, 0) is True
+	def test_required_with_no_deposit_record(self):
+		self.assertFalse(self.satisfied(5000))
 
+	def test_required_uncollected(self):
+		self.assertFalse(self.satisfied(5000, "Required"))
 
-def test_required_uncollected():
-	assert deposit_satisfied_logic(5000, "Required", 0) is False
+	def test_waived(self):
+		self.assertTrue(self.satisfied(5000, "Waived"))
 
+	def test_fully_collected(self):
+		self.assertTrue(self.satisfied(5000, "Collected", 5000))
 
-def test_waived():
-	assert deposit_satisfied_logic(5000, "Waived", 0) is True
-
-
-def test_fully_collected():
-	assert deposit_satisfied_logic(5000, "Collected", 5000) is True
+	def test_the_stays_own_amount_counts_not_todays_policy(self):
+		self.assertTrue(self.satisfied(8000, "Collected", 5000, required=5000))
