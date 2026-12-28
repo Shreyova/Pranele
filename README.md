@@ -4,11 +4,11 @@
 
 <h1>Pranele PMS</h1>
 
-**Front desk, bookings, billing and housekeeping for small hotels, resorts and homestays.**
+**Front desk, bookings, billing and housekeeping for small hotels, resorts and vacation rentals.**
 
 Prana (ಪ್ರಾಣ – life) + Nele (ನೆಲೆ – abode) = Pranele - The Abode Of Life.
 
-Pranele is an open-source, AI-native operating system for small hotels, resorts, and vacation rentals, with an optional companion app for tour and taxi operators as well as Beckn/ONDC NDTS support (coming soon). It is built for small-hotels and vacation rentals: simple to set up, works in local languages, and has no per room/user subscription and no lock-in.
+Pranele is an open-source, AI-native operating system for small hotels, resorts, and vacation rentals, with an optional companion app for tour and taxi operators as well as Beckn/ONDC NDTS support (coming soon). It is built for small hotels and vacation rentals across the world: simple to set up, works in local languages, and has no per-room/user subscription and no lock-in.
 
 [![CI](https://github.com/Shreyova/Pranele/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Shreyova/Pranele/actions/workflows/ci.yml)
 [![License: AGPL 3.0](https://img.shields.io/badge/license-AGPL--3.0-2563eb)](license.txt)
@@ -24,7 +24,7 @@ Pranele is an open-source, AI-native operating system for small hotels, resorts,
 
 Pranele PMS is a Frappe v16 app with a React, Vite and Tailwind frontend in `frontend/`, served at `/pranele`. In code and commands the app is called `kamra`.
 
-> **Status:** Early stage. Live with the first lodges in Karnataka since December 2026.
+> **Status:** Early stage. Live with the hotels and vacation rentals in India since December 2026.
 
 ## Screens
 
@@ -112,11 +112,11 @@ We are grateful to the Frappe, Kamra PMS, Beckn and ONDC communities, whose open
 
 ## License
 
-[AGPL 3.0](license.txt). Code from the project it is built on stays under [Apache-2.0](license-apache-2.0.txt), and the original copyright notices are kept. See [NOTICE](NOTICE).
+[AGPL 3.0](license.txt). Code from the Kamra project it is built on stays under [Apache-2.0](license-apache-2.0.txt), and the original copyright notices are kept. See [NOTICE](NOTICE).
 
 ## About
 
-Pranele is built by [Shreyova](https://shreyova.com), from Western Ghats, Karnataka. We build open, fair technology for small-town India.
+Pranele is built by [Shreyova](https://shreyova.com). A gift of Bharat Ganarajya to humanity, built with love, care, and an unwavering commitment to the common good.
 
 *Atithi devo bhava: the guest is god.*
 
