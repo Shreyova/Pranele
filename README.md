@@ -6,10 +6,12 @@
 
 **Front desk, bookings, billing and housekeeping for small hotels, resorts and homestays.**
 
-The property management system of [Pranele](https://github.com/Shreyova/Pranele), the open-source operating system for small hotels, homestays and travel operators in India. Based on [Kamra PMS](https://github.com/Kamra-PMS/kamra-pms).
+Prana (ಪ್ರಾಣ – life) + Nele (ನೆಲೆ – abode) = Pranele - The Abode Of Life.
+
+Pranele is an open-source, AI-native operating system for small hotels, resorts, and vacation rentals, with an optional companion app for tour and taxi operators as well as Beckn/ONDC NDTS support (coming soon). It is built for small-hotels and vacation rentals: simple to set up, works in local languages, and has no per room/user subscription and no lock-in.
 
 [![CI](https://github.com/Shreyova/pranele-pms/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Shreyova/pranele-pms/actions/workflows/ci.yml)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-2563eb)](license.txt)
+[![License: AGPL 3.0](https://img.shields.io/badge/license-AGPL--3.0-2563eb)](license.txt)
 [![Frappe 16](https://img.shields.io/badge/Frappe-16-2563eb)](https://github.com/frappe/frappe)
 
 [**Screens**](#screens) · [**Install**](#install) · [**Development**](#development) · [**Contributing**](CONTRIBUTING.md)
@@ -20,7 +22,7 @@ The property management system of [Pranele](https://github.com/Shreyova/Pranele)
 
 ## What this repository is
 
-This is Pranele's fork of Kamra PMS, a Frappe v16 app (`kamra`) with a React, Vite and Tailwind frontend in `frontend/`, built into `kamra/public/frontend`. The Python app keeps its upstream name so that syncing with Kamra stays simple; the product people use is **Pranele PMS**, served at `/pranele`.
+Pranele PMS is a Frappe v16 app with a React, Vite and Tailwind frontend in `frontend/`, served at `/pranele`. The Python app is named `kamra` in code and commands, after the [open-source project it is based on](#built-on).
 
 > **Status:** Early stage. Live with the first lodges in Karnataka since December 2026.
 
@@ -36,15 +38,16 @@ The picture above is **Today**, the page the front desk starts from: who is arri
 
 ![The Room board: a card for each room with its guest, cleaning status and next step](docs/screenshots/pranele/room-board.png)
 
-## What Pranele changes
+## What it does
 
-- Pranele branding: the app is served at `/pranele` (old `/kamra` links redirect), with the Pranele mark, Pranele Blue on staff screens, guest emails and the booking page, and Pranele wording in account emails.
-- A redesigned layout with left navigation. Every Kamra screen is kept; only layouts and menus are regrouped.
-- Stronger separation between hotels on a shared site: guests, companies, travel agents and guest files stay with their own hotel, and support access is logged.
-- Guest emails: booking confirmation with an online check-in link, and invoices sent when staff press Send.
-- Kamra's paid offers and its update heartbeat are hidden; the "new version" banner shows only to system administrators.
-
-Everything else comes from Kamra PMS: front desk, tape chart, folios and tax, POS, housekeeping, banquets, booking engine, channel managers and the AI assistant. Kamra's feature guide is at [kamrapms.com/docs/features](https://kamrapms.com/docs/features).
+- **Front desk:** Today page, room plan, walk-ins, check-in and check-out, and online check-in by link.
+- **Bookings:** individual and group bookings, a booking page for your own website, and channel managers.
+- **Billing:** guest bills with GST, tills, invoices by email, and a daily close.
+- **Housekeeping:** room board, cleaning tasks, laundry, and lost and found.
+- **Restaurant and events:** restaurant billing, kitchen display, halls and banquets.
+- **Revenue and reports:** rate calendar, vouchers, dashboards and reports.
+- **AI assistant:** Ask Pranele answers questions and helps with desk work, within each person's own access.
+- **Many hotels on one site:** guests, companies, travel agents and guest files stay with their own hotel, and support access is logged.
 
 ## Install
 
@@ -72,11 +75,11 @@ bench serve --port 8000
 cd apps/kamra/frontend && npm install && npm run dev   # hot-reload UI on :5173
 ```
 
-Pull requests target `main`. The `develop` and `upstream-main` branches are upstream Kamra's. More in [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md) and [docs-dev.md](docs-dev.md).
+Pull requests target `main`. The `develop` and `upstream-main` branches are upstream's. More in [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md) and [docs-dev.md](docs-dev.md).
 
-### Syncing with Kamra PMS
+### Syncing with upstream
 
-Upstream changes come in through a `sync/upstream-YYYY-MM-DD` branch, preferably from a Kamra release tag, rebuilt, checked and merged by pull request. Urgent security fixes can come in between releases.
+Upstream changes come in through a `sync/upstream-YYYY-MM-DD` branch, preferably from a release tag, rebuilt, checked and merged by pull request. Urgent security fixes can come in between releases.
 
 ```bash
 git remote add upstream https://github.com/Kamra-PMS/kamra-pms.git
@@ -85,7 +88,7 @@ git fetch upstream --tags
 
 ## Contributing
 
-Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and follow the [code of conduct](CODE_OF_CONDUCT.md). If a bug is in Kamra PMS itself and not in Pranele's changes, please report it to [Kamra PMS](https://github.com/Kamra-PMS/kamra-pms/issues) too.
+Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and follow the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Security
 
@@ -96,11 +99,11 @@ Please report security problems privately, not in a public issue. See [SECURITY.
 - [Kamra PMS](https://github.com/Kamra-PMS/kamra-pms)
 - [Frappe Framework](https://github.com/frappe/frappe)
 
-We are grateful to the Kamra PMS and Frappe communities for their open work. Pranele is an independent project with its own name and brand, and is not affiliated with or endorsed by Kamra PMS or Frappe. "Kamra" and the Kamra mark belong to the Kamra project; see [TRADEMARK.md](TRADEMARK.md).
+We are grateful to both communities for their open work. Pranele is an independent project, not affiliated with or endorsed by either. The Kamra name and mark belong to the Kamra project; see [TRADEMARK.md](TRADEMARK.md).
 
 ## License
 
-[Apache-2.0](license.txt), the same as Kamra PMS. Kamra's original copyright notices are kept.
+[AGPL 3.0](license.txt). Code from Kamra PMS was released under [Apache-2.0](license-kamra-apache-2.0.txt); that licence and the original copyright notices are kept.
 
 ## About
 
