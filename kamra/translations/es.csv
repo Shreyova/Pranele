@@ -1125,15 +1125,14 @@ Bills still open,Cuentas aún abiertas
 Use Check out to check a guest out: it makes sure every bill is cleared first.,Usa Check-out para dar salida al huésped: primero comprueba que todas las cuentas estén saldadas.
 Check out,Check-out
 Discounts and allowances,Descuentos y bonificaciones
-"{0} is not a Kamra language.","{0} no es un idioma de Kamra."
-"{0} is switched off. Turn it on from Languages in Settings.","{0} está desactivado. Actívelo en Idiomas, dentro de Configuración."
+{0} is not a Kamra language.,{0} no es un idioma de Kamra.
+{0} is switched off. Turn it on from Languages in Settings.,"{0} está desactivado. Actívelo en Idiomas, dentro de Configuración."
 No room mappings yet - map your room types to the provider's room and rate ids first.,Todavía no hay asociaciones de habitaciones: primero asocie sus tipos de habitación a los ids de habitación y de tarifa del proveedor.
 No room type matches it.,No coincide con ningún tipo de habitación.
 Provider rate plan {0} is already mapped on this connection.,El plan de tarifa {0} del proveedor ya está asociado en esta conexión.
 "Rate plan {0} adds a fixed amount: on the channels it applies every night, on direct bookings once per stay.","El plan de tarifa {0} suma un importe fijo: en las plataformas se aplica cada noche, en la venta directa una vez por estancia."
 "Rate plan {0} belongs to {1}, not to this connection's property {2}.","El plan de tarifa {0} pertenece a {1}, no a la propiedad {2} de esta conexión."
 Rate plan {0} is priced per person; Kamra sends one price per room.,El plan de tarifa {0} tiene precio por persona; Kamra envía un precio por habitación.
-"Room type {0} belongs to {1}, not to this connection's property {2}.","El tipo de habitación {0} pertenece a {1}, no a la propiedad {2} de esta conexión."
 Several rate plans of this room match no Kamra rate plan: map them by hand.,Varios planes de tarifa de esta habitación no coinciden con ningún plan de Kamra: asócielos a mano.
 The channel manager has {0} rooms of {1}; Kamra has {2}.,El gestor de canales tiene {0} habitaciones de {1}; Kamra tiene {2}.
 The channel manager sells in {0}; this property is in {1}.,El gestor de canales vende en {0}; esta propiedad está en {1}.
@@ -1200,7 +1199,6 @@ The recipe of {0} just changed. Try again.,La receta de {0} acaba de cambiar. In
 That is too little to take anything from stock.,Es demasiado poco para descontar algo de las existencias.
 "Only deliveries, stock takes, wastage and production batches can be cancelled.","Solo se pueden cancelar entregas, inventarios, mermas y lotes de producción."
 A stock entry cannot be dated before {0}.,Un movimiento de existencias no puede tener fecha anterior a {0}.
-
 Room {0} is not in this hotel.,La habitación {0} no es de este hotel.
 A ticket can only be linked to one in the same hotel.,Un ticket solo puede vincularse a otro del mismo hotel.
 This hotel does not sell day-use stays. Book at least one night.,Este hotel no vende estancias de uso diurno. Reserve al menos una noche.
@@ -1235,3 +1233,10 @@ We miss you at {0},Le echamos de menos en {0}
 "It has been a while since your last visit to {0}. You are one of our returning guests, and we would love to welcome you back soon.",Ha pasado un tiempo desde su última visita a {0}. Es uno de nuestros huéspedes habituales y nos encantaría recibirle pronto.
 "Hello {0},","Hola, {0}:"
 You get this because you agreed to hear from {0}. Reply to this email to stop.,Recibe este mensaje porque aceptó recibir noticias de {0}. Responda a este correo para darse de baja.
+Arrival,Llegada
+Guests,Huéspedes
+Logged by,Registrado por
+Logged on,Fecha de registro
+Notes,Notas
+Turnaways,Rechazos
+statements,los estados de cuenta

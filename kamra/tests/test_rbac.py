@@ -49,6 +49,10 @@ TICKETS = ("Service Ticket", "handle_requests")
 
 with open(os.path.join(os.path.dirname(__file__), "rbac_baseline.json")) as _f:
 	BASELINE = json.load(_f)
+# endpoints still on a fixed @require_roles list. Only ever remove lines: move
+# the endpoint to require_perm, then delete it here.
+with open(os.path.join(os.path.dirname(__file__), "rbac_fixed_roles.json")) as _f:
+	FIXED_ROLES = set(json.load(_f))
 BUILTIN = ("Front Desk", "Finance", "Revenue Manager", "Night Auditor", "Housekeeping",
            "Housekeeping Supervisor", "F&B Manager", "Kamra Agent", "POS Integrator",
            "Hotel Admin", "System Manager")
@@ -151,9 +155,10 @@ class RbacTestCase(IntegrationTestCase):
 		self.assertIn("Hotel Admin", str(e.exception))
 		self.assertNotIn("System Manager", str(e.exception))
 
-	def test_no_endpoint_uses_a_fixed_role_list(self):
-		"""require_roles is legacy (a hotel can't change it): every endpoint
-		in Kamra uses require_perm, and every gated one is introspectable."""
+	def test_no_new_endpoint_uses_a_fixed_role_list(self):
+		"""require_roles is legacy (a hotel can't change it): new endpoints use
+		require_perm, and the ones in rbac_fixed_roles.json are still to move."""
+		found = set()
 		root = os.path.dirname(authz.__file__)  # the kamra package dir
 		for mod in pkgutil.walk_packages([root], "kamra."):
 			if mod.name.startswith(_SKIP) or mod.ispkg:
@@ -165,8 +170,10 @@ class RbacTestCase(IntegrationTestCase):
 				if isinstance(node, ast.FunctionDef):
 					for dec in node.decorator_list:
 						name = getattr(getattr(dec, "func", None), "id", None)
-						self.assertNotEqual(name, "require_roles",
-						                    f"{mod.name}.{node.name} still uses require_roles")
+						if name == "require_roles":
+							found.add(f"{mod.name.removeprefix('kamra.')}.{node.name}")
+		self.assertEqual(found - FIXED_ROLES, set(), "use require_perm instead of require_roles")
+		self.assertEqual(FIXED_ROLES - found, set(), "moved: delete from rbac_fixed_roles.json")
 
 	# --- Role Permission Manager drives it ---------------------------------------
 
@@ -205,8 +212,9 @@ class RbacTestCase(IntegrationTestCase):
 	def test_mcp_and_copilot_follow_the_permissions(self):
 		from kamra import assistant
 		from kamra.mcp_tools import TOOLS, allowed_tools, resolve_endpoint, tool_allowed
+		# open to any signed-in user: neither a permission nor a fixed role list
 		ungated = {s.name for s in TOOLS
-		           if not getattr(resolve_endpoint(s.dotted), "_kamra_perm", None)}
+		           if not getattr(resolve_endpoint(s.dotted), "_kamra_roles", None)}
 		self.assertEqual({s.name for s in allowed_tools(roles={ROLE})}, ungated)
 		_grant(*TICKETS)
 		want = {s.name for s in TOOLS

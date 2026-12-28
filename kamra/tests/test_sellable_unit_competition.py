@@ -1,70 +1,45 @@
 # Copyright (c) 2026, HeyKoala and contributors
 # For license information, please see license.txt
 
-"""Unit-level tests for Sellable Unit competition math (ADR-004).
+"""Units that share a competition group (ADR-004): a booked room takes the
+whole property off sale, and the whole property takes its rooms off sale."""
 
-These do not require a running Frappe site — they document the algorithm
-used by kamra.siu.availability so regressions are caught early.
-"""
+import unittest
+from unittest.mock import patch
 
-from __future__ import annotations
+import frappe
 
+from kamra.siu.availability import _unit_availability
 
-def competition_sellable(
-	*,
-	unit_kind: str,
-	individual_booked: int,
-	whole_booked: int,
-	individual_total: int,
-) -> int:
-	"""Mirror of ADR-004 night rules for one SIU."""
-	if unit_kind == "whole_property":
-		return 1 if individual_booked == 0 and whole_booked == 0 else 0
-	if unit_kind == "individual":
-		return 0 if whole_booked else 1  # per-unit booking handled separately
-	return 0
+NIGHT = "2026-09-01"
+RESERVATION = "kamra.kamra.doctype.reservation.reservation"
 
 
-def test_whole_property_free_when_nothing_booked():
-	assert competition_sellable(
-		unit_kind="whole_property",
-		individual_booked=0,
-		whole_booked=0,
-		individual_total=5,
-	) == 1
+class SellableUnitCompetitionTests(unittest.TestCase):
+	def sellable(self, unit_kind, individual_booked=0, whole_booked=0):
+		unit = {"name": "SIU-1", "unit_name": "Unit", "unit_kind": unit_kind,
+		        "room_type": "Type", "competition_group": "G",
+		        "rooms": [frappe._dict(name="R1", room_number="1", housekeeping_status="Clean")]}
+		state = {"G": {NIGHT: {"individual_booked": individual_booked,
+		                       "whole_booked": whole_booked, "individual_total": 5}}}
+		with patch(f"{RESERVATION}.is_entire_place", return_value=unit_kind == "whole_property"):
+			return _unit_availability(unit, [NIGHT], by_room={}, by_room_type={}, blocks={},
+			                          group_state=state, include_reasons=False)["sellable"]
 
+	def test_whole_property_free_when_nothing_booked(self):
+		self.assertEqual(self.sellable("whole_property"), 1)
 
-def test_whole_property_blocked_by_any_individual():
-	assert competition_sellable(
-		unit_kind="whole_property",
-		individual_booked=1,
-		whole_booked=0,
-		individual_total=5,
-	) == 0
+	def test_whole_property_blocked_by_any_individual(self):
+		self.assertEqual(self.sellable("whole_property", individual_booked=1), 0)
 
+	def test_whole_property_blocked_by_itself(self):
+		self.assertEqual(self.sellable("whole_property", whole_booked=1), 0)
 
-def test_whole_property_blocked_by_itself():
-	assert competition_sellable(
-		unit_kind="whole_property",
-		individual_booked=0,
-		whole_booked=1,
-		individual_total=5,
-	) == 0
+	def test_individual_blocked_when_estate_booked(self):
+		self.assertEqual(self.sellable("individual", whole_booked=1), 0)
 
+	def test_individual_free_when_estate_free(self):
+		self.assertEqual(self.sellable("individual"), 1)
 
-def test_individual_blocked_when_estate_booked():
-	assert competition_sellable(
-		unit_kind="individual",
-		individual_booked=0,
-		whole_booked=1,
-		individual_total=5,
-	) == 0
-
-
-def test_individual_free_when_estate_free():
-	assert competition_sellable(
-		unit_kind="individual",
-		individual_booked=0,
-		whole_booked=0,
-		individual_total=5,
-	) == 1
+	def test_individual_free_when_another_room_is_booked(self):
+		self.assertEqual(self.sellable("individual", individual_booked=1), 1)

@@ -35,6 +35,7 @@ Before you open a pull request:
 
 - **Frontend:** `cd frontend && npm run build` must pass, but don't commit `kamra/public/frontend`. Its file names change on every build, so after each merge a workflow rebuilds it once and commits it to `main`. Run the check scripts too: `npm run dates:check`, `i18n:check`, `languages:check`, `money:check`, `bill:check`, `addup:check`, `offline:check`, `phone:check` and `csv:check`.
 - **Backend:** run the eval harness (`bench --site <site> console`, then `from kamra.scripts.eval_harness import execute; execute()`). A backend fix adds an eval check that fails without it, and leaves any setting it changes as it found it.
+- **Server tests:** `apps/kamra/scripts/run_server_tests.sh <site>` from the bench folder runs every `test_*.py` file, or `bench --site <site> run-tests --module kamra.tests.<file>` runs one. CI finds new files by itself. Write tests as methods of a `TestCase` class: `bench` skips bare `test_` functions, so CI fails a file that has only those.
 - Use `kamra.authz.act_as(user)` to run code as another user, not a bare `frappe.set_user()`.
 - When a fix changes how records are written and old records need the same correction, add a patch to `kamra/patches.txt` that is safe to run twice.
 
