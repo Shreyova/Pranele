@@ -7218,6 +7218,7 @@ def reverse_check_in(reservation: str, reason: str, pin: str | None = None):
 	if blocker:
 		frappe.throw(blocker)
 	require_cashier_pin(doc.property, pin)
+	from kamra.turnover import ask_checkout_clean
 	rooms = doc._occupied_rooms(checking_in=False)
 	doc.status = "Confirmed"
 	frappe.flags.kamra_status_transition = True
@@ -7237,6 +7238,7 @@ def reverse_check_in(reservation: str, reason: str, pin: str | None = None):
 		else:
 			frappe.db.set_value("Room", room, {"occupancy_status": "Vacant",
 			                                   "housekeeping_status": "Dirty"})
+			ask_checkout_clean(room, doc.property, doc.name)
 	key_result = _revoke_stay_keys(doc, rooms)
 	from kamra.savings import log_action
 	log_action("reverse_check_in", "Reservation", doc.name, doc.property,
@@ -8481,6 +8483,8 @@ def move_reservation(reservation: str, new_room: str,
 		frappe.db.set_value("Room", old_room,
 		                    {"occupancy_status": "Vacant",
 		                     "housekeeping_status": "Dirty"})
+		from kamra.turnover import ask_checkout_clean
+		ask_checkout_clean(old_room, doc.property, doc.name)
 		frappe.db.set_value("Room", new_room, "occupancy_status", "Occupied")
 	if old_room and old_room != new_room:
 		# an open restaurant bill already belongs to this stay (it posts to

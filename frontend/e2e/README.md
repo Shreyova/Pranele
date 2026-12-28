@@ -6,7 +6,7 @@ A real Chrome signs in as front desk staff and works the screens: check-in, chec
 | --- | --- |
 | `check-in.spec.ts` | An arrival with ID, room and signed card; opening the till and paying at check-in; closing the popup halfway; a walk-in |
 | `check-out.spec.ts` | Paying and leaving in one press; a minibar charge and a split payment; a closed till |
-| `payments.spec.ts` | A card payment on the bill; giving back what was overpaid; an advance before arrival |
+| `payments.spec.ts` | A card payment on the bill; a UPI payment and its reference; the bill on a phone; giving back what was overpaid; an advance before arrival |
 
 GitHub runs them on every pull request (**Click-through tests** in `ci.yml`). If one fails there, the report with screenshots is attached to the run.
 
