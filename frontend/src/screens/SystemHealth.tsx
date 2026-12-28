@@ -197,7 +197,6 @@ export default function SystemHealth() {
               {([
                 ["GitHub releases", data.upgrade.releases],
                 ["Self-hosting docs", data.upgrade.docs],
-                ["Going back (downgrade)", "https://kamrapms.com/docs/quickstart#going-back-downgrade"],
               ]).map(([label, href]) => (
                 <a key={label} href={href} target="_blank" rel="noreferrer" className={link}>
                   {t(label)}<ExternalLink className="size-3.5" aria-hidden />

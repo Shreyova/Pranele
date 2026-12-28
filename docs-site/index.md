@@ -42,7 +42,7 @@ features:
     details: 27 short episodes from first sign-in to night audit, reports and AI agents. Chapters and captions on every video.
     link: /video-course
   - title: Install
-    details: Docker on a VPS, classic bench, or the Frappe Cloud Marketplace. Same complete Apache-2.0 app.
+    details: Classic bench or the Frappe Cloud Marketplace. Same complete Apache-2.0 app.
     link: /self-hosting/
 ---
 
@@ -83,8 +83,7 @@ Start here: **[Connect your AI (MCP)](/ai-and-mcp)** ·
   [Postman collection ↓](https://kamrapms.com/docs/kamra.postman_collection.json).
 - **You run the hotel:** [Guides by role](/user-guide) and the module
   guides in the side bar.
-- **You're installing:** [Quickstart](/quickstart),
-  [Self-hosting](/self-hosting/), or
+- **You're installing:** [Self-hosting](/self-hosting/) or
   [Frappe Cloud](/self-hosting/frappe-cloud).
 
 **Quick links:** [Connect MCP](/ai-and-mcp) · [MCP tools](/mcp-tools) ·
@@ -92,3 +91,5 @@ Start here: **[Connect your AI (MCP)](/ai-and-mcp)** ·
 [Postman ↓](https://kamrapms.com/docs/kamra.postman_collection.json) ·
 [What's new](/releases) ·
 [changelog](https://github.com/Kamra-PMS/kamra-pms/blob/main/CHANGELOG.md)
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

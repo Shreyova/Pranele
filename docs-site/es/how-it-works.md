@@ -94,7 +94,7 @@ flowchart TB
 | `/mcp` | Agentes | MCP por HTTP con streaming (OAuth 2.1) |
 
 Los recursos de la SPA de producción vienen **precompilados** en
-`kamra/public/frontend`. Las instalaciones desde Marketplace y Docker no
+`kamra/public/frontend`. Las instalaciones desde Marketplace no
 ejecutan `npm` en el servidor.
 
 ## Ciclo de la estancia
@@ -284,3 +284,5 @@ De `hooks.py` (lo habitual):
 - [Conecte su IA](/ai-and-mcp): Claude y MCP
 - [API REST](/api) y [referencia de la API](/api-reference)
 - [Instalación en su servidor](/self-hosting/) o [Frappe Cloud](/self-hosting/frappe-cloud)
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

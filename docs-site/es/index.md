@@ -39,7 +39,7 @@ features:
     details: De la recepción a los banquetes, Alimentos y bebidas, WhatsApp y paquetes fiscales por país, además de las novedades de la v2.8.0.
     link: /es/features
   - title: Instalación
-    details: Docker en un VPS, bench clásico o Frappe Cloud Marketplace. La misma aplicación Apache-2.0 completa.
+    details: Bench clásico o Frappe Cloud Marketplace. La misma aplicación Apache-2.0 completa.
     link: /self-hosting/
 ---
 
@@ -83,8 +83,7 @@ Empiece aquí: **[Conecte su IA (MCP)](/ai-and-mcp)** ·
   [colección de Postman ↓](https://kamrapms.com/docs/kamra.postman_collection.json).
 - **Usted dirige el hotel:** [Guías por rol](/es/user-guide) y las guías de
   cada módulo en la barra lateral.
-- **Va a instalar Kamra:** [Inicio rápido](/quickstart),
-  [Instalación en su servidor](/self-hosting/) o
+- **Va a instalar Kamra:** [Instalación en su servidor](/self-hosting/) o
   [Frappe Cloud](/self-hosting/frappe-cloud).
 
 **Enlaces rápidos:** [Conectar MCP](/ai-and-mcp) · [Herramientas MCP](/mcp-tools) ·
@@ -92,3 +91,5 @@ Empiece aquí: **[Conecte su IA (MCP)](/ai-and-mcp)** ·
 [Postman ↓](https://kamrapms.com/docs/kamra.postman_collection.json) ·
 [Novedades](/releases) ·
 [registro de cambios](https://github.com/Kamra-PMS/kamra-pms/blob/main/CHANGELOG.md)
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

@@ -358,9 +358,9 @@ export, retention, notices).
 | Nightly | `develop` | nightly.kamrapms.com, testing only |
 
 Self-host production should stay on **stable** or a pinned `vX.Y.Z`. After
-trying a newer tag, go back by pinning the previous release again
-(`KAMRA_TAG=… install.sh update`) - there is no in-app Downgrade control.
-See [Going back (downgrade)](/quickstart#going-back-downgrade).
+trying a newer tag, go back by pinning the previous release again.
+There is no in-app Downgrade control.
+See [Going back (downgrade)](/self-hosting/#going-back-downgrade).
 
 ## Docs versioning
 
@@ -378,3 +378,5 @@ which builds the snapshot and lists it in the switcher.
 
 How maintainers cut releases: [`RELEASING.md`](https://github.com/Kamra-PMS/kamra-pms/blob/main/RELEASING.md)
 in the repo. How the pieces fit together: [How Kamra works](/how-it-works).
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

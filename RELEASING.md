@@ -86,10 +86,8 @@ A month of small work should usually be one or two PATCHes, not a MINOR.
 ## Distribution channels checklist (kept current per release)
 
 - **Frappe Cloud Marketplace** — listing tracks `main`; release step 4 above.
-- **Docker self-host** — hotels use `deploy/install.sh`, which **builds**
-  the image on their VPS (no public GHCR pull). Packer / StackScript
-  stubs for DigitalOcean and Linode Marketplace live under `deploy/`.
-  `ghcr.io/kamra-pms/kamra` stays private for Kamra-operated demo/nightly.
+- **Docker** — not offered. Kamra's installer was removed because it
+  installed Kamra, not Pranele.
 - **bench self-host** — `bench get-app https://github.com/Kamra-PMS/kamra-pms`
   (main) then `bench install-app kamra`; guarded by the fresh-install CI job.
 - **Demo** — demo.kamrapms.com redeploys automatically on each stable release.
@@ -129,3 +127,5 @@ A month of small work should usually be one or two PATCHes, not a MINOR.
 Deploy scripts themselves live in the private
 [`kamra-deploy`](https://github.com/Kamra-PMS/kamra-deploy) repo and are
 rsync'd to the VPS at `~/kamra-deploy/`.
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

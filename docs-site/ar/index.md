@@ -39,7 +39,7 @@ features:
     details: من الاستقبال إلى المآدب، والمأكولات والمشروبات، وWhatsApp، وحزم الضرائب لكل دولة، مع الجديد في v2.8.0.
     link: /ar/features
   - title: التثبيت
-    details: Docker على خادم VPS، أو bench التقليدي، أو سوق Frappe Cloud. التطبيق نفسه كاملا برخصة Apache-2.0.
+    details: bench التقليدي أو سوق Frappe Cloud. التطبيق نفسه كاملا برخصة Apache-2.0.
     link: /self-hosting/
 ---
 
@@ -80,8 +80,7 @@ features:
   [مجموعة Postman ↓](https://kamrapms.com/docs/kamra.postman_collection.json).
 - **تدير الفندق:** [أدلة حسب الدور](/ar/user-guide) وأدلة الوحدات في
   الشريط الجانبي.
-- **تقوم بالتثبيت:** [البدء السريع](/quickstart)، أو
-  [الاستضافة الذاتية](/self-hosting/)، أو
+- **تقوم بالتثبيت:** [الاستضافة الذاتية](/self-hosting/)، أو
   [Frappe Cloud](/self-hosting/frappe-cloud).
 
 **روابط سريعة:** [ربط MCP](/ai-and-mcp) · [أدوات MCP](/mcp-tools) ·
@@ -89,3 +88,5 @@ features:
 [Postman ↓](https://kamrapms.com/docs/kamra.postman_collection.json) ·
 [الجديد](/releases) ·
 [سجل التغييرات](https://github.com/Kamra-PMS/kamra-pms/blob/main/CHANGELOG.md)
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

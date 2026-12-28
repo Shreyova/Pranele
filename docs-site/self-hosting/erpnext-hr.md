@@ -91,12 +91,6 @@ bench build --app erpnext --app hrms
 Then open `/apps`, finish the ERPNext setup wizard (Company, chart of
 accounts), and map staff roles.
 
-For **Docker** images built with only `payments` + `kamra`, either:
-
-- add `erpnext` and `hrms` to your `apps.json` and rebuild the image, or
-- `bench get-app` / `install-app` inside the backend container on an
-  existing site (same commands as above).
-
 Plan **more RAM** when ERPNext + HR share the box (8 GB is a safer
 floor for a busy property than the Kamra-only 4 GB minimum).
 
@@ -186,5 +180,6 @@ ERPNext company.
 
 - [Frappe Cloud marketplace](/self-hosting/frappe-cloud)
 - [Install with bench](/self-hosting/bench)
-- [Quickstart (Docker)](/quickstart)
 - [Features - billing & export](/features)
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

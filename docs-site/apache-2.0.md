@@ -36,7 +36,7 @@ We want Kamra to be easy to adopt, easy to build on, and easy to contribute to. 
 Kamra is still:
 
 - **One app.** Front desk, housekeeping, billing, F&B, banquets, booking engine and MCP tools ship together. No feature locked behind a Community vs Enterprise wall in the open-source tree.
-- **Self-hostable.** Docker, classic bench, or [Frappe Cloud Marketplace](/self-hosting/frappe-cloud). Your data on your site.
+- **Self-hostable.** Classic bench or [Frappe Cloud Marketplace](/self-hosting/frappe-cloud). Your data on your site.
 - **Agent-ready.** Every staff action is a governed [MCP tool](/ai-and-mcp). Prices and taxes come from code, never from a model.
 
 Enterprise work, if any, only adds services around that open core. It does not take features out of it.
@@ -74,3 +74,5 @@ Fares Alslahi ([@faresalslahi-collab](https://github.com/faresalslahi-collab)) g
 - [How Kamra makes money](https://kamrapms.com/how-kamra-makes-money/)
 - Contributor vote: [GitHub #591](https://github.com/Kamra-PMS/kamra-pms/issues/591)
 - Source: [github.com/Kamra-PMS/kamra-pms](https://github.com/Kamra-PMS/kamra-pms)
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

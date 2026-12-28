@@ -9,14 +9,9 @@ links to the deeper guide.
 
 - [ ] **Pick where it runs**: a 2 vCPU / 4 GB RAM / 40 GB SSD VPS is
   enough for a full property ([requirements](/self-hosting/)). Guides:
-  [Hostinger](/self-hosting/hostinger)
-  ([referral · 20% off](https://www.hostinger.com/in?REFERRALCODE=kamrapms)
-  / coupon `KAMRAPMS`) ·
-  [DigitalOcean](/self-hosting/digitalocean) ·
-  [Linode](/self-hosting/linode) · [AWS](/self-hosting/aws) ·
   [bench install](/self-hosting/bench) ·
   [Frappe Cloud](/self-hosting/frappe-cloud)
-- [ ] Install via [Docker quickstart](/quickstart), create your site,
+- [ ] Install [with bench](/self-hosting/bench), create your site,
   point your domain, get SSL (covered in each hosting guide)
 - [ ] **Log in** at `/kamra` as `Administrator` (or `admin@example.com`)
   with the password from `--admin-password`, then change it if needed
@@ -146,3 +141,5 @@ All of the above as a done-for-you package: fixed-fee
 or [Frappe Cloud](/self-hosting/frappe-cloud) where the server side of
 this list disappears entirely. The software is identical either way  - 
 nothing on this page is gated.
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

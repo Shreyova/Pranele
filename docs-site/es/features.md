@@ -239,8 +239,9 @@ para su tipo de instalación. Nunca actualiza por su cuenta.
 
 | Forma | Guía |
 | --- | --- |
-| Docker en su VPS | [Inicio rápido](/quickstart) |
-| Guías por proveedor | [Instalación en su servidor](/self-hosting/) |
+| Su propio servidor | [Instalación en su servidor](/self-hosting/) |
 | Frappe Cloud Marketplace | [Frappe Cloud](/self-hosting/frappe-cloud) |
 | Bench clásico | [Instalar con bench](/self-hosting/bench) |
 | Mismo sitio que ERPNext / RR. HH. | [ERPNext y Frappe HR](/self-hosting/erpnext-hr) |
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

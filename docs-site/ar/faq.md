@@ -17,8 +17,7 @@
 لا توجد. بعد `bench new-site … --admin-password <password>`، افتح `/kamra`
 وسجّل الدخول باسم **Administrator** أو **admin@example.com** بكلمة المرور
 تلك. إذا نسيتها:
-`bench --site <site> set-admin-password <new-password>` (على Docker، أضف
-قبلها `docker compose exec backend`). بعد ذلك يجب أن يحصل الموظفون على
+`bench --site <site> set-admin-password <new-password>`. بعد ذلك يجب أن يحصل الموظفون على
 حسابات دخول خاصة بهم بالبريد الإلكتروني.
 
 ## ماذا تتطلب الاستضافة الذاتية فعلا؟
@@ -70,17 +69,17 @@ Frappe Cloud أو على خادمك. راجع
 ## هل يمكنني الرجوع إلى إصدار أقدم بعد تجربة إصدار أحدث؟
 
 **ليس من زر في `/kamra`.** صفحة صحة النظام توضح طريقة الترقية فقط، ولا
-تغيّر التثبيت. على موقع Docker مستضاف ذاتيا، ثبّت الإصدار الذي تريده
-مرة أخرى:
+تغيّر التثبيت. على bench الخاص بك، ارجع إلى الإصدار الذي تريده:
 
 ```bash
-sudo KAMRA_TAG=v2.6.19 /opt/kamra/install.sh update
+bench --site <site> backup --with-files
+git -C apps/kamra fetch --tags && git -C apps/kamra checkout <version>
+bench --site <site> migrate && bench build --app kamra && bench restart
 ```
 
-استخدم الوسم الذي كنت عليه من قبل. التحديثات تأخذ نسخة احتياطية أولا
-دائما. إذا كان الترحيل (migrate) قد نقل قاعدة البيانات إلى الأمام، فاستعد
-تلك النسخة الاحتياطية عندما لا تعمل الصورة الأقدم بشكل سليم. التفاصيل:
-[الرجوع إلى إصدار أقدم](/quickstart#going-back-downgrade).
+استخدم الإصدار الذي كنت عليه من قبل. إذا كان الترحيل (migrate) قد نقل قاعدة البيانات إلى الأمام، فاستعد
+تلك النسخة الاحتياطية عندما لا تعمل النسخة الأقدم بشكل سليم. التفاصيل:
+[الرجوع إلى إصدار أقدم](/self-hosting/#going-back-downgrade).
 
 ## كيف أمنح الضيف خصمًا؟
 
@@ -138,3 +137,5 @@ sudo KAMRA_TAG=v2.6.19 /opt/kamra/install.sh update
 [HeyKoala](https://heykoala.ai). نظام إدارة الفندق هو أساسنا مفتوح المصدر،
 ونحقق الدخل من استضافته ومن بناء موظفي فنادق بالذكاء الاصطناعي فوقه، وليس
 من حجب الميزات.
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

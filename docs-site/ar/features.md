@@ -209,8 +209,9 @@
 
 | الطريقة | الدليل |
 | --- | --- |
-| Docker على خادم VPS الخاص بك | [البدء السريع](/quickstart) |
-| أدلة المزوّدين | [الاستضافة الذاتية](/self-hosting/) |
+| خادمك الخاص | [الاستضافة الذاتية](/self-hosting/) |
 | سوق Frappe Cloud | [Frappe Cloud](/self-hosting/frappe-cloud) |
 | bench التقليدي | [التثبيت باستخدام bench](/self-hosting/bench) |
 | الموقع نفسه مع ERPNext / HR | [ERPNext و Frappe HR](/self-hosting/erpnext-hr) |
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->
