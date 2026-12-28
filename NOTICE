@@ -1,0 +1,28 @@
+Pranele PMS
+Copyright (c) 2026, Shreyova and contributors
+
+Pranele PMS as a whole is licensed under the GNU Affero General Public
+License, version 3 (license.txt).
+
+It is based on Kamra PMS (https://github.com/Kamra-PMS/kamra-pms), whose code
+stays under the Apache License, Version 2.0 (license-apache-2.0.txt):
+
+  Copyright (c) 2026, HeyKoala and contributors
+  Copyright (c) 2026, Koala AI Solutions and contributors
+  Copyright (c) 2026, Kamra and contributors
+
+Changes: Shreyova and contributors have modified files of Kamra PMS since
+November 2026, and added and removed others. The last Kamra release merged in
+is 2.8.12. The git history shows every change, its date and its author. To list
+the modified files:
+
+  git diff --name-only --diff-filter=M ee18da4f556ba5f5a3d7dc8ee15ad386b128f5ad HEAD
+
+Included with their own licences:
+
+  Inconsolata font: SIL Open Font License 1.1
+    (frontend/src/assets/fonts/OFL.txt)
+  Sample hotel photos: Unsplash License (kamra/public/demo/CREDITS.md)
+
+"Kamra" and the Kamra mark belong to the Kamra project (TRADEMARK.md). Pranele
+is an independent project with its own name and brand.

@@ -42,7 +42,12 @@ Before you open a pull request:
 
 ## Upstream
 
-This is a fork of [Kamra PMS](https://github.com/Kamra-PMS/kamra-pms). Keep the Python app name `kamra` and keep changes to upstream code as small as you can, so syncs stay easy. Upstream syncs come in on a `sync/upstream-YYYY-MM-DD` branch, preferably from a Kamra release tag. Kamra's own guide is at [Kamra-PMS/kamra-pms CONTRIBUTING.md](https://github.com/Kamra-PMS/kamra-pms/blob/develop/CONTRIBUTING.md).
+This is a fork of [Kamra PMS](https://github.com/Kamra-PMS/kamra-pms). Keep the Python app name `kamra` and keep changes to upstream code as small as you can, so syncs stay easy. Upstream syncs come in on a `sync/upstream-YYYY-MM-DD` branch, preferably from a Kamra release tag. They are rebuilt, checked and merged by pull request; urgent security fixes can come in between releases. Kamra's own guide is at [Kamra-PMS/kamra-pms CONTRIBUTING.md](https://github.com/Kamra-PMS/kamra-pms/blob/develop/CONTRIBUTING.md).
+
+```bash
+git remote add upstream https://github.com/Kamra-PMS/kamra-pms.git
+git fetch upstream --tags
+```
 
 ## Licence
 
