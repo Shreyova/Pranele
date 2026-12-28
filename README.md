@@ -64,8 +64,8 @@ The same pages work in a phone's browser.
 - **Housekeeping:** room board, cleaning tasks, laundry, and lost and found.
 - **Restaurant and events:** restaurant billing, kitchen display, halls and banquets.
 - **Revenue and reports:** rate calendar, vouchers, dashboards and reports.
-- **AI assistant:** Ask Pranele answers questions and helps with desk work, within each person's own access.
-- **Many hotels on one site:** guests, companies, travel agents and guest files stay with their own hotel, and support access is logged.
+- **AI assistant:** Ask Pranele AI agent answers questions and helps with desk work, within each person's own access.
+- **Many hotels on one site:** Manage multiple hotels and vacation rentals from single site. Data of guests, companies, travel agents, and guest files stay isolated at the hotel/vacation rental level.
 
 ## Install
 
