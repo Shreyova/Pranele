@@ -11,7 +11,17 @@ from contextlib import contextmanager
 
 import frappe
 from frappe import _
-from frappe.utils import add_days, cint, flt, formatdate, get_datetime, getdate, now_datetime, nowdate
+from frappe.utils import (
+	add_days,
+	cint,
+	date_diff,
+	flt,
+	formatdate,
+	get_datetime,
+	getdate,
+	now_datetime,
+	nowdate,
+)
 
 from kamra.authz import act_as, assert_property_access, require_it_admin, require_perm, require_roles
 from kamra.csrf import session_csrf_token
@@ -8958,12 +8968,27 @@ def _reprice_preview(res, **changes) -> dict:
 	A booking priced by hand as a whole (auto_price off: an OTA total,
 	a typed amount) keeps that price for its nights; new dates add or take off
 	the nights that changed (Reservation.whole_price_change). One whose price
-	inputs do not change keeps its locked nightly rates."""
+	inputs do not change keeps its locked nightly rates. A stay made longer
+	keeps the agreed price of the nights already booked, and only the added
+	nights take today's price. A booked night goes down only when the longer
+	stay earns a Long Stay Discount."""
 	current = float(res.amount_after_tax or 0)
 	old_key = res.get("rate_lock_key")
 	was_in, was_out = res.check_in_date, res.check_out_date
 	for k, v in changes.items():
 		res.set(k, v)
+	if set(changes) == {"check_in_date", "check_out_date"} \
+			and getdate(was_in) < getdate(was_out) \
+			and getdate(res.check_in_date) <= getdate(was_in) \
+			and getdate(res.check_out_date) >= getdate(was_out) \
+			and _priced_by_night(res, was_in, res.check_in_date):
+		# for this preview and the save after it
+		from kamra.pricing import long_stay_rule
+		res.flags.keep_booked_nights = True
+		was, now = (long_stay_rule(res.property, res.room_type, n) for n in (
+			date_diff(was_out, was_in), date_diff(res.check_out_date, res.check_in_date)))
+		# a Long Stay Discount the longer stay earns is still taken off every night
+		res.flags.long_stay_earned = bool(now and now != was)
 	out = {"current_amount": current, "new_amount": current,
 	       "difference": 0.0, "auto_price": bool(res.get("auto_price")),
 	       "reprices": False, "needs_confirmation": False, "nights": []}
@@ -9013,6 +9038,18 @@ def _reprice_preview(res, **changes) -> dict:
 	return out
 
 
+def _priced_by_night(doc, *arrivals) -> bool:
+	"""Whether each night of the stay has a price of its own, so booked nights
+	can keep theirs. A voucher, an Amount or Absolute rate plan, or a holiday
+	package (from any of these arrival dates) prices the stay as a whole."""
+	from kamra.pricing import active_holiday_package
+	plan = doc.rate_plan and frappe.db.get_value("Rate Plan", doc.rate_plan, "modifier_type")
+	package = not flt(doc.get("agreed_rate")) and any(
+		active_holiday_package(doc.property, ci, doc.check_out_date, doc.room_type)
+		for ci in arrivals)
+	return not doc.voucher and plan in (None, "", "Percent") and not package
+
+
 def _early_arrival_preview(doc) -> dict:
 	"""Move an early arrival to today on the doc and price it: nights it was
 	booked for keep their booked rate and the added nights take today's
@@ -9024,12 +9061,7 @@ def _early_arrival_preview(doc) -> dict:
 		frappe.throw(_("This booking is not arriving early."))
 	if str(doc.check_out_date) == str(doc.check_in_date):
 		frappe.throw(_("A day-use booking can't arrive early; change its date first."))
-	from kamra.pricing import active_holiday_package
-	plan = doc.rate_plan and frappe.db.get_value("Rate Plan", doc.rate_plan, "modifier_type")
-	package = not flt(doc.get("agreed_rate")) and any(
-		active_holiday_package(doc.property, ci, doc.check_out_date, doc.room_type)
-		for ci in (doc.check_in_date, target))
-	if not doc.voucher and plan in (None, "", "Percent") and not package:
+	if _priced_by_night(doc, doc.check_in_date, target):
 		doc.flags.keep_booked_nights = True
 	return _reprice_preview(doc, check_in_date=target)
 
@@ -9206,8 +9238,9 @@ def amend_stay(reservation: str, check_in_date: str, check_out_date: str,
                confirm_price: int = 0):
 	"""Extend / shorten a stay; the overlap guard validates the new window.
 
-	An auto-priced stay is re-quoted for its new dates and its nightly
-	rates re-locked. A stay priced as a whole (an OTA total, a typed amount)
+	A stay made longer keeps the agreed price of the nights already booked;
+	the added nights take today's price. Any other change of dates re-quotes
+	an auto-priced stay and re-locks its nightly rates. A stay priced as a whole (an OTA total, a typed amount)
 	keeps that price: a night it gains is added at that day's rate and a
 	night it gives up comes off. Either way that changes what the guest pays,
 	so call amend_stay_preview first, show the new price, and pass

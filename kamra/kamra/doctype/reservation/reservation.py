@@ -1270,11 +1270,15 @@ class Reservation(Document):
 		from kamra.pricing import room_rate_digits
 		digits = room_rate_digits(self.property)
 		charged = charged_nights(self.name, digits)
-		# an early arrival (api.check_in) keeps the nights the stay was booked
-		# for at their booked rate; only the added nights take the new quote
+		# an early arrival (api.check_in) or a longer stay (api.amend_stay)
+		# keeps the nights it was booked for at their booked rate; only the added nights take the new quote
 		booked = {}
 		if self.flags.get("keep_booked_nights"):
+			new_rate = {str(row["stay_date"]): flt(row["rate"]) for row in rows}
 			for r in self.get("night_rates") or []:  # still the booked rows here
+				if self.flags.get("long_stay_earned") \
+						and new_rate.get(str(r.stay_date), flt(r.rate)) < flt(r.rate):
+					continue
 				if str(r.stay_date) not in charged:
 					booked[str(r.stay_date)] = r
 		# the desk re-priced some nights of a saved stay (api.set_stay_prices): the
@@ -1384,13 +1388,16 @@ class Reservation(Document):
 				c["levy_base"] += amount
 				c["levy_tax"] += amount * rate / 100
 
+		from kamra.localization import long_stay_exempt, pack_for
+		tax_free = long_stay_exempt(pack_for(self.property), self.property, len(rows))
 		for row in rows:
 			night = str(row["stay_date"])
 			c = charged.get(night)
 			b = booked.get(night)
 			if b:
-				# a booked night is held like a kept charged night, with no folio
-				bb, bg = flt(b.rate), flt(b.gst_rate)
+				# a booked night is held like a kept charged night, with no folio;
+				# a stay long enough to be tax-free is so on every open night
+				bb, bg = flt(b.rate), flt(row["gst_rate"] if tax_free else b.gst_rate)
 				held_levy = quoted_levy(night, bb)
 				c = {"base": bb, "gst_rate": bg, "levy_base": held_levy,
 				     "levy_tax": held_levy * bg / 100 if levy_taxed else 0}
