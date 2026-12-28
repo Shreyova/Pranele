@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react"
 import { ArrowDownToLine, Banknote, ChevronRight, TriangleAlert, Unlock, X } from "lucide-react"
 import { Link } from "react-router-dom"

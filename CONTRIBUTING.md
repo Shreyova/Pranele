@@ -52,3 +52,5 @@ git fetch upstream --tags
 ## Licence
 
 By contributing, you agree that your work is released under this repository's licence (see the LICENSE or license.txt file).
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

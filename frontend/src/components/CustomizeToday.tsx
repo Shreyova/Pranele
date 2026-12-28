@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  Customize Today: show or hide each panel, move it up or down, or to the
     other column. Saved for this person on the server (it follows them to
     any device). A Hotel Admin can also make the layout the hotel default,

@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Remote MCP over Streamable HTTP, served in-process on the Frappe site.
 
 Claude (and any MCP client) POSTs JSON-RPC to /mcp with a Bearer token

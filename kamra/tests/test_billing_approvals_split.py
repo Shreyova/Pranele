@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """#411: manager approval for allowances, a separate bill for each guest
 sharing a room, and changing the company during a stay."""
 

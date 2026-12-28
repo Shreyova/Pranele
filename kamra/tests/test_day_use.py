@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Hourly / block day-use pricing, due-out by time, and overstay rules (#497)."""
 
 from __future__ import annotations

@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Whitelisted API for the Kamra front-desk UI.
 
 Every endpoint here is also, by design, an agent tool: the same governed

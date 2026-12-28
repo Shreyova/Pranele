@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { useEffect, useMemo, useRef, useState } from "react"
 import { BedDouble, Building2, Check, Download, Upload } from "lucide-react"
 import { useNavigate, useSearchParams } from "react-router-dom"

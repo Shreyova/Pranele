@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Rejected OTA sales remain visible to staff without consuming inventory."""
 
 from unittest.mock import patch

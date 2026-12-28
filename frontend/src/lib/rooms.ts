@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  Rooms screen + Today layout: typed calls to kamra.rooms.* and
     kamra.today_layout.*. Reads only; room changes go through the existing
     writers (set_housekeeping_status, room blocks, check-in/out, moves). */

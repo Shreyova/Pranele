@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /** Petty Cash: one property's float, what was spent from it, and the
  *  vouchers, each paid out of the open till. */
 import { useCallback, useEffect, useRef, useState, type FormEvent, type ReactNode } from "react"

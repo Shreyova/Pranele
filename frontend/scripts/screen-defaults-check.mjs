@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /** Two things a screen can get wrong without any error: a background in a brand shade the theme never
  *  defines (it paints nothing, so a bar looks empty), and a new record's tick box showing off while the
  *  record is saved with it on. */

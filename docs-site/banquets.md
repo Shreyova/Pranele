@@ -462,3 +462,5 @@ templates are `apply_package`, `save_package`, `save_event_template` and
 `create_enquiry(template=...)`; the signed contract is `record_contract`
 (no MCP tools). See [MCP tools](/mcp-tools) and the
 [API reference](/api-reference#banquets-functions-quotations-event-orders).
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

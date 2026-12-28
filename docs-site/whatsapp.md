@@ -225,3 +225,5 @@ messages and always go out. Offers and promotions (Meta category
 | Outbound Failed with `Re-engagement message` | The 24-hour session closed - use a template, or wait for the guest to write |
 | Messages send but nothing arrives inbound | Webhook fields not subscribed to **messages** |
 | `401` from Meta | Token expired - use a System User token, not the 24-hour test token |
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

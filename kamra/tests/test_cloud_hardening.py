@@ -1,5 +1,6 @@
 # Copyright (c) 2026, HeyKoala and contributors
 # For license information, please see license.txt
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 
 """Cloud hardening: pre-arrival ID photos are re-encoded and private, outbound
 channel URLs can't reach the server's own network, the SPA shell sends a CSP,

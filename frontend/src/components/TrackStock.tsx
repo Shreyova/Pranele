@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /* A menu item's own stock, inside its recipe: switching it on (a new
    stock item, or one that exists), seeing what is left, and switching it off. */
 

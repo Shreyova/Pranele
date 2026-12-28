@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Site health and version checks for self-hosted / cloud installs.
 
 Read-only diagnostics for Admin → System Health. Upgrade is guided (bench /

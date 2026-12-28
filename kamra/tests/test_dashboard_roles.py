@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """The dashboard keeps the hotel's money from the front desk.
 
 A receptionist sees arrivals, departures, in house, rooms and occupancy

@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Anonymous install heartbeat and opt-in property registration (#657).
 
 Heartbeat: once a day, a small anonymous POST to kamrapms.com so we can

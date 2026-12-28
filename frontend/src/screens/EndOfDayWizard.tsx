@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  Daily close - <property> - <business date>.
 
     One page: what needs the auditor first (blocking checks, then warnings),

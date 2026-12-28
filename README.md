@@ -119,3 +119,5 @@ We are grateful to the Frappe, Kamra PMS, Beckn and ONDC communities, whose open
 Pranele is built by [Shreyova](https://shreyova.com), from Western Ghats, Karnataka. We build open, fair technology for small-town India.
 
 *Atithi devo bhava: the guest is god.*
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

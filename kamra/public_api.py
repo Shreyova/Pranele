@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Guest-facing booking engine API - the only allow_guest surface.
 
 Read: property showcase + live availability with real quotes.

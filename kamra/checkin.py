@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Guided check-in - one screen per step, the property's SOP.
 
 The steps and which of them are required come from the property's check-in

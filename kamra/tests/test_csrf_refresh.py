@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """An open tab refreshes a CSRF token that went stale after a sign-in in
 another tab (#467): kamra.api.csrf_token hands out the session's current
 token, and nothing to a guest.

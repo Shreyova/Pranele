@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Go-live data - everything a hotel carries over from its old PMS on the
 night it switches to Kamra, from Kamra's own CSV templates (vendor-neutral).
 

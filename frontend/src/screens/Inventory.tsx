@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { useCallback, useEffect, useMemo, useState } from "react"
 import {
   RefreshCw, TriangleAlert, ClipboardCheck, CircleCheck, CircleX, TrendingDown,

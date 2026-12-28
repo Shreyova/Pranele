@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 app_name = "kamra"
 app_title = "Pranele"
 app_publisher = "Shreyova"

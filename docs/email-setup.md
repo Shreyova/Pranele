@@ -66,3 +66,5 @@ the exact records.
 
 Queue monitoring: **Email Queue** doctype shows sent/failed messages;
 the scheduler must be enabled for background sending.
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

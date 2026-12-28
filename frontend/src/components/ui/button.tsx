@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { cn } from "../../lib/utils"
 import type { ComponentProps } from "react"
 

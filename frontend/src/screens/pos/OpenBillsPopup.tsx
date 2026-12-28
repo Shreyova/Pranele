@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /**
  * Full-screen-ish popup for open bills: every running bill listed large,
  * selected bill's lines shown with room to read. The skinny till column

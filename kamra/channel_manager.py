@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Channel-manager core: what gets synced and how OTA bookings land.
 
 Providers (kamra/channels/*) translate protocol; everything with

@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /* The pick-from-a-list pills used by Allergens & dietary tags and by a dish's Choices: what is picked shows
    first, each with a x that takes it off; what is left shows below as "+ Name", and a click adds it.
    One component so the two fields look and behave the same, and stay that way. */

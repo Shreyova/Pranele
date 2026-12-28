@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """The Room Board and the Housekeeping Board read "today" as the hotel's
 business date, as In House does, and a Room Block tells open boards it
 changed, so a room taken out of service or released shows straight away."""

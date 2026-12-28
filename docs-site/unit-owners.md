@@ -72,3 +72,5 @@ then the owner record is the switch.
 `kamra.owners`: `my_portal`, `my_statement`, `my_overview`, `block_unit`,
 `release_block`, `book_unit`, `set_unit_rate` (Owner role);
 `desk`, `save_owner`, `add_owner_cost` (Hotel Admin).
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

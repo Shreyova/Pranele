@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { useCallback, useSyncExternalStore } from "react"
 import { brand } from "./brand"
 import { LANGS, getLang, offeredLangs, type LangDef } from "./dir"

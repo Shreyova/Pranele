@@ -615,3 +615,5 @@ waitlist uses `kamra.api.promote_waitlist`. AI agents use the `quote`,
 `add_itinerary_leg`, `cancel_itinerary_preview` and `cancel_itinerary`
 (MCP tools of the same names). See [MCP tools](/mcp-tools) and the
 [API reference](/api-reference).
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

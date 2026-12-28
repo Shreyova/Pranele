@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /** Till / kitchen pass: hide PMS chrome and fill the viewport. */
 
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react"

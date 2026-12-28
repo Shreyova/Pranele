@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 // Generic Frappe REST resource helpers (list/create/update/delete).
 
 import { frappeFetch } from "./api"

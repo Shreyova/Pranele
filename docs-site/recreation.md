@@ -265,3 +265,5 @@ membership reports list every plan that opens the facility.
   the till, not a room folio and not a tax invoice. A guest's paid access
   and treatments are on their bill.
 - Registering a customer does not create a stay.
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

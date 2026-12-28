@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /** Talk instead of type. Uses the browser's own speech recognition
  *  (Chrome, Edge, Safari) - no Kamra server, no AI cost. Hidden where the
  *  browser can't do it (Firefox). The words only fill the box: it keeps

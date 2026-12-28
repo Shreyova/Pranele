@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Floors - the master behind Room.floor, and bulk room creation.
 
 Room.floor stays the floor's NAME as text (a soft link), so every payload

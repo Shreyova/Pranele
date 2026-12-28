@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Property scope for staff restricted to some hotels in a chain.
 
 require_roles guards Kamra's own endpoints; these tests cover the paths

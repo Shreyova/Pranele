@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """The group bill at check-out.
 
 A room of a group settles its own folios, but the group's shared bill (the

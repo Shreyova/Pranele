@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { useCallback, useEffect, useState } from "react"
 import { useNavigate, useOutletContext } from "react-router-dom"
 import { BedDouble, CalendarDays, Receipt, ShieldCheck } from "lucide-react"

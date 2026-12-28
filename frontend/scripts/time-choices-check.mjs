@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /** Pure regression checks for the booking screen's time dropdowns. */
 import assert from "node:assert/strict"
 import fs from "node:fs"

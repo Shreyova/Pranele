@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  The POS side panel: the outlet's orders (today, a past day, search,
     state filter, open one to view or reprint) and who the bill is for
     (in-house guest with the room-charge decision, or a walk-in customer

@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { Plus, Trash2, Search, ChevronRight } from "lucide-react"
 import { call, getCurrentProperty } from "../lib/api"

@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Custom report builder — save, run, export, and email.
 
 Staff pick a whitelisted dataset, columns and filters in the SPA (or via

@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { useCallback, useEffect, useRef, useState } from "react"
 import { Link, useLocation, useOutletContext } from "react-router-dom"
 import {

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /** Check locale parameters and guard against translating text twice. */
 import assert from "node:assert/strict"
 import fs from "node:fs"

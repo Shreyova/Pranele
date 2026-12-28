@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  One room, everything about it: status, who is in it now, the next weeks,
     who stayed and who cleaned, and what the room is. Opens over the Rooms
     screen (no navigation). Every change goes through an existing writer:

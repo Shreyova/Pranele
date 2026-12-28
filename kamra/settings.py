@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Settings hub - one registry for everything a property configures.
 
 Each module (Front Desk, Housekeeping, F&B, ...) owns a page of settings.

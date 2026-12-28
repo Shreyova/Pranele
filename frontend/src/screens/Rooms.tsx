@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  Room Board: every room today. Every room as a tile by floor, with what is
     happening in it today. Tap a room for its full story (RoomDrawer);
     Insights shows which rooms sell, earn and get cleaned, and how fast.

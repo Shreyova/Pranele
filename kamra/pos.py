@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Restaurant POS - digital menu, captain ordering, KOT to the kitchen,
 and room posting.
 

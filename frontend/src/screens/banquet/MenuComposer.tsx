@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  Choosing the food.
 
     A package says "one soup of two, three starters of six". The old way

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /** Regression checks for the channel connection panel's dates, with the real translator and the real
  * dictionaries: `node scripts/local-dates-check.mjs`. */
 import assert from "node:assert/strict"
@@ -29,6 +30,7 @@ function load(file, imports = {}) {
 const i18n = load("src/lib/i18n.ts", {
   react: require("react"),
   "./dir": { getLang: () => language },
+  "./brand": load("src/lib/brand.ts"),
   "./locales": { dictionaryFor: (key) => dictionaries[key] ?? {} },
 })
 const dates = load("src/lib/localDates.ts")

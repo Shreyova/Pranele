@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Unit owners (#639).
 
 A property manager links each owner to the units they own and to one or

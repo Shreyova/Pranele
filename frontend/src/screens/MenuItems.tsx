@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { SlidersHorizontal, Upload } from "lucide-react"
 import { MENU_WRITE_ROLES } from "../components/DishRecipe"

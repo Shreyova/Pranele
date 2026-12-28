@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { useCallback, useEffect, useRef, useState } from "react"
 import { ArrowLeft, Check, Clock, MessageCircle, Send, Settings2, TriangleAlert } from "lucide-react"
 import { Link } from "react-router-dom"

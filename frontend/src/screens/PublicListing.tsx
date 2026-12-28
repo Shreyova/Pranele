@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { useEffect, useMemo, useState } from "react"
 import { clampGuests, maxCapacity } from "../lib/occupancy"
 import { CountInput } from "../components/CountInput"

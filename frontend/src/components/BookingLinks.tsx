@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  Booking links with attribution (#560): build a /book link that opens a
     room type, dates and plan, tagged with a source (src) that the booking
     keeps (Reservation.source_tag), and see what each tag brought in

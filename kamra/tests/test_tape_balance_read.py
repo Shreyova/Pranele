@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """The tape and the Today board show a due-out guest's balance as check-out
 will find it, with the nights the night audit has not posted yet. They used to
 post those nights inside a savepoint and roll back on every load; now they are

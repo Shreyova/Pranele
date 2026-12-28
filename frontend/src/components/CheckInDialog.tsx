@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { useCallback, useEffect, useRef, useState, type FocusEvent, type ReactNode } from "react"
 import {
   Check,

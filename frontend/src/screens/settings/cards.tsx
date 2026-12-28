@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { useCallback, useEffect, useState, type ReactNode } from "react"
 import { Link } from "react-router-dom"
 import { Bot, CheckCircle2, CircleX, CreditCard, FileCheck2, Palette, PlugZap, TriangleAlert, type LucideIcon } from "lucide-react"

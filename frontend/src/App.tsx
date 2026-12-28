@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { lazy, Suspense, useEffect } from "react"
 import {
   Navigate,

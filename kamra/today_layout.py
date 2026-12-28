@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Today screen layout - which panels each person sees, and in what order.
 
 Today is a set of widgets in two columns under an optional KPI strip.

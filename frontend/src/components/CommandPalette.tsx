@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  Command palette (⌘K / Ctrl+K).
 
     A fast "jump to anything" surface - one box that reaches every screen,

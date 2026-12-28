@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Automatic guest messages through the stay, by email and WhatsApp.
 
 Four messages: the booking confirmation, a pre-arrival message with the self

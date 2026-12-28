@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  Notification settings and the little alert queue behind them.
 
     Three switches, kept on this device (localStorage), each on by default:

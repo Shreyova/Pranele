@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { useCallback, useEffect, useLayoutEffect, useState } from "react"
 import { createPortal } from "react-dom"
 import { useNavigate, useOutletContext, useSearchParams } from "react-router-dom"

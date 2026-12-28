@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /** Currency Desk: today's buy and sell rates, a calculator that posts a
  *  guest's exchange, and the exchanges of the business date. */
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react"

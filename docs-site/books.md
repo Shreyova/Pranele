@@ -153,3 +153,5 @@ Endpoints are in `kamra.payables` and `kamra.books` (see the
 outlook (`cash_forecast` with `days` 5, 15 or 30), the P&L and the balance sheet, and can enter a supplier bill with
 `create_vendor_bill`; approving stays with a Hotel Admin and paying with
 Finance or a Hotel Admin, in Payables (see [MCP tools](/mcp-tools)).
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

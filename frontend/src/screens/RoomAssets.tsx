@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  Room Assets: the hotel's own rooms x items sheet, laid out like the
     checklist a hotel keeps in Excel - rooms down the side, items across the
     top under their groups. Adding an item says where it goes: every room of

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /** Pure regression checks for the nightly prices typed on New booking (#634). */
 import assert from "node:assert/strict"
 import fs from "node:fs"

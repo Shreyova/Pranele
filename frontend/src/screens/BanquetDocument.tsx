@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  The paper a function produces.
 
     One renderer for all five documents, because they're the same facts cut

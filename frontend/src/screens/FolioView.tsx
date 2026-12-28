@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { Fragment, useCallback, useEffect, useState } from "react"
 import { ArrowLeft, ArrowRightLeft, Download, Printer, Trash2, X } from "lucide-react"
 import { invoiceFileName, printAs } from "../lib/invoiceFile"
