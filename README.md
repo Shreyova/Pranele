@@ -67,6 +67,8 @@ The same pages work in a phone's browser.
 - **AI assistant:** Ask Pranele answers questions and helps with desk work, within each person's own access.
 - **Many hotels on one site:** guests, companies, travel agents and guest files stay with their own hotel, and support access is logged.
 
+See the [roadmap](docs/roadmap.md) for what is planned.
+
 ## Install
 
 On a Frappe 16 bench:
