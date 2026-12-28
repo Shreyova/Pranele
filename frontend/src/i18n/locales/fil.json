@@ -789,6 +789,7 @@
   "Expires {date}": "Mag-e-expire {date}",
   "Leaves {when}": "Aalis {when}",
   "Leaving early": "Maagang aalis",
+  "Leaving early: {n} night unused": "Maagang aalis: {n} night ang hindi nagamit",
   "Leaving early: {n} nights unused": "Maagang aalis: {n} nights ang hindi nagamit",
   "Left early: booked to {date}.": "Maagang umalis: booked hanggang {date}.",
   "Charge for the unused nights": "Singilin ang hindi nagamit na nights",

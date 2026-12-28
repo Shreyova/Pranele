@@ -2965,6 +2965,7 @@
   "Leave without saving your changes?": "¿Salir sin guardar los cambios?",
   "Leaves {when}": "Salida: {when}",
   "Leaving early": "Salida anticipada",
+  "Leaving early: {n} night unused": "Salida anticipada: {n} noche sin usar",
   "Leaving early: {n} nights unused": "Salida anticipada: {n} noches sin usar",
   "Ledger": "Libro contable",
   "Ledger differs from folios on {v0} folio(s) by {v1}.": "Hay diferencias entre el libro y {v0} folio(s) por {v1}.",

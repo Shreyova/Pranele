@@ -3997,6 +3997,7 @@ Running bill,Running bill,فاتورة مفتوحة,Cuenta abierta,Conta aberta,
 Leave without saving your changes?,Leave without saving your changes?,المغادرة دون حفظ التغييرات؟,¿Salir sin guardar los cambios?,Sair sem salvar suas alterações?,不保存更改就离开？,screens/settings/SettingsHub.tsx,,translated
 Leaves {when},Leaves {when},يغادر {when},Salida: {when},Folhas {when},{when} 离店,screens/Today.tsx,when,translated
 Leaving early,Leaving early,مغادرة مبكرة,Salida anticipada,Saída antecipada,提前离店,components/CheckOutDialog.tsx,,translated
+Leaving early: {n} night unused,Leaving early: {n} night unused,مغادرة مبكرة: {n} ليلة غير مستخدمة,Salida anticipada: {n} noche sin usar,Saída antecipada: {n} noite não usada,提前离店：{n} 晚未使用,components/CheckOutDialog.tsx,n,translated
 Leaving early: {n} nights unused,Leaving early: {n} nights unused,مغادرة مبكرة: {n} ليالٍ غير مستخدمة,Salida anticipada: {n} noches sin usar,Saída antecipada: {n} noites não usadas,提前离店：{n} 晚未使用,components/CheckOutDialog.tsx,n,translated
 Leaving today,Leaving today,يغادر اليوم,Salen hoy,Saindo hoje,今日离店,components/AgentGuide.tsx,,translated
 LED wall 12×8,LED wall 12×8,شاشة LED بمقاس 12×8,Pantalla LED de 12 × 8,Parede LED 12×8,LED 屏 12×8,screens/BanquetCatalogue.tsx,,translated

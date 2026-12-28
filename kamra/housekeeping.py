@@ -57,6 +57,24 @@ def _escalate(task, level, overdue_min):
 	           rationale=body)
 
 
+def finish_cleaning(room: str, status: str) -> None:
+	"""A supervisor is about to set the room to `status` by hand. When that says
+	the room is clean, its open cleaning tasks are done, so nobody is sent to
+	clean it again; when it passes the room, its open inspections are passed.
+	A deep clean is planned work of its own and stays open."""
+	if status not in ("Clean", "Inspected", "Ready"):
+		return
+	finish = [(("in", ["Checkout Clean", "Stayover Clean"]), "Done")]
+	if status != "Clean":
+		finish.append(("Inspection", "Verified"))
+	for task_type, done in finish:
+		for name in frappe.get_all("Housekeeping Task", pluck="name", filters={
+				"room": room, "task_type": task_type, "status": ("in", ["Pending", "In Progress"])}):
+			task = frappe.get_doc("Housekeeping Task", name)
+			task.status = done
+			task.save(ignore_permissions=True)  # the caller may set the room's status
+
+
 def notify_room_ready(task):
 	"""Completion alert - only for the time-critical case: a checkout clean
 	finished for a room with a guest arriving today."""
