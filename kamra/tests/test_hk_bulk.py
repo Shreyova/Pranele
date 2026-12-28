@@ -86,6 +86,59 @@ class HkBulkTestCase(AuditTestCase):
 		                                     ["assigned_to_user", "assignment_status"]),
 		                 (None, "Unassigned"))
 
+	def task(self, room, task_type="Checkout Clean", status="Pending"):
+		return frappe.get_doc({"doctype": "Housekeeping Task", "property": PROP_A, "room": room,
+		                       "task_type": task_type, "priority": "High", "status": status}
+		                      ).insert(ignore_permissions=True).name
+
+	def tasks(self, room):
+		return dict(frappe.get_all("Housekeeping Task", {"room": room}, ["task_type", "status"], as_list=True))
+
+	def test_a_supervisor_marking_a_room_clean_finishes_its_cleaning_task(self):
+		clean = self.task(self.rooms[0])
+		self.task(self.rooms[0], "Deep Clean")
+		self.task(self.rooms[1], "Stayover Clean", "In Progress")
+		self.task(self.rooms[2])
+		frappe.set_user(SUPERVISOR)  # nosemgrep: frappe-setuser -- test fixture
+		self.assertTrue(api.hk_bulk_update(self.rooms[:2], "status", status="Clean")["ok"])
+		self.assertEqual([self.status(r) for r in self.rooms], ["Clean", "Clean", "Dirty"])
+		# a deep clean is planned work of its own; another room's task is not touched
+		self.assertEqual(self.tasks(self.rooms[0]), {"Checkout Clean": "Done", "Deep Clean": "Pending"})
+		self.assertEqual(self.tasks(self.rooms[1]), {"Stayover Clean": "Done"})
+		self.assertEqual(self.tasks(self.rooms[2]), {"Checkout Clean": "Pending"})
+		self.assertTrue(frappe.db.get_value("Housekeeping Task", clean, "completed_on"))
+
+	def test_marking_a_room_dirty_or_out_of_order_keeps_its_task(self):
+		self.task(self.rooms[0])
+		frappe.db.set_value("Room", self.rooms[0], "housekeeping_status", "Clean")
+		frappe.set_user(SUPERVISOR)  # nosemgrep: frappe-setuser -- test fixture
+		for status in ("Dirty", "Out of Order"):
+			api.set_housekeeping_status(self.rooms[0], status)
+			self.assertEqual(self.tasks(self.rooms[0]), {"Checkout Clean": "Pending"})
+
+	def test_an_attendant_finishes_the_task_itself_with_its_checklist(self):
+		self.task(self.rooms[0])
+		frappe.set_user(MAID)  # nosemgrep: frappe-setuser -- test fixture
+		api.set_housekeeping_status(self.rooms[0], "Clean")
+		self.assertEqual(self.tasks(self.rooms[0]), {"Checkout Clean": "Pending"})
+
+	def test_where_every_clean_is_inspected(self):
+		from kamra.turnover import ensure_default_profile
+		profile = ensure_default_profile(PROP_A)
+		frappe.db.set_value("Turnover Profile", profile, "requires_inspection", 1)
+		frappe.clear_document_cache("Turnover Profile", profile)
+		self.addCleanup(frappe.delete_doc, "Turnover Profile", profile, force=True)
+		for room in self.rooms[:2]:
+			self.task(room)
+		frappe.set_user(SUPERVISOR)  # nosemgrep: frappe-setuser -- test fixture
+		# Clean is not passed yet: the inspection is asked for, as after any clean
+		api.set_housekeeping_status(self.rooms[0], "Clean")
+		self.assertEqual(self.tasks(self.rooms[0]), {"Checkout Clean": "Done", "Inspection": "Pending"})
+		# passing the room by hand leaves nothing open
+		api.set_housekeeping_status(self.rooms[1], "Ready")
+		self.assertEqual(self.status(self.rooms[1]), "Ready")
+		self.assertEqual(self.tasks(self.rooms[1]), {"Checkout Clean": "Done", "Inspection": "Verified"})
+
 	def test_bad_requests_are_refused_up_front(self):
 		for kwargs in ({"rooms": [], "action": "status", "status": "Clean"},
 		               {"rooms": self.rooms, "action": "delete"},

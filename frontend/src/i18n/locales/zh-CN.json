@@ -3565,6 +3565,7 @@
   "Leave without saving your changes?": "不保存更改就离开？",
   "Leaves {when}": "{when} 离店",
   "Leaving early": "提前离店",
+  "Leaving early: {n} night unused": "提前离店：{n} 晚未使用",
   "Leaving early: {n} nights unused": "提前离店：{n} 晚未使用",
   "Leaving today": "今日离店",
   "LED wall 12×8": "LED 屏 12×8",

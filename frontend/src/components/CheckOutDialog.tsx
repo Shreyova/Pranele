@@ -883,7 +883,7 @@ export default function CheckOutDialog(props: {
                       ) : (
                         <div className="space-y-3 text-sm text-zinc-700">
                           <p className="font-medium text-zinc-900">
-                            {t("Leaving early: {n} nights unused", { n: early.unused_nights ?? 0 })}
+                            {tn(early.unused_nights ?? 0, "Leaving early: {n} night unused", "Leaving early: {n} nights unused")}
                           </p>
                           <p>
                             {earlyCharge > 0

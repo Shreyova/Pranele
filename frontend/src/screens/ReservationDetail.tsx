@@ -55,6 +55,7 @@ import { useAuth } from "../lib/auth"
 import { nightLabel, stayRatesVersion } from "../lib/nightPrices"
 import { cur, fmtAmount } from "../lib/money"
 import { t as translate, tn, uiDateLocale, useUILanguage } from "../lib/i18n"
+import { dayTime, shortDay } from "../lib/shortDay"
 import { dayAndTime } from "../lib/timeChoices"
 import { pushDone } from "../lib/notifications"
 
@@ -559,7 +560,7 @@ export default function ReservationDetail({
           </dl>
           {d.booked_check_out_date && (
             <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
-              {translate("Left early: booked to {date}.", { date: d.booked_check_out_date })}
+              {translate("Left early: booked to {date}.", { date: shortDay(d.booked_check_out_date) })}
               {d.early_departure_reason ? ` ${d.early_departure_reason}` : ""}
             </p>
           )}
@@ -571,8 +572,8 @@ export default function ReservationDetail({
                   <li key={i} className="flex flex-wrap justify-between gap-x-2">
                     <span className={o.left_at ? "text-zinc-400 line-through" : ""}>{o.full_name}</span>
                     <span className="text-xs tabular-nums text-zinc-500">
-                      {o.arrived_at ? translate("Arrived {time}", { time: o.arrived_at.slice(0, 16) }) : ""}
-                      {o.left_at ? ` · ${translate("Left {time}", { time: o.left_at.slice(0, 16) })}` : ""}
+                      {o.arrived_at ? translate("Arrived {time}", { time: dayTime(o.arrived_at) }) : ""}
+                      {o.left_at ? ` · ${translate("Left {time}", { time: dayTime(o.left_at) })}` : ""}
                     </span>
                   </li>
                 ))}

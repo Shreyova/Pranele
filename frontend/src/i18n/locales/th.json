@@ -2965,6 +2965,7 @@
   "Leave without saving your changes?": "ออกโดยไม่บันทึกการเปลี่ยนแปลงใช่ไหม",
   "Leaves {when}": "ออก {when}",
   "Leaving early": "ออกก่อนกำหนด",
+  "Leaving early: {n} night unused": "ออกก่อนกำหนด: ไม่ได้พัก {n} คืน",
   "Leaving early: {n} nights unused": "ออกก่อนกำหนด: ไม่ได้พัก {n} คืน",
   "Ledger": "บัญชีแยกประเภท",
   "Ledger differs from folios on {v0} folio(s) by {v1}.": "บัญชีแยกประเภทไม่ตรงกับโฟลิโอ {v0} รายการ ต่างกัน {v1}",

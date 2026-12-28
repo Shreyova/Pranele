@@ -7517,6 +7517,9 @@ def set_housekeeping_status(room: str, status: str, expected: str | None = None)
 	_offline_conflict(_("Room {0}").format(room), expected, r.housekeeping_status, status)
 	if status == r.housekeeping_status:
 		return {"ok": True, "room": room, "status": status}
+	if _is_room_supervisor():
+		from kamra.housekeeping import finish_cleaning
+		finish_cleaning(room, status)
 	frappe.db.set_value("Room", room, "housekeeping_status", status)
 	from kamra.savings import log_action
 	log_action("room_status", "Room", room, r.property,
