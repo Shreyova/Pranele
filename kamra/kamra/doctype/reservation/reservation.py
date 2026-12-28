@@ -1198,6 +1198,8 @@ class Reservation(Document):
 		# pieces only add back up to the shown price at 6 decimals
 		from kamra.pricing import room_rate_digits
 		digits = room_rate_digits(self.property)
+		self.flags.long_stay_floors = {
+			n["date"]: flt(n.get("long_stay_floor")) for n in nightly}
 		rows, running = [], 0.0
 		for i, n in enumerate(nightly):
 			rate = round(float(n["rate"]) * factor, digits)
@@ -1212,6 +1214,9 @@ class Reservation(Document):
 				"demand_premium_pct": float(n.get("demand_premium_pct") or 0),
 				# what the desk typed for the night (0: Kamra priced it)
 				"hand_price": float(n.get("typed_price") or 0),
+				# as displayed, 0 when no long-stay discount came off
+				"price_before_long_stay": round(
+					float(n.get("before_long_stay") or 0) * factor, digits),
 			})
 		return rows
 
@@ -1241,6 +1246,54 @@ class Reservation(Document):
 		return not active_holiday_package(
 			self.property, self.check_in_date, self.check_out_date, self.room_type)
 
+	def _follow_long_stay_discount(self, rows: list[dict]) -> dict:
+		"""The agreed price of each booked night after a change of length that
+		changes the stay's Long Stay Discount: {date: {rate, gst_rate,
+		price_before_long_stay}}, only for the nights whose price changes.
+
+		A stay that no longer earns the discount goes back to the price agreed
+		before it, not to today's; a smaller or larger discount is taken off
+		that same price. A night the discount does not reach (a price typed by
+		hand or in the Rate calendar) is left alone."""
+		if not self.flags.get("long_stay_changed"):
+			return {}
+		from kamra.folio import booking_reading
+		from kamra.pricing import (
+			long_stay_rule,
+			room_displayed_rate,
+			room_net_rate,
+			room_rate_digits,
+		)
+		digits = room_rate_digits(self.property)
+		rule = long_stay_rule(self.property, self.room_type, len(rows))
+		percent = flt(rule.discount_percent) if rule else 0.0
+		quoted = {str(row["stay_date"]): row for row in rows}
+		room_type = frappe.get_cached_doc("Room Type", self.room_type)
+		carries = booking_reading(self)["levy_on_extras"]
+		out = {}
+		for r in self.get("night_rates") or []:
+			night = str(r.stay_date)
+			row = quoted.get(night)
+			if not row or flt(r.get("hand_price")) > 0:
+				continue
+			shown = flt(room_displayed_rate(self.property, flt(r.rate), flt(r.gst_rate)))
+			before = flt(r.get("price_before_long_stay"))
+			if not before and flt(row.get("price_before_long_stay")):
+				before = shown  # agreed with no discount, and the new length earns one
+			if not before:
+				continue
+			floor = min(before, flt(self.flags.long_stay_floors.get(night)))
+			price = max(before * (1 - percent / 100), floor)
+			if abs(price - shown) < 0.01:
+				continue
+			net, gst = room_net_rate(
+				self.property, room_type, price, flt(self.get("over_capacity_charge")),
+				bed_holds_levy=carries, nights=len(rows))
+			out[night] = frappe._dict(
+				rate=round(float(net), digits), gst_rate=float(gst),
+				price_before_long_stay=round(before, digits) if percent else 0.0)
+		return out
+
 	def hold_charged_nights(self, rows: list[dict], correct: bool = False) -> dict:
 		"""Apply the property's rate-change policy to the nights already
 		charged (kamra.settings charged_night_rate_change). Nobody changes
@@ -1255,6 +1308,9 @@ class Reservation(Document):
 		- Credit the difference: a lower new rate is credited per night
 		  (one Rate Adjustment line, taxed like the night); a higher one is
 		  kept, as with Keep.
+		- Whatever the policy, a stay made too short for its Long Stay Discount
+		  loses it on the charged nights too: each is reversed and posted at the
+		  price agreed before the discount.
 		- Correct back-dated rates: as Keep, except inside the dedicated
 		  correction (correct=True), which reverses each changed night and
 		  posts it again at the new rate.
@@ -1274,11 +1330,7 @@ class Reservation(Document):
 		# keeps the nights it was booked for at their booked rate; only the added nights take the new quote
 		booked = {}
 		if self.flags.get("keep_booked_nights"):
-			new_rate = {str(row["stay_date"]): flt(row["rate"]) for row in rows}
 			for r in self.get("night_rates") or []:  # still the booked rows here
-				if self.flags.get("long_stay_earned") \
-						and new_rate.get(str(r.stay_date), flt(r.rate)) < flt(r.rate):
-					continue
 				if str(r.stay_date) not in charged:
 					booked[str(r.stay_date)] = r
 		# the desk re-priced some nights of a saved stay (api.set_stay_prices): the
@@ -1296,6 +1348,10 @@ class Reservation(Document):
 					booked[str(r.stay_date)] = r
 		if not charged and not booked:
 			return out
+		stored = {str(r.stay_date): r for r in self.get("night_rates") or []}
+		follows_discount = self._follow_long_stay_discount(rows)
+		for night in follows_discount.keys() & booked.keys():
+			booked[night] = frappe._dict(booked[night].as_dict(), **follows_discount[night])
 		from kamra.settings import get_setting
 		policy = get_setting(self.property, "charged_night_rate_change")
 		out["policy"] = policy
@@ -1404,6 +1460,9 @@ class Reservation(Document):
 				row["demand_premium_pct"] = flt(b.demand_premium_pct)
 			if not c:
 				continue
+			quoted_before = flt(row.get("price_before_long_stay"))
+			row["price_before_long_stay"] = flt(
+				(b or stored.get(night) or {}).get("price_before_long_stay"))
 			new, new_gst = flt(row["rate"]), flt(row["gst_rate"])
 			base, gst = c["base"], c["gst_rate"]
 			changed = abs(new - base) >= 0.01 or (correct and abs(new_gst - gst) >= 0.01)
@@ -1421,6 +1480,20 @@ class Reservation(Document):
 				]
 				move_levy(night, c, new, new_gst, whole=True)
 				base, gst, action = new, new_gst, "corrected"
+				row["price_before_long_stay"] = quoted_before
+			elif night in follows_discount and follows_discount[night].rate > base:
+				agreed = follows_discount[night]
+				out["lines"] += [
+					{"night": night, "folio": c["folio"], "amount": -base,
+					 "gst_rate": gst,
+					 "description": f"Long-stay discount off: night of {night} reversed at {base:{money}}"},
+					{"night": night, "folio": c["folio"], "amount": agreed.rate,
+					 "gst_rate": agreed.gst_rate,
+					 "description": f"Long-stay discount off: night of {night} at {agreed.rate:{money}}"},
+				]
+				move_levy(night, c, agreed.rate, agreed.gst_rate, whole=True)
+				base, gst, action = agreed.rate, agreed.gst_rate, "corrected"
+				row["price_before_long_stay"] = agreed.price_before_long_stay
 			elif changed and policy == "Credit the difference" and new < base:
 				out["lines"].append(
 					{"night": night, "folio": c["folio"],
@@ -1429,6 +1502,7 @@ class Reservation(Document):
 				move_levy(night, c, new, gst, whole=False)
 				action = "credited"
 				base = new
+				row["price_before_long_stay"] = quoted_before
 			# a kept night's levy stays as posted
 			# ponytail: the quote taxes its levy at the stay's average rate;
 			# a per-night levy rate here can differ by a rounding paisa

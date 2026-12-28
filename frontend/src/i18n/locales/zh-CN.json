@@ -8587,5 +8587,6 @@
   "All guests' IDs": "所有客人的证件",
   "{name} is still in {room}. Check them out first, or pick another room.": "{name} 仍在 {room}。请先为其办理退房，或选择其他客房。",
   "Press Save guests to keep the guests' IDs you typed.": "请点击“保存宾客”以保存您输入的证件。",
-  "Booked to {booked}. Shortening ends the stay {date}: the nights stayed are billed, plus {amount} for the unused nights, and the room goes back on sale.": "原订至 {booked}。缩短后住宿于 {date} 结束：计收已住间夜，另加未住间夜费用 {amount}，客房恢复销售。"
+  "Booked to {booked}. Shortening ends the stay {date}: the nights stayed are billed, plus {amount} for the unused nights, and the room goes back on sale.": "原订至 {booked}。缩短后住宿于 {date} 结束：计收已住间夜，另加未住间夜费用 {amount}，客房恢复销售。",
+  "The long-stay discount comes off the nights already charged: {amt} is added to the bill.": "已计费间夜的长住折扣将取消：账单增加 {amt}。"
 }

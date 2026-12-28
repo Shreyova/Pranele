@@ -1666,6 +1666,7 @@ def quote(
 			if agreed_rate:
 				# a rate the desk agreed replaces the card and the premium
 				rate, tier = _dec(agreed_rate), None
+			before_long_stay = floor = None
 			hand = typed.get(str(date))
 			if hand is not None:
 				# a night the desk priced: replaces the card, the season and
@@ -1684,6 +1685,10 @@ def quote(
 				los_off = max(rate * (Decimal(1) - los_pct / Decimal(100)), floor)
 				off, won = booking_window_rate(window, los_off)
 				off = max(off, floor)
+				if los_pct:
+					undiscounted = max(booking_window_rate(window, rate)[0], floor)
+					if undiscounted > off:
+						before_long_stay = undiscounted
 				net_off, _gst_off = room_net_rate(property, rt, off, night_over_cap,
 					bed_holds_levy=bed_levy, nights=nights)
 				# what a displayed amount is worth before tax (and levy) on this night
@@ -1710,6 +1715,11 @@ def quote(
 			                "gst_rate": float(gst),
 			                "demand_premium_pct": tier["premium_pct"] if tier else 0,
 			                "occupancy": occ_cache[str(date)],
+			                # a night the long-stay discount came off: its displayed
+			                # price without it, and the least the discount may leave
+			                **({"before_long_stay": float(before_long_stay),
+			                    "long_stay_floor": float(floor)}
+			                   if before_long_stay is not None else {}),
 			                **({"hand_set": True, "typed_price": float(hand)}
 			                   if hand is not None else {})})
 			room_total += rate

@@ -8564,5 +8564,6 @@
   "All guests' IDs": "Giấy tờ của tất cả khách",
   "{name} is still in {room}. Check them out first, or pick another room.": "{name} vẫn đang ở {room}. Hãy trả phòng cho khách trước, hoặc chọn phòng khác.",
   "Press Save guests to keep the guests' IDs you typed.": "Nhấn Lưu khách để giữ giấy tờ bạn vừa nhập.",
-  "Booked to {booked}. Shortening ends the stay {date}: the nights stayed are billed, plus {amount} for the unused nights, and the room goes back on sale.": "Đã đặt đến {booked}. Rút ngắn sẽ kết thúc kỳ lưu trú vào {date}: tính các đêm đã ở, cộng {amount} cho các đêm không sử dụng, và phòng được mở bán lại."
+  "Booked to {booked}. Shortening ends the stay {date}: the nights stayed are billed, plus {amount} for the unused nights, and the room goes back on sale.": "Đã đặt đến {booked}. Rút ngắn sẽ kết thúc kỳ lưu trú vào {date}: tính các đêm đã ở, cộng {amount} cho các đêm không sử dụng, và phòng được mở bán lại.",
+  "The long-stay discount comes off the nights already charged: {amt} is added to the bill.": "Giảm giá lưu trú dài ngày được gỡ khỏi các đêm đã tính tiền: cộng thêm {amt} vào hóa đơn."
 }

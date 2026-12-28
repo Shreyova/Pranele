@@ -8971,8 +8971,10 @@ def _reprice_preview(res, **changes) -> dict:
 	the nights that changed (Reservation.whole_price_change). One whose price
 	inputs do not change keeps its locked nightly rates. A stay made longer or
 	shorter keeps the agreed price of the nights already booked, and only added
-	nights take today's price; one moved to other dates is priced for them. A booked night goes down only when the longer
-	stay earns a Long Stay Discount."""
+	nights take today's price; one moved to other dates is priced for them.
+	A Long Stay Discount follows the new length: it comes off the agreed price
+	of a stay that now earns it, and a stay now too short for it goes back to
+	the price agreed before it."""
 	current = float(res.amount_after_tax or 0)
 	old_key = res.get("rate_lock_key")
 	was_in, was_out = res.check_in_date, res.check_out_date
@@ -8986,8 +8988,9 @@ def _reprice_preview(res, **changes) -> dict:
 		res.flags.keep_booked_nights = True
 		was, now = (long_stay_rule(res.property, res.room_type, n) for n in (
 			date_diff(was_out, was_in), date_diff(res.check_out_date, res.check_in_date)))
-		# a Long Stay Discount the longer stay earns is still taken off every night
-		res.flags.long_stay_earned = bool(now and now != was)
+		# a guest charged for every unused night pays for the long stay, and
+		# keeps its discount (checkout.apply_early_departure)
+		res.flags.long_stay_changed = was != now and not res.flags.keep_long_stay_discount
 	out = {"current_amount": current, "new_amount": current,
 	       "difference": 0.0, "auto_price": bool(res.get("auto_price")),
 	       "reprices": False, "needs_confirmation": False, "nights": []}

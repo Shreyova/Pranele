@@ -8910,5 +8910,6 @@
   "All guests' IDs": "ID semua tamu",
   "{name} is still in {room}. Check them out first, or pick another room.": "{name} masih di {room}. Check-out dulu tamunya, atau pilih kamar lain.",
   "Press Save guests to keep the guests' IDs you typed.": "Tekan Simpan tamu agar ID tamu yang Anda ketik tersimpan.",
-  "Booked to {booked}. Shortening ends the stay {date}: the nights stayed are billed, plus {amount} for the unused nights, and the room goes back on sale.": "Dipesan sampai {booked}. Jika dipersingkat, masa menginap berakhir {date}: malam yang sudah dijalani ditagih, ditambah {amount} untuk malam yang tidak dipakai, dan kamar kembali dijual."
+  "Booked to {booked}. Shortening ends the stay {date}: the nights stayed are billed, plus {amount} for the unused nights, and the room goes back on sale.": "Dipesan sampai {booked}. Jika dipersingkat, masa menginap berakhir {date}: malam yang sudah dijalani ditagih, ditambah {amount} untuk malam yang tidak dipakai, dan kamar kembali dijual.",
+  "The long-stay discount comes off the nights already charged: {amt} is added to the bill.": "Diskon menginap lama dicabut dari malam yang sudah ditagih: {amt} ditambahkan ke tagihan."
 }
