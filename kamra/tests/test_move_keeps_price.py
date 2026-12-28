@@ -199,11 +199,21 @@ class TestMoveKeepsPrice(IntegrationTestCase):
 		self.assertEqual(self.rates(res), [STANDARD] * 4)
 		self.assertAlmostEqual(longer, STANDARD * 4, delta=0.011)
 
-	def test_a_shorter_stay_is_priced_as_before(self):
+	def test_a_shorter_stay_keeps_the_agreed_price(self):
 		res = self.book()
 		self.new_price(3600)
-		self.stay(res, 2)
-		self.assertEqual(self.rates(res), [3600] * 2)
+		shorter = self.stay(res, 2)
+		self.assertEqual(self.rates(res), [STANDARD] * 2)
+		self.assertAlmostEqual(shorter, self.bill(res), delta=0.011)
+
+	def test_a_stay_moved_to_other_dates_takes_their_price(self):
+		self.new_price(STANDARD)
+		for shift in (1, 10):  # overlapping the old dates, and well after them
+			res = self.book()
+			self.new_price(3600)
+			api.amend_stay(res, self.day(shift), self.day(shift + 3), confirm_price=1)
+			self.assertEqual(self.rates(res), [3600] * 3)
+			self.new_price(STANDARD)
 
 	# the kept price is for what was moved: anything else that changes what is
 	# sold is priced as it always was

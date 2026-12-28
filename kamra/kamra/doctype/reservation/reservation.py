@@ -1270,7 +1270,7 @@ class Reservation(Document):
 		from kamra.pricing import room_rate_digits
 		digits = room_rate_digits(self.property)
 		charged = charged_nights(self.name, digits)
-		# an early arrival (api.check_in) or a longer stay (api.amend_stay)
+		# an early arrival (api.check_in) or a longer or shorter stay (api.amend_stay)
 		# keeps the nights it was booked for at their booked rate; only the added nights take the new quote
 		booked = {}
 		if self.flags.get("keep_booked_nights"):
