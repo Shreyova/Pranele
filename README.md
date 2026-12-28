@@ -1,18 +1,40 @@
 <div align="center">
 
+<img src="frontend/public/pranele-mark.svg" width="96" alt="Pranele logo" />
+
 <h1>Pranele PMS</h1>
 
 **Front desk, bookings, billing and housekeeping for small hotels, resorts and homestays.**
 
 The property management system of [Pranele](https://github.com/Shreyova/Pranele), the open-source operating system for small hotels, homestays and travel operators in India. Based on [Kamra PMS](https://github.com/Kamra-PMS/kamra-pms).
 
+[![CI](https://github.com/Shreyova/pranele-pms/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Shreyova/pranele-pms/actions/workflows/ci.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-2563eb)](license.txt)
+[![Frappe 16](https://img.shields.io/badge/Frappe-16-2563eb)](https://github.com/frappe/frappe)
+
+[**Screens**](#screens) · [**Install**](#install) · [**Development**](#development) · [**Contributing**](CONTRIBUTING.md)
+
 </div>
+
+![The Today page of Pranele PMS: arrivals, departures, rooms ready, money collected, what needs attention and occupancy](docs/screenshots/pranele/today.png)
 
 ## What this repository is
 
 This is Pranele's fork of Kamra PMS, a Frappe v16 app (`kamra`) with a React, Vite and Tailwind frontend in `frontend/`, built into `kamra/public/frontend`. The Python app keeps its upstream name so that syncing with Kamra stays simple; the product people use is **Pranele PMS**, served at `/pranele`.
 
 > **Status:** Early stage. Live with the first lodges in Karnataka since December 2026.
+
+## Screens
+
+The picture above is **Today**, the page the front desk starts from: who is arriving and leaving, which rooms are ready, what has been collected and what needs attention. All pictures show a sample hotel with made-up guests.
+
+**Room plan:** every room and stay on one page. Drag across empty nights to book, or drag a stay to move it.
+
+![The Room plan: two weeks of stays for each room, grouped by room type](docs/screenshots/pranele/room-plan.png)
+
+**Room board:** each room's guest, cleaning status and next arrival, floor by floor.
+
+![The Room board: a card for each room with its guest, cleaning status and next step](docs/screenshots/pranele/room-board.png)
 
 ## What Pranele changes
 
