@@ -48,6 +48,14 @@ Every person can switch to dark mode for their own screen.
 | --- | --- |
 | ![The Room plan in dark mode](docs/screenshots/pranele/room-plan-dark.png) | ![The Room board in dark mode](docs/screenshots/pranele/room-board-dark.png) |
 
+### On a phone
+
+The same pages work in a phone's browser.
+
+| Today | Arrivals | Room plan | Room board |
+| --- | --- | --- | --- |
+| ![Today on a phone](docs/screenshots/pranele/today-phone.png) | ![Arrivals on a phone](docs/screenshots/pranele/arrivals-phone.png) | ![The Room plan on a phone](docs/screenshots/pranele/room-plan-phone.png) | ![The Room board on a phone](docs/screenshots/pranele/room-board-phone.png) |
+
 ## What it does
 
 - **Front desk:** Today page, room plan, walk-ins, check-in and check-out, and online check-in by link.
