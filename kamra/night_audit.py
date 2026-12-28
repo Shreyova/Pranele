@@ -254,6 +254,12 @@ def check_departures_due(property: str, bd: str) -> dict:
 		fields=["name", "guest_name", "room", "check_in_date", "check_out_date"],
 		order_by="check_out_date asc, name asc", limit_page_length=0)
 	items = [_stay_cols(frappe.get_doc("Reservation", r.name)) for r in rows]
+	# what check-out will ask for, unposted nights included: the same figure as Today
+	from kamra.api import _checkout_projection
+	money = _checkout_projection([r.name for r in rows]) if rows else {}
+	for item in items:
+		if item["reservation"] in money:
+			item["balance"] = flt(money[item["reservation"]].due, 2)
 	if cint(_setting(property, "na_auto_extend")):
 		# the run extends them one night itself (auto_extend_departures)
 		return _check(

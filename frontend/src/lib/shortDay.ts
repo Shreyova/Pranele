@@ -7,6 +7,10 @@ import { todayPlus } from "./stay"
 export const shortDay = (v: unknown) =>
   v ? dayMonth(String(v).slice(0, 10), getLang() === "en" ? "en-GB" : uiDateLocale(undefined), new Date().getFullYear()) : ""
 
+/** "28 Dec 2026", for a bill or a quote: they are kept, so the year always shows. */
+export const fullDay = (v: unknown) =>
+  v ? dayMonth(String(v).slice(0, 10), getLang() === "en" ? "en-GB" : uiDateLocale(undefined), 0) : ""
+
 const time = (at: string) =>
   new Date(at.replace(" ", "T").slice(0, 19)).toLocaleTimeString(uiDateLocale(undefined), { hour: "numeric", minute: "2-digit" })
 

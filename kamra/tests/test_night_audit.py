@@ -1314,6 +1314,14 @@ class NightAuditChecklistTestCase(AuditTestCase):
 		self.setting("na_block_departures", 0)
 		self.assertEqual(self.checks()["departures_due"]["severity"], "warn")
 
+	def test_a_departure_shows_the_nights_not_billed_yet_as_due(self):
+		res = self.in_house(check_in=d(-4), check_out=YESTERDAY)
+		folio_mod.open_folio(res)
+		from kamra.api import _checkout_projection
+		due = _checkout_projection([res.name])[res.name].due
+		self.assertGreater(due, 0)
+		self.assertAlmostEqual(self.checks()["departures_due"]["items"][0]["balance"], due, places=2)
+
 	def test_arrivals_show_what_the_no_show_policy_will_do(self):
 		due = make_reservation(PROP_A, self.rt, YESTERDAY, d(1))
 		ota = make_reservation(PROP_A, self.rt, YESTERDAY, d(1),

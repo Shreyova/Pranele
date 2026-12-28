@@ -32,6 +32,7 @@ interface Req {
   reason: string
   status: "Pending" | "Approved" | "Rejected"
   requested_by: string
+  requested_by_name?: string | null
   requested_on: string
   channel: string | null
   decided_by: string | null
@@ -204,7 +205,7 @@ function RequestCard({ r, property, canDecide, showStay, onDecided }: {
         </span>
       </div>
       <p className="mt-1 break-words text-xs text-zinc-500">
-        {t("Asked by {who} on {when}", { who: r.requested_by, when: dayTime(r.requested_on) })}
+        {t("Asked by {who} on {when}", { who: r.requested_by_name || r.requested_by, when: dayTime(r.requested_on) })}
         {r.channel && r.channel !== "Desk" ? ` · ${r.channel}` : ""}
       </p>
       {r.status !== "Pending" && (

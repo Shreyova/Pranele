@@ -11,7 +11,17 @@ from contextlib import contextmanager
 
 import frappe
 from frappe import _
-from frappe.utils import add_days, cint, flt, formatdate, get_datetime, getdate, now_datetime, nowdate
+from frappe.utils import (
+	add_days,
+	cint,
+	date_diff,
+	flt,
+	formatdate,
+	get_datetime,
+	getdate,
+	now_datetime,
+	nowdate,
+)
 
 from kamra.authz import act_as, assert_property_access, require_it_admin, require_perm, require_roles
 from kamra.csrf import session_csrf_token
@@ -4578,7 +4588,7 @@ def allowance_requests(property: str, status: str = "Pending",
 		"Folio", filters={"name": ["in", list({r.folio for r in rows}) or [""]]},
 		fields=["name", "status", "bill_to_name"])}
 	people = {u.name: u for u in frappe.get_all(
-		"User", filters={"name": ["in", list({r.decided_by for r in rows if r.decided_by}) or [""]]},
+		"User", filters={"name": ["in", list({u for r in rows for u in (r.decided_by, r.requested_by) if u}) or [""]]},
 		fields=["name", "full_name", "kamra_job_title"])}
 	for r in rows:
 		s = stays.get(r.reservation) or {}
@@ -4587,6 +4597,7 @@ def allowance_requests(property: str, status: str = "Pending",
 		r.update(guest_name=s.get("guest_name"), room=s.get("room"),
 		         folio_status=f.get("status"),
 		         bill_to_name=f.get("bill_to_name"),
+		         requested_by_name=(people.get(r.requested_by) or {}).get("full_name"),
 		         decided_by_name=u.get("full_name"),
 		         decided_by_title=u.get("kamra_job_title"))
 	from kamra.credit import _is_agent
@@ -8958,12 +8969,25 @@ def _reprice_preview(res, **changes) -> dict:
 	A booking priced by hand as a whole (auto_price off: an OTA total,
 	a typed amount) keeps that price for its nights; new dates add or take off
 	the nights that changed (Reservation.whole_price_change). One whose price
-	inputs do not change keeps its locked nightly rates."""
+	inputs do not change keeps its locked nightly rates. A stay made longer or
+	shorter keeps the agreed price of the nights already booked, and only added
+	nights take today's price; one moved to other dates is priced for them. A booked night goes down only when the longer
+	stay earns a Long Stay Discount."""
 	current = float(res.amount_after_tax or 0)
 	old_key = res.get("rate_lock_key")
 	was_in, was_out = res.check_in_date, res.check_out_date
 	for k, v in changes.items():
 		res.set(k, v)
+	if set(changes) == {"check_in_date", "check_out_date"} \
+			and _same_stay_resized((was_in, was_out), (res.check_in_date, res.check_out_date)) \
+			and _priced_by_night(res, (was_in, was_out), (res.check_in_date, res.check_out_date)):
+		# for this preview and the save after it
+		from kamra.pricing import long_stay_rule
+		res.flags.keep_booked_nights = True
+		was, now = (long_stay_rule(res.property, res.room_type, n) for n in (
+			date_diff(was_out, was_in), date_diff(res.check_out_date, res.check_in_date)))
+		# a Long Stay Discount the longer stay earns is still taken off every night
+		res.flags.long_stay_earned = bool(now and now != was)
 	out = {"current_amount": current, "new_amount": current,
 	       "difference": 0.0, "auto_price": bool(res.get("auto_price")),
 	       "reprices": False, "needs_confirmation": False, "nights": []}
@@ -9013,6 +9037,26 @@ def _reprice_preview(res, **changes) -> dict:
 	return out
 
 
+def _same_stay_resized(was: tuple, now: tuple) -> bool:
+	"""Whether the new dates make the stay longer or shorter: one of the two
+	date ranges holds the other. Anything else moves the stay."""
+	(a, b), (c, d) = (tuple(map(getdate, dates)) for dates in (was, now))
+	if a == b or c == d:
+		return False  # day use is priced by its slot
+	return (c <= a and d >= b) or (c >= a and d <= b)
+
+
+def _priced_by_night(doc, *stays) -> bool:
+	"""Whether each night of the stay has a price of its own, so booked nights
+	can keep theirs. A voucher, an Amount or Absolute rate plan, or a holiday
+	package (on any of these dates) prices the stay as a whole."""
+	from kamra.pricing import active_holiday_package
+	plan = doc.rate_plan and frappe.db.get_value("Rate Plan", doc.rate_plan, "modifier_type")
+	package = not flt(doc.get("agreed_rate")) and any(
+		active_holiday_package(doc.property, ci, co, doc.room_type) for ci, co in stays)
+	return not doc.voucher and plan in (None, "", "Percent") and not package
+
+
 def _early_arrival_preview(doc) -> dict:
 	"""Move an early arrival to today on the doc and price it: nights it was
 	booked for keep their booked rate and the added nights take today's
@@ -9024,12 +9068,7 @@ def _early_arrival_preview(doc) -> dict:
 		frappe.throw(_("This booking is not arriving early."))
 	if str(doc.check_out_date) == str(doc.check_in_date):
 		frappe.throw(_("A day-use booking can't arrive early; change its date first."))
-	from kamra.pricing import active_holiday_package
-	plan = doc.rate_plan and frappe.db.get_value("Rate Plan", doc.rate_plan, "modifier_type")
-	package = not flt(doc.get("agreed_rate")) and any(
-		active_holiday_package(doc.property, ci, doc.check_out_date, doc.room_type)
-		for ci in (doc.check_in_date, target))
-	if not doc.voucher and plan in (None, "", "Percent") and not package:
+	if _priced_by_night(doc, *((ci, doc.check_out_date) for ci in (doc.check_in_date, target))):
 		doc.flags.keep_booked_nights = True
 	return _reprice_preview(doc, check_in_date=target)
 
@@ -9206,8 +9245,9 @@ def amend_stay(reservation: str, check_in_date: str, check_out_date: str,
                confirm_price: int = 0):
 	"""Extend / shorten a stay; the overlap guard validates the new window.
 
-	An auto-priced stay is re-quoted for its new dates and its nightly
-	rates re-locked. A stay priced as a whole (an OTA total, a typed amount)
+	A stay made longer or shorter keeps the agreed price of the nights already
+	booked; added nights take today's price. A move to other dates re-quotes
+	an auto-priced stay and re-locks its nightly rates. A stay priced as a whole (an OTA total, a typed amount)
 	keeps that price: a night it gains is added at that day's rate and a
 	night it gives up comes off. Either way that changes what the guest pays,
 	so call amend_stay_preview first, show the new price, and pass

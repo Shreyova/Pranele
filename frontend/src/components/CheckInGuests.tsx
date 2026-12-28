@@ -70,7 +70,7 @@ const inputCls =
 type Shot = { who: "main" } | { who: number; kind: "id" | "photo" }
 
 export default function CheckInGuests({ reservation, guest, guestName, guestPhone, onlineCheckIn, guestHasPhoto,
-  mainAge, mainGender, onMainChange, adults, children, occupants, idTypes, onChanged, onMainRead: fillMain, saveRef,
+  mainAge, mainGender, onMainChange, adults, children, occupants, idTypes, onChanged, onMainRead: fillMain, saveRef, onUnsaved,
   phoneField, idLine, expanded, onExpand, mainDetails, mainMore }: {
   reservation: string
   guest: string | null
@@ -101,6 +101,8 @@ export default function CheckInGuests({ reservation, guest, guestName, guestPhon
   onMainRead: (r: IdRead) => void
   /** lets the sheet's own button save these cards; false when they do not save */
   saveRef?: RefObject<(() => Promise<boolean>) | null>
+  /** told when guests are typed and not saved yet, and when they are */
+  onUnsaved?: (unsaved: boolean) => void
 }) {
   const { t, tn } = useT()
   const loc = useLocale()
@@ -158,6 +160,11 @@ export default function CheckInGuests({ reservation, guest, guestName, guestPhon
     onChanged()
     return ids
   }
+
+  useEffect(() => {
+    onUnsaved?.(dirty)
+    return () => onUnsaved?.(false)
+  }, [dirty, onUnsaved])
 
   // no dependency list: the sheet must always save the cards as they are now
   useEffect(() => {
@@ -334,7 +341,7 @@ export default function CheckInGuests({ reservation, guest, guestName, guestPhon
           <span className="text-zinc-400" aria-hidden>·</span>
           <button type="button" aria-expanded={expanded} onClick={() => onExpand(!expanded)}
             className="inline-flex items-center gap-1 text-zinc-600 hover:text-zinc-900 hover:underline">
-            {rows.length > 1 ? t("Other guests' IDs") : rows.length ? t("Second guest's ID") : t("ID details")}
+            {rows.length ? t("All guests' IDs") : t("ID details")}
             <ChevronDown className={cn("size-3.5 transition-transform", expanded && "rotate-180")} aria-hidden />
           </button>
         </div>

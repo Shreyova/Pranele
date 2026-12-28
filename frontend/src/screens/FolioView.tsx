@@ -33,6 +33,7 @@ import { CardSurcharge } from "../components/CardSurcharge"
 import { refundApproval } from "../lib/refunds"
 import { cardArgs, cardProblem, isCard } from "../lib/cardNetwork"
 import { isCash } from "../lib/splitPayment"
+import { fullDay } from "../lib/shortDay"
 import EmailInvoice from "../components/EmailInvoice"
 
 
@@ -988,7 +989,7 @@ export default function FolioView() {
                 {doc?.number ?? folio.invoice_number ?? folio.name}
               </p>
               <p className="text-sm text-zinc-500">
-                {doc?.date ?? ""}
+                {fullDay(doc?.date)}
               </p>
               {property.place_of_supply && (
                 <p className="mt-1 text-xs text-zinc-500">
@@ -1039,7 +1040,7 @@ export default function FolioView() {
               )}
             </Fact>
             <Fact label={t("Stay")}>
-              {stay.check_in} → {stay.check_out} · {tn(stay.nights, "{n} night", "{n} nights")}
+              {fullDay(stay.check_in)} → {fullDay(stay.check_out)} · {tn(stay.nights, "{n} night", "{n} nights")}
             </Fact>
             <Fact label={t("Pax / plan")}>
               {stay.pax || stay.adults || "-"}
@@ -1053,9 +1054,9 @@ export default function FolioView() {
             </Fact>
             {(stay.arrival || stay.departure) && (
               <Fact label={t("In / out")}>
-                {(stay.arrival ?? "").slice(0, 16).replace("T", " ") || "-"}
+                {stay.arrival ? `${fullDay(stay.arrival)} ${stay.arrival.slice(11, 16)}` : "-"}
                 {" → "}
-                {(stay.departure ?? "").slice(0, 16).replace("T", " ") || "-"}
+                {stay.departure ? `${fullDay(stay.departure)} ${stay.departure.slice(11, 16)}` : "-"}
               </Fact>
             )}
             </>)}
@@ -1388,7 +1389,7 @@ export default function FolioView() {
                               />}
                             </td>
                           )}
-                          <td className="py-2 pr-3 text-zinc-500 print:whitespace-nowrap">{c.posting_date}</td>
+                          <td className="py-2 pr-3 text-zinc-500 print:whitespace-nowrap">{fullDay(c.posting_date)}</td>
                           <td className="py-2 pr-3">
                             {/* on the guest's bill an allowance reads as a discount */}
                             <span className="font-medium">{translate(c.charge_type === "Allowance" ? "Discount" : c.charge_type)}</span>
@@ -1617,7 +1618,7 @@ export default function FolioView() {
                       )
                     })()}
                     <span className="mr-auto">
-                      {p.posting_date} · {translate(p.mode)}
+                      {fullDay(p.posting_date)} · {translate(p.mode)}
                       {p.payment_kind && p.payment_kind !== "Payment" && (
                         <span className={"ml-1.5 rounded px-1.5 py-0.5 text-xs font-semibold " +
                           (p.payment_kind === "Refund" ? "bg-rose-50 text-rose-600"

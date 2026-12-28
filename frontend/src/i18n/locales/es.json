@@ -8623,5 +8623,9 @@
   "Save room type": "Guardar tipo de habitación",
   "Save room type and close": "Guardar tipo de habitación y cerrar",
   "Save room type and add next": "Guardar tipo de habitación y añadir otro",
-  "More save options": "Más opciones de guardado"
+  "More save options": "Más opciones de guardado",
+  "All guests' IDs": "Documentos de todos los huéspedes",
+  "{name} is still in {room}. Check them out first, or pick another room.": "{name} sigue en {room}. Haga primero su check-out o elija otra habitación.",
+  "Press Save guests to keep the guests' IDs you typed.": "Pulse Guardar huéspedes para conservar los documentos que ha escrito.",
+  "Booked to {booked}. Shortening ends the stay {date}: the nights stayed are billed, plus {amount} for the unused nights, and the room goes back on sale.": "Reservado hasta {booked}. Al acortarla, la estancia termina el {date}: se cobran las noches alojadas más {amount} por las noches no usadas, y la habitación vuelve a la venta."
 }

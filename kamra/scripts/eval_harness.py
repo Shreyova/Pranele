@@ -13685,7 +13685,10 @@ def t_early_arrival_check_in():
 			api.check_in(res.name, early_arrival=1, confirm_price=1)
 		finally:
 			frappe.db.set_value("Room Type", RT, "base_price", old)
-	assert plain["new_amount"] > held["new_amount"], (plain, held)
+	# a plain change to a longer stay keeps the booked nights' price too (#266),
+	# though today's price did move
+	assert plain["new_amount"] == held["new_amount"], (plain, held)
+	assert plain["nights"][0]["rate"] > max(rate for rate, _gst in booked.values()), (plain, booked)
 	assert v_held["new_amount"] == v_plain["new_amount"], (v_held, v_plain)
 	assert p_held["new_amount"] == p_plain["new_amount"], (p_held, p_plain)
 	res.reload()

@@ -5,6 +5,7 @@ import { call } from "../lib/api"
 import { Button } from "../components/ui/button"
 import { cur, fmtAmount } from "../lib/money"
 import { serverError } from "../lib/resource"
+import { fullDay } from "../lib/shortDay"
 import { t as translate, useUILanguage } from "../lib/i18n"
 
 /** Printable group quotation / proforma - what the group's rooms cost per
@@ -102,7 +103,7 @@ export default function GroupQuotation() {
               {g.status === "Open" ? translate("Group quotation") : translate("Group proforma")}
             </div>
             <div className="text-zinc-500">{g.name}</div>
-            <div className="text-zinc-500">{translate("Issued {v0}", { v0: d.issued_on })}</div>
+            <div className="text-zinc-500">{translate("Issued {v0}", { v0: fullDay(d.issued_on) })}</div>
           </div>
         </header>
 
@@ -112,7 +113,7 @@ export default function GroupQuotation() {
           {g.contact && <div><span className="text-zinc-500">{translate("Contact")}: </span>{g.contact}</div>}
           <div>
             <span className="text-zinc-500">{translate("Stay")}: </span>
-            {g.check_in_date} → {g.check_out_date} · {translate("{v0} night(s)", { v0: String(prices.nights) })}
+            {fullDay(g.check_in_date)} → {fullDay(g.check_out_date)} · {translate("{v0} night(s)", { v0: String(prices.nights) })}
           </div>
         </section>
 
@@ -163,7 +164,7 @@ export default function GroupQuotation() {
         <section className="space-y-1 text-zinc-600">
           <div className="font-medium text-zinc-800">{translate("Terms")}</div>
           <ul className="list-disc space-y-1 pl-5">
-            <li>{translate("Rooms are held until {v0}. Rooms not named by then are released.", { v0: g.cutoff_date })}</li>
+            <li>{translate("Rooms are held until {v0}. Rooms not named by then are released.", { v0: fullDay(g.cutoff_date) })}</li>
             {g.attrition_pct > 0 && (
               <li>{translate("Up to {v0}% of the room-nights can be released without charge; room-nights released beyond that are charged.", { v0: String(g.attrition_pct) })}</li>
             )}

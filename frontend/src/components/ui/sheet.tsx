@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react"
+import { createPortal } from "react-dom"
 import { X } from "lucide-react"
 import { Button } from "./button"
 import { cn } from "../../lib/utils"
@@ -6,7 +7,8 @@ import { t as translate, useUILanguage } from "../../lib/i18n"
 
 /**
  * Right-side drawer for create/edit forms - Kamra's standard form surface.
- * Content scrolls; header and footer stay pinned.
+ * Content scrolls; header and footer stay pinned. It is drawn on the page itself:
+ * inside the side panel it would open under the page header.
  */
 export function Sheet(props: {
   title: string
@@ -63,7 +65,7 @@ export function Sheet(props: {
     }
   }, [])
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-50" role="dialog" aria-modal="true">
       <div
         className="absolute inset-0 bg-black/40 animate-fade-in"
@@ -120,6 +122,7 @@ export function Sheet(props: {
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

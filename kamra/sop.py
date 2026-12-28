@@ -28,7 +28,7 @@ CHARGE_GROUPS = {
 	"Room Levy": "Room",
 	"Rate Adjustment": "Room",
 	"Food & Beverage": "Restaurant",
-	"Minibar": "Restaurant",
+	"Minibar": "Minibar",
 	"Laundry": "Laundry",
 	"Spa": "Spa",
 	"Discount": "Discounts",
@@ -488,7 +488,7 @@ def evaluate_checkout_step(step: dict, context: dict) -> dict:
 
 	owed = flt(totals.get("owed") or 0)
 	refund = flt(totals.get("refund_due") or 0)
-	restaurant = flt((groups.get("Restaurant") or {}).get("amount") or 0)
+	restaurant = sum(flt((groups.get(g) or {}).get("amount") or 0) for g in ("Restaurant", "Minibar"))
 	discounts = flt((groups.get("Discounts") or {}).get("amount") or 0)
 	damages = flt((groups.get("Damages") or {}).get("amount") or 0)
 	dep_bal = flt(deposit.get("balance") or 0)

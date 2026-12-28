@@ -6,6 +6,7 @@ import {
   Fragment,
   Suspense,
   type ComponentType,
+  type CSSProperties,
   type KeyboardEvent,
   type ReactNode,
 } from "react"
@@ -1538,8 +1539,10 @@ export function ResourceScreen({
         )}
         <div className={cn("overflow-x-auto", look && "@container", look && rows.length > 0 && "hidden sm:block",
           onOpen && "rounded-sm focus-visible:outline-2 focus-visible:outline-brand-600")} {...listFocus}>
-          <table className={cn("w-full text-sm", !look && "table-fixed")}>
-            <thead>
+          {/* fixed columns on a phone would run into each other: the list scrolls sideways instead */}
+          <table className={cn("w-full text-sm", !look && "table-fixed", !look && rows.length > 0 && "max-sm:min-w-[var(--table-min)]")}
+            style={{ "--table-min": `${visibleCols.length * 7}rem` } as CSSProperties}>
+            <thead className={cn(!look && !rows.length && "max-sm:hidden")}>
               <tr className={cn("border-b border-zinc-200 text-left text-xs font-medium text-zinc-500", !look && "uppercase tracking-wider")}>
                 {selectable && (
                   <th className={cn("w-9 py-2 pr-2", look && "ps-2.5")}>

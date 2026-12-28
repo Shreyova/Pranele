@@ -12,6 +12,7 @@ import {
   useRef,
   useState,
 } from "react"
+import { createPortal } from "react-dom"
 import { useNavigate } from "react-router-dom"
 import {
   ArrowRight,
@@ -430,7 +431,7 @@ export function CommandPalette() {
 
   if (!open) return null
 
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -531,6 +532,7 @@ export function CommandPalette() {
           <span>{t("Every action is recorded in the Activity Log.")}</span>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

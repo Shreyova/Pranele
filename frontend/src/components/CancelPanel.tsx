@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { createPortal } from "react-dom"
 import { Link } from "react-router-dom"
 import { X } from "lucide-react"
 import { call } from "../lib/api"
@@ -71,7 +72,7 @@ export default function CancelPanel({ row, reload }: { row: Row; reload: () => v
       </Button>
     )
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center" role="dialog" aria-modal="true"
       aria-label={t("Cancel booking")}
       onKeyDown={(e) => {
@@ -206,6 +207,7 @@ export default function CancelPanel({ row, reload }: { row: Row; reload: () => v
           )}
         </footer>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

@@ -363,7 +363,7 @@ def _room(res) -> dict:
 		entire_place_rooms, uses_member_rooms)
 	from kamra.stay_details import ready_times
 	out = {"room": res.room, "room_number": None, "housekeeping_status": None,
-	       "ready_by": None, "entire_place": None,
+	       "ready_by": None, "occupied_by": None, "entire_place": None,
 	       "room_type": res.room_type,
 	       "room_type_name": frappe.db.get_value("Room Type", res.room_type,
 	                                             "room_type_name"),
@@ -375,6 +375,11 @@ def _room(res) -> dict:
 		out["room_number"] = r.get("room_number") or res.room
 		out["housekeeping_status"] = r.get("housekeeping_status")
 		out["ready_by"] = ready_times([res.room]).get(res.room)
+		# a clean room is not ready while the last guest is still in it
+		if res.status == "Confirmed":
+			out["occupied_by"] = frappe.db.get_value(
+				"Reservation", {"room": res.room, "status": "Checked In", "name": ("!=", res.name)},
+				"guest_name")
 	elif uses_member_rooms(res.property, res.room_type):
 		out["entire_place"] = [r.room_number or r.name for r in
 		                       entire_place_rooms(res.property, res.room_type)]

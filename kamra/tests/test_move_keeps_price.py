@@ -2,6 +2,8 @@
 price for the nights already booked, and only the added nights are priced by the
 new room's rate card."""
 
+from unittest.mock import patch
+
 import frappe
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, flt, nowdate
@@ -169,12 +171,49 @@ class TestMoveKeepsPrice(IntegrationTestCase):
 		self.assertEqual([rates[0], rates[2]], [booked[0], booked[2]])
 		self.assertNotEqual(rates[1], booked[1])
 
-	def test_a_stay_that_never_moved_re_prices_as_before(self):
-		res = self.book()
-		frappe.db.set_value("Room Type", self.types["STD"], "base_price", 3600)
+	def new_price(self, price):
+		frappe.db.set_value("Room Type", self.types["STD"], "base_price", price)
 		frappe.clear_document_cache("Room Type", self.types["STD"])
-		self.stay(res, 4)
-		self.assertEqual(self.rates(res), [3600] * 4)
+
+	def test_a_longer_stay_keeps_the_agreed_price_of_booked_nights(self):
+		"""The hotel's rule (#266): only the added nights take today's price."""
+		res = self.book()
+		self.new_price(3600)
+		longer = self.stay(res, 4)
+		self.assertEqual(self.rates(res), [STANDARD] * 3 + [3600])
+		self.assertAlmostEqual(longer, self.bill(res), delta=0.011)
+		self.new_price(4000)
+		self.stay(res, 5)
+		self.assertEqual(self.rates(res), [STANDARD] * 3 + [3600, 4000])
+
+	def test_an_earlier_arrival_keeps_the_agreed_price_too(self):
+		res = self.book()
+		self.new_price(3600)
+		api.amend_stay(res, self.day(-1), self.day(3), confirm_price=1)
+		self.assertEqual(self.rates(res), [3600] + [STANDARD] * 3)
+
+	def test_a_stay_long_enough_to_be_tax_free_is_so_on_booked_nights_too(self):
+		res = self.book()
+		with patch("kamra.localization.long_stay_exempt", side_effect=lambda pack, prop, nights: (nights or 0) >= 4):
+			longer = self.stay(res, 4)
+		self.assertEqual(self.rates(res), [STANDARD] * 4)
+		self.assertAlmostEqual(longer, STANDARD * 4, delta=0.011)
+
+	def test_a_shorter_stay_keeps_the_agreed_price(self):
+		res = self.book()
+		self.new_price(3600)
+		shorter = self.stay(res, 2)
+		self.assertEqual(self.rates(res), [STANDARD] * 2)
+		self.assertAlmostEqual(shorter, self.bill(res), delta=0.011)
+
+	def test_a_stay_moved_to_other_dates_takes_their_price(self):
+		self.new_price(STANDARD)
+		for shift in (1, 10):  # overlapping the old dates, and well after them
+			res = self.book()
+			self.new_price(3600)
+			api.amend_stay(res, self.day(shift), self.day(shift + 3), confirm_price=1)
+			self.assertEqual(self.rates(res), [3600] * 3)
+			self.new_price(STANDARD)
 
 	# the kept price is for what was moved: anything else that changes what is
 	# sold is priced as it always was

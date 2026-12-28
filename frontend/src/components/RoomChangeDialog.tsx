@@ -4,6 +4,7 @@
     the price effect is previewed before anything changes. */
 
 import { useEffect, useMemo, useState } from "react"
+import { createPortal } from "react-dom"
 import { ArrowRight, BedDouble, Loader2, Search, X } from "lucide-react"
 import { call } from "../lib/api"
 import { serverError } from "../lib/resource"
@@ -194,7 +195,7 @@ export default function RoomChangeDialog(props: {
   const freeCount = (rooms ?? []).filter((r) => r.free && !r.current).length
   const currentType = (rooms ?? []).find((r) => r.current)?.room_type_name
 
-  return (
+  return createPortal(
     <div className="fixed inset-0 z-[60] flex items-end justify-center sm:items-center" role="dialog" aria-modal="true" aria-label={t("Change room")}>
       <div className="absolute inset-0 bg-black/40" onClick={props.onClose} aria-hidden />
       <div className="relative flex max-h-[90dvh] w-full max-w-2xl flex-col overflow-hidden rounded-t-2xl bg-white shadow-2xl sm:rounded-2xl">
@@ -419,6 +420,7 @@ export default function RoomChangeDialog(props: {
           )}
         </footer>
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }
