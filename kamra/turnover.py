@@ -59,6 +59,20 @@ def requires_inspection(property: str) -> bool:
 	return bool((get_turnover_profile(property) or {}).get("requires_inspection"))
 
 
+def ask_checkout_clean(room: str, property: str, reservation: str) -> None:
+	"""A guest left this room and it is Dirty: put the clean on housekeeping's
+	list. A clean already open for the room covers it."""
+	if frappe.db.exists("Housekeeping Task", {
+			"room": room, "task_type": "Checkout Clean",
+			"status": ("in", ["Pending", "In Progress"])}):
+		return
+	frappe.get_doc({
+		"doctype": "Housekeeping Task", "property": property, "room": room,
+		"task_type": "Checkout Clean", "priority": "High", "status": "Pending",
+		"reservation": reservation,
+	}).insert(ignore_permissions=True)
+
+
 def on_checkout_clean_done(task) -> None:
 	"""After Checkout Clean Done: spawn Inspection when profile requires it."""
 	if not task.room or task.task_type != "Checkout Clean":

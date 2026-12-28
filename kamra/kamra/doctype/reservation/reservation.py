@@ -1704,10 +1704,12 @@ class Reservation(Document):
 		from kamra.desk_extras import reverse_stay_points
 		reverse_stay_points(self)
 		# occupied again; it stays Dirty (the guest used it) for the next service
-		for room in self._occupied_rooms(checking_in=False):
+		rooms = self._occupied_rooms(checking_in=False)
+		for room in rooms:
 			frappe.db.set_value("Room", room, "occupancy_status", "Occupied")
+		# a room the guest moved out of earlier still needs its clean
 		for task in frappe.get_all("Housekeeping Task", pluck="name", filters={
-				"reservation": self.name, "task_type": "Checkout Clean",
+				"reservation": self.name, "task_type": "Checkout Clean", "room": ("in", rooms),
 				"status": ("in", ["Pending", "In Progress"])}):
 			frappe.delete_doc("Housekeeping Task", task, ignore_permissions=True)
 
