@@ -274,6 +274,57 @@ jobs:
           cd frappe-bench
           "$GITHUB_WORKSPACE/apps/kamra/scripts/run_server_tests.sh" test.localhost ${{ matrix.part }} 4
 
+  click-tests:
+    # A real browser checks guests in and out and takes payments, on this
+    # branch's own frontend (bench get-app builds it): frontend/e2e
+    name: Click-through tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MYSQL_ROOT_PASSWORD: root
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=10
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: apps/kamra
+
+      - uses: ./apps/kamra/.github/actions/setup-bench
+
+      - name: Make the test hotel and start the site
+        run: |
+          cd frappe-bench
+          bench --site test.localhost execute kamra.scripts.seed_click_tests.execute
+          bench use test.localhost
+          nohup bench serve --port 8000 > "$RUNNER_TEMP/serve.log" 2>&1 &
+          curl --fail --silent --show-error --output /dev/null \
+            --retry 30 --retry-connrefused --retry-delay 1 http://localhost:8000/pranele
+
+      - name: Click through check-in, check-out and payments
+        working-directory: apps/kamra/frontend
+        run: |
+          npm ci
+          npm run e2e
+
+      - name: Site log
+        if: failure()
+        run: tail -n 200 "$RUNNER_TEMP/serve.log"
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: click-tests-report
+          path: apps/kamra/frontend/playwright-report/
+          retention-days: 7
+
   evals:
     name: Backend eval harness
     runs-on: ubuntu-latest
