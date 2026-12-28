@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  End of Day (night audit) - the API the wizard, the landing page and the
     audit pack viewer share. Every call goes to kamra.night_audit /
     kamra.api.run_night_audit; the server decides what blocks, what a

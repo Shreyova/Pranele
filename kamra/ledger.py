@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Append-only folio ledger + city ledger + document helpers.
 
 Folio Charge / Folio Payment remain the guest-facing projection; every

@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  Where this function is, and what's left.
 
     Flat tabs tell you what screens exist. They don't tell you that the

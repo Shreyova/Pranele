@@ -527,3 +527,5 @@ Escalation is the scheduled job `kamra.housekeeping.escalate_overdue_tasks`
 (every 15 minutes). AI agents use the same calls as MCP tools - see the
 [MCP tools](/mcp-tools#housekeeping) ([laundry](/mcp-tools#laundry)) and
 the [API reference](/api-reference#laundry-housekeeping).
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

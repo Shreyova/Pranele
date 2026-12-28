@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  The refundable security (damage) deposit on a stay - villas usually take
     one. Collect it (held on the guest folio as a liability, not revenue),
     waive it with a reason, withhold all or part against damage at check-out

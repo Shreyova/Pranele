@@ -1,5 +1,6 @@
 # Copyright (c) 2026, HeyKoala and contributors
 # For license information, please see license.txt
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 
 """Units that share a competition group (ADR-004): a booked room takes the
 whole property off sale, and the whole property takes its rooms off sale."""

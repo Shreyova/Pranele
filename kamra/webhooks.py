@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Outbound webhooks - tell an integrator's system when something happens.
 
 A hotel (Hotel Admin) subscribes an HTTPS endpoint, per property, to a list

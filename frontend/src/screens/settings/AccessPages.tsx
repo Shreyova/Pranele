@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { useCallback, useEffect, useMemo, useState } from "react"
 import {
   CalendarDays, ConciergeBell, Copy, Globe, KeyRound, Landmark, Search, Settings2, ShieldCheck, Smartphone, SprayCan,

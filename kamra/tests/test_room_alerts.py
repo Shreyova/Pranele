@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """A room check can ring housekeeping phones: web push once a minute until
 someone takes the room, ten times at most, then the front desk is told
 (kamra.push, kamra.room_alerts)."""

@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Install heartbeat and opt-in registration (kamra.telemetry, #657).
 
 kamrapms.com is never contacted: requests is patched."""

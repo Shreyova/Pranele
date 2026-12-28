@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Night audit: kamra.folio.run_night_audit and everything it drives.
 
 Covers the business-date rules (closes only the current date, never one

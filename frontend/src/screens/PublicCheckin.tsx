@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { useEffect, useState } from "react"
 import PrivacyNotice, { setPrivacyTerms } from "../components/PrivacyNotice"
 import { CalendarDays, Check, Clock } from "lucide-react"
@@ -14,6 +15,7 @@ import { adoptUiLocale } from "../lib/money"
 import { useT, t as translate } from "../lib/i18n"
 import { adoptGuestLanguage } from "../lib/dir"
 import { LanguageSwitcher } from "../components/LanguageSwitcher"
+import SourceLink from "../components/SourceLink"
 import { GuestOrderCard } from "./GuestOrderCard"
 
 
@@ -491,6 +493,7 @@ export default function PublicCheckin() {
             </p>
           </div>
         )}
+        <p className="mt-6 text-center text-xs text-zinc-400"><SourceLink /></p>
       </div>
     </div>
   )

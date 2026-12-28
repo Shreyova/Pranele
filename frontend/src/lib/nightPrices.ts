@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /** Nightly prices the desk types on New booking (#634). Pure helpers, no
  *  imports, so the arithmetic is checked by scripts/night-prices-check.mjs. */
 

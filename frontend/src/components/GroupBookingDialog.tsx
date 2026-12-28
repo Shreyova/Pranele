@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { useEffect, useRef, useState } from "react"
 import { Check, Download, FileText, Plus, Trash2, Upload } from "lucide-react"
 import { Link } from "react-router-dom"

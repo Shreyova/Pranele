@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /** Booking-page accent. The admin picks any colour (a hex); the full
  * 50/100/600/700/900 ramp the UI needs is derived from it. A few presets are
  * offered as quick swatches, and older named values (Emerald, Ocean…) still

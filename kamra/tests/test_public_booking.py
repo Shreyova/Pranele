@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """/book quotes each meal plan and shows a real voucher discount."""
 
 import frappe

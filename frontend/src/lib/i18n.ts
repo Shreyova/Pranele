@@ -1,4 +1,6 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { useCallback, useSyncExternalStore } from "react"
+import { brand } from "./brand"
 import { LANGS, getLang, offeredLangs, type LangDef } from "./dir"
 import { dictionaryFor } from "./locales"
 
@@ -19,7 +21,7 @@ function interpolate(template: string, vars?: Vars): string {
  * prefix is dropped. */
 function translated(source: string, language: string): string {
   const dictionary = dictionaryFor(language)
-  return Object.hasOwn(dictionary, source) ? dictionary[source] : source.replace(/^[a-z]+\|/, "")
+  return brand(Object.hasOwn(dictionary, source) ? dictionary[source] : source.replace(/^[a-z]+\|/, ""))
 }
 
 /** Translate UI text; non-string React content and missing labels pass through. */

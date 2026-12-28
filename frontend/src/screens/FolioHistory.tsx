@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /** Past bills: every stay's bill, open or closed, last changed first. Search
  *  finds one by guest or invoice; ticked bills can be printed again together. */
 import { useCallback, useEffect, useRef, useState } from "react"

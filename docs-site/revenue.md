@@ -640,3 +640,5 @@ inside `quote` and on a reservation save, and sent with ARI by
 `kamra.api.set_room_rate`, which checks guardrails and hurdles. AI agents
 use the `quote`, `booking_options` and `set_room_rate` tools - see
 [MCP tools](/mcp-tools) and the [API reference](/api-reference).
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

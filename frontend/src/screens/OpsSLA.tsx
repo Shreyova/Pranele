@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { useCallback, useEffect, useState } from "react"
 import { AlarmClock } from "lucide-react"
 import { Link } from "react-router-dom"

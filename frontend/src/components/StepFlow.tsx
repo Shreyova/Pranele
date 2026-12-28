@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  The footer of the desk sheets (check-in, check-out): a Cancel slot, the
     last refusal, why the main button is off, and the button itself. Pass it
     in the Sheet's `footer` prop so it stays pinned. Strings are the

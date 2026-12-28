@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { useEffect, useRef, useState } from "react"
 import { Check, Download, Upload, Table2 } from "lucide-react"
 import { call, getCurrentProperty } from "../lib/api"

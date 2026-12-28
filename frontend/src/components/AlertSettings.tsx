@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  The alert switches, in the account menu: notifications on or off,
     the notification sound on or off, and the POS and kitchen sound on its
     own. Kept on this device. "Test sound" plays the file whatever the

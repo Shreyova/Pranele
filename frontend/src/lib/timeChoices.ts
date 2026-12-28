@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /** The times a time dropdown offers: every half hour of the day, plus the
  * current value when it falls between them (a property standard of 12:15
  * must still show as chosen). Both as "HH:MM", in order.

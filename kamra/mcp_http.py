@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Remote MCP over Streamable HTTP, served in-process on the Frappe site.
 
 Claude (and any MCP client) POSTs JSON-RPC to /mcp with a Bearer token
@@ -331,7 +332,7 @@ def _dispatch_method(method: str, params: dict, grant) -> dict:
 		return {
 			"protocolVersion": version,
 			"capabilities": {"tools": {"listChanged": False}},
-			"serverInfo": {"name": "kamra", "version": str(TOOL_COUNT), "title": "Kamra PMS"},
+			"serverInfo": {"name": "kamra", "version": str(TOOL_COUNT), "title": "Pranele PMS"},
 			"instructions": INSTRUCTIONS,
 		}
 	if method in ("notifications/initialized", "notifications/cancelled"):

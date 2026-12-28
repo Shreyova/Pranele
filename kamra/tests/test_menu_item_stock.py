@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Menu items with their own stock, and unsent items leaving stock at close."""
 
 from __future__ import annotations

@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Two-step sign-in: a password, then a code from an authenticator app.
 
 Frappe does the hard part (frappe/twofactor.py): a secret per user, the

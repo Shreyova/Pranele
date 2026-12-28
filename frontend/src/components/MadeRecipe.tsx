@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  The batch recipe of an ingredient made here, in the ingredient form: what one
     batch is made from, and what that makes a unit cost. Only bought ingredients
     are offered; the server checks the same (kamra Ingredient). */

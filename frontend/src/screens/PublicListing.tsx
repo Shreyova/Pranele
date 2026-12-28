@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { useEffect, useMemo, useState } from "react"
 import { clampGuests, maxCapacity } from "../lib/occupancy"
 import { CountInput } from "../components/CountInput"
@@ -24,6 +25,7 @@ import { petChargeBasis } from "../lib/pets"
 import { useT, t as translate } from "../lib/i18n"
 import { adoptGuestLanguage } from "../lib/dir"
 import { LanguageSwitcher } from "../components/LanguageSwitcher"
+import SourceLink from "../components/SourceLink"
 import { addDays, nightsBetween, stayFromParams, todayPlus } from "../lib/stay"
 import ChildAges, {
   agesToSend, canReserve, sizeAges, StayNotice,
@@ -842,6 +844,7 @@ export default function PublicListing() {
             </div>
           </aside>
         </div>
+        <p className="mt-12 text-center text-xs text-zinc-400"><SourceLink /></p>
       </div>
 
       {booking && (

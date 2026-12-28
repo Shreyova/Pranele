@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """MCP OAuth 2.1 for Claude (and any remote MCP client).
 
 Public clients, authorization code + PKCE S256, dynamic client

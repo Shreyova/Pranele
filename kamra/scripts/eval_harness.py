@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Kamra eval harness — deterministic checks over the governed tool layer.
 
 The PRD's risk register calls for an eval harness before agents go live:

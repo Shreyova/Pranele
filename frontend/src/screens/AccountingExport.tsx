@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /** Accounting Export: the closed invoices of a period, in the columns the
  *  hotel's accounting software imports. */
 import { useLayoutEffect, useState } from "react"

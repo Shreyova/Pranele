@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """#639 beyond the portal: owners scoped by unit type, a monthly statement
 with per-unit commission and costs, and Manage owners booking and pricing
 their own units through the desk's own checks."""

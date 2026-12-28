@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  The front office's work for the guest in a room, inside the room panel:
     guest requests (service tickets) and the stay's bill. Everything goes
     through the existing endpoints and their role gates: create_ticket /

@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Kamra's pricing engine.
 
 Deterministic by design: agents and humans both get quotes from this module;

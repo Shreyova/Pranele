@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  The month, at a glance.
 
     A banquet office gets asked one question more than any other: "do you

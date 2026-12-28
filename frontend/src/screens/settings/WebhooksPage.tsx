@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { useCallback, useEffect, useRef, useState } from "react"
 import {
   Check, CheckCircle2, CircleX, Clock, Copy, History, Plus, RefreshCw, RotateCcw, Send, ShieldCheck, Trash2, Webhook,

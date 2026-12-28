@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 // Docs images for docs-site/operations.md (guest requests, SLA settings and
 // the SLA report) plus the few screens added to whatsapp.md and
 // channel-manager.md. Forms on the Channels and Channel Manager screens are

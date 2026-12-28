@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Guest email inbox: the hotel's own mailbox (reservations@...) in the
 Guest inbox, next to the channel messages (the email channel of Chatwoot,
 on Frappe's own mail).

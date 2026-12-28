@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  Allowances to approve: what the desk (or an AI agent) asked to write
     off, waiting for a manager, and what was approved or rejected. The
     approver is set in Settings -> Finance -> Cashier controls. */

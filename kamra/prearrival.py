@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Pre-arrival self check-in outreach: a plain automation (not an agent).
 
 For properties that switch on the pre-arrival message (Settings -> Front

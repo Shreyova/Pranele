@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """MCP tool registry — no Frappe site required."""
 
 import unittest

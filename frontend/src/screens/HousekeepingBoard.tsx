@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  Housekeeping Board for the housekeeping supervisor (#99): every room at a
     glance - status, who is in it, who is on it - inside the Housekeeping
     module, not just on the front desk's Today. Status changes go through

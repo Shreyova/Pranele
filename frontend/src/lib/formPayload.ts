@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /* What a generic form sends when it saves. */
 
 export interface PayloadField {

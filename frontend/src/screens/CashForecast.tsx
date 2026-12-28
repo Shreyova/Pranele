@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /** Cash outlook: the money expected in and out over the next days
  *  (kamra.books.cash_forecast). Every figure is the server's. A draft
  *  supplier bill counts too, and says so. */

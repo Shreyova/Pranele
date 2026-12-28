@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { useRef, useState } from "react"
 import { Upload } from "lucide-react"
 import { uploadFile } from "../lib/api"

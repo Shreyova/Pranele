@@ -326,3 +326,5 @@ overwrite that header, not add to what the caller sent. The nginx template
 in frappe_docker does this. If you set `UPSTREAM_REAL_IP_ADDRESS` there,
 give it only your own load balancer's address or network, never
 `0.0.0.0/0`: that would trust a client IP any caller can claim.
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

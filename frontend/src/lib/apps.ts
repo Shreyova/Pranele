@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  The Kamra navigation registry. One PMS, laid out as rail modules -
     Today, Front desk, Bookings, Guests, Rooms, F&B, Events, Revenue,
     Money and Reports, plus Settings at the rail's foot - every module's

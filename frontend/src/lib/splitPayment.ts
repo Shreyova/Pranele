@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 // Settling one bill with several payment modes at check-out (#597).
 // Pure helpers, so the dialog stays small: totals, what is wrong, and how the
 // lines are shared across the folios that owe money.

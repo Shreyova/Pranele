@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  Order history: every bill the outlet has ever taken, on one wide screen.
     Date presets (today to a whole year), type, payment mode and state
     filters, a search that reaches bills, KOTs, tables, rooms, names and

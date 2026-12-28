@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /** Payables: the suppliers and the bills the hotel owes them. Every figure
  *  (tax, total, still to pay, aging) comes from kamra.payables. Finance and
  *  Hotel Admin enter and pay bills; only Hotel Admin approves them. */

@@ -1,5 +1,6 @@
 # Copyright (c) 2026, HeyKoala and contributors
 # For license information, please see license.txt
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 
 """Offline marketplace-install simulation.
 
@@ -74,9 +75,9 @@ def check_hooks() -> None:
 	rules = str(ns.get("website_route_rules"))
 	if "/pranele/<path:app_path>" not in rules:
 		fail("/pranele SPA route rule missing")
-	if ns.get("app_license") != "apache-2.0":
-		fail("app_license is not apache-2.0")
-	ok("hooks.py: payments, /pranele launcher, SPA route, Apache-2.0")
+	if ns.get("app_license") != "agpl-3.0":
+		fail("app_license is not agpl-3.0")
+	ok("hooks.py: payments, /pranele launcher, SPA route, AGPL-3.0")
 
 
 def check_shipped_spa() -> None:

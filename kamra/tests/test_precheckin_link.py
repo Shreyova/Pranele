@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """The self check-in link is only marked sent when a message really went out."""
 
 from __future__ import annotations

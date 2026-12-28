@@ -322,6 +322,8 @@ Content-Type: application/json
                     out.append(f"| `{n}` | {'yes' if req else 'no'} | "
                                f"{'' if d in (None,) else f'`{d}`'} |")
                 out.append("")
+    out.append("<!-- Modified by Shreyova and contributors for Pranele PMS. "
+               "See NOTICE. -->\n")
     with open(os.path.join(HERE, "api-reference.md"), "w") as md:  # nosemgrep: frappe-security-file-traversal -- path is derived from the app source tree, not from user input
         md.write(_ascii_dashes("\n".join(out)))
     return total

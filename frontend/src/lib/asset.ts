@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 // Resolve a static asset shipped in frontend/public against the build base.
 // Dev: BASE_URL is "/", so asset("pranele-mark.svg") -> "/pranele-mark.svg".
 // Prod: BASE_URL is "/assets/kamra/frontend/", so the same call resolves to

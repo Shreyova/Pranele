@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /** Pure checks for working through an outage (#228): the read cache, the
  *  queue of safe writes and its replay. */
 import assert from "node:assert/strict"

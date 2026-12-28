@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { Fragment, useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 import { Bot, ChevronDown } from "lucide-react"
 
@@ -9,6 +10,7 @@ import { PageTitle } from "../components/ui/page-title"
 import { fmtWhen, prettyAction } from "../lib/activity"
 import { call, getCurrentProperty } from "../lib/api"
 import { useAuth } from "../lib/auth"
+import { brand } from "../lib/brand"
 import { useT } from "../lib/i18n"
 import { useRealtime } from "../lib/realtime"
 import { serverError } from "../lib/resource"
@@ -185,7 +187,7 @@ function Actions({ property, kind }: { property: string; kind: string }) {
                       <td className={cn(td, "font-medium text-zinc-800 sm:whitespace-nowrap")}>
                         {r.agent_name ? (
                           <span className="inline-flex items-center gap-1">
-                            <Bot className="size-4 shrink-0 text-brand-600" aria-hidden />{r.agent_name}
+                            <Bot className="size-4 shrink-0 text-brand-600" aria-hidden />{brand(r.agent_name)}
                           </span>
                         ) : shortUser(r.actor)}
                       </td>
@@ -242,7 +244,7 @@ function Detail({ name }: { name: string }) {
     ["Logged", fmtWhen(d.creation)],
     ["Executed", d.executed_at ? fmtWhen(d.executed_at) : "-"],
     ["Actor", d.actor ?? "system"],
-    ["Agent", d.agent_name ?? "-"],
+    ["Agent", d.agent_name ? brand(d.agent_name) : "-"],
     ["Channel", d.action_channel ?? "-"],
     ["Autonomy", d.autonomy ?? "-"],
     ["Reference", d.reference_name ? `${d.reference_doctype} · ${d.reference_name}` : "-"],

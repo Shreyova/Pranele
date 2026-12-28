@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { useCallback, useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { Check, Copy, ExternalLink, Store, Terminal } from "lucide-react"
@@ -7,6 +8,7 @@ import { serverError } from "../lib/resource"
 import { Button } from "../components/ui/button"
 import ConnectApp from "../components/ConnectApp"
 import { useAuth } from "../lib/auth"
+import { brand } from "../lib/brand"
 import { useT, t as translate } from "../lib/i18n"
 
 
@@ -122,7 +124,7 @@ export default function Marketplace() {
                 >
                   <div className="flex items-start justify-between gap-2">
                     <span className="font-semibold text-zinc-800">
-                      {c.name}
+                      {brand(c.name)}
                     </span>
                     <span
                       className={
@@ -170,7 +172,7 @@ export default function Marketplace() {
                   {(c.kind === "custom" || c.kind === "enterprise") && (
                     enquired.has(c.name) ? (
                       <p className="mt-3 text-sm text-violet-700">
-                        {t("Thanks - our team will reach out about {name}.", { name: c.name })}
+                        {t("Thanks - our team will reach out about {name}.", { name: brand(c.name) })}
                       </p>
                     ) : (
                       <Button

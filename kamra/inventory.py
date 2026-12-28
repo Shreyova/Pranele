@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Kitchen stock: what a dish consumes, and what the outlet has left.
 
 Three ideas hold this module together. Each looks like a bug until you know

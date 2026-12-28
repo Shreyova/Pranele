@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  Everyone on the booking, one card each, at the check-in ID step.
 
     The booking says how many adults and children are coming, so the desk

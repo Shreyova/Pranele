@@ -851,3 +851,5 @@ moves use `kamra.api.movable_rooms`, `kamra.api.room_move_preview` and
 `log_turnaway`, `express_check_out`, `loyalty_account`, `redeem_points`
 and `adjust_points` (each refused while its setting is off). See [MCP tools](/mcp-tools) and the
 [API reference](/api-reference).
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

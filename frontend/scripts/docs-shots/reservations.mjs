@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 // Screenshots and GIFs for docs-site/reservations.md.
 //
 //   KAMRA_DOCS_BASE=http://localhost:5176 KAMRA_DOCS_USER=... KAMRA_DOCS_PASSWORD=... \

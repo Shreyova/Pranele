@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Reading an ID scanner's text, one card per guest at check-in, and
 checking a whole group in.
 

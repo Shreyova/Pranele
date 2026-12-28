@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  What the property sells at a function.
 
     Menu packages are priced per plate and carry their courses, so the event

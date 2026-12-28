@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 // Docs images for the Stayflexi release train (Dec 2026): housekeeping bulk
 // actions, payment link amount and void, the guest's check-in link, enquiry
 // holds, tax exempt, guest messages, POS bill to company, rate calendar

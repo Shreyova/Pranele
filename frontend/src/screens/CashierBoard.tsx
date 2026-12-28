@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /** All tills: the ones that closed over or short, who holds which, what is in
  *  the safe and on its way to it, and the terminals themselves (name, outlet,
  *  which printer prints its bills). */

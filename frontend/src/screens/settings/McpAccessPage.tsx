@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { Link } from "react-router-dom"
 import { Ban, Bot, Link2, Search, ShieldCheck, TriangleAlert, Unplug, Users } from "lucide-react"

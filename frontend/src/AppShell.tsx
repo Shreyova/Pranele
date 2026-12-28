@@ -1,8 +1,10 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { Fragment, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { PAGE_TITLE_SLOT } from "./components/ui/page-title"
 import { PAGE_ACTION_SLOT } from "./components/ui/row-selection"
 import {
   Building2,
+  CodeXml,
   Check,
   ChevronsUpDown,
   ExternalLink,
@@ -62,6 +64,7 @@ import { deskCountsOf, type DeskTab, type DeskView } from "./lib/deskList"
 import { pushAlert } from "./lib/notifications"
 import { subscribeRealtime } from "./lib/realtime"
 import { setRental } from "./lib/rental"
+import { SOURCE_URL } from "./lib/brand"
 import { getTheme, setTheme } from "./lib/theme"
 import { setLang } from "./lib/dir"
 import { useOfferedLanguages, useT } from "./lib/i18n"
@@ -613,6 +616,10 @@ function AccountMenu({
               {t("Set my cashier PIN")}
             </button>
           )}
+          <a href={SOURCE_URL} target="_blank" rel="noreferrer" role="menuitem" className={itemCls}>
+            <CodeXml className="size-4 shrink-0 text-zinc-500" aria-hidden />
+            {t("Source code")}
+          </a>
           <div className="my-1 border-t border-zinc-100" />
           <button
             type="button"

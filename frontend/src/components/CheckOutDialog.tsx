@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { useCallback, useEffect, useMemo, useState, type KeyboardEvent, type ReactNode } from "react"
 import { Check, ChevronDown, ExternalLink, Loader2, Plus, Printer, TriangleAlert } from "lucide-react"
 import { call, newIdempotencyKey } from "../lib/api"

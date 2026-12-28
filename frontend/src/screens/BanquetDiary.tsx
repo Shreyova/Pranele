@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  The function diary - halls down the side, days across the top.
 
     What a banquet manager looks at when the phone rings and someone asks

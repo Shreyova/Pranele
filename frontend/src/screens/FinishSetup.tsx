@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /** Finish setting up: what is done and what is left for this property,
  *  with a link to do each and one to its guide. Reached from Quick setup
  *  and from the banner until everything is done. */

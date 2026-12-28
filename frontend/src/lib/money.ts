@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  Currency and tax vocabulary, from the property's localization pack. Loaded
     once per session; neutral defaults (no symbol, plain "Tax") until it resolves.
     The last resolved locale is kept in localStorage so screens render with

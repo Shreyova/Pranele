@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /** How to clear each End of Day (night audit) check. Shown under a check
  *  that has something to fix: the usual ways to fix it, a hand-off to the
  *  Kamra Agent, and what overriding it means. The override itself is the

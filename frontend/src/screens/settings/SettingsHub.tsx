@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react"
 import { Navigate, useNavigate, useOutletContext, useParams, useSearchParams } from "react-router-dom"
 import {

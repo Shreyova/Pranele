@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /** Owner view: one hotel's figures for today, yesterday or the month, on a
  *  phone or a desk (kamra.dashboards.owner_snapshot), or every hotel today
  *  (portfolio_dashboard). The figures are the manager flash's; the server

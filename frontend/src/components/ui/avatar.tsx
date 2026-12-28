@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { cn } from "../../lib/utils"
 
 // Soft, legible tints - initials on a colour picked deterministically from

@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """A room move with "Keep current price": a later change of dates keeps that
 price for the nights already booked, and only the added nights are priced by the
 new room's rate card."""

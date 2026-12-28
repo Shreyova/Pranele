@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { useEffect, useMemo, useState } from "react"
 import { call, newIdempotencyKey } from "../lib/api"
 import { serverError } from "../lib/resource"

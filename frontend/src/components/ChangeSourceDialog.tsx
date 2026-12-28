@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  The booking was keyed in under the wrong site, or as direct when it came
     through one (change_booking_source). Used from the reservation page, before
     check-in. Only where it came from changes: the price, the bill and who pays

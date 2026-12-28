@@ -370,3 +370,5 @@ check-in works as normal then.
 - Walk-ins are never blocked, and automatic check-in waits for the audit.
 - Turn **Settings → Front Desk → Automatic night audit → Block check-in
   while the night audit is overdue** off to never block.
+
+<!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

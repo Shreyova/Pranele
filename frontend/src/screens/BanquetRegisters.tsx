@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  The books a banquet office keeps.
 
     Five listings that every hall has kept on paper forever - what's

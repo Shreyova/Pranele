@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /** Unit owners (#639). Hotel Admin links an owner to units and logins
  *  (unit-owners/Owners). The owner signs in and sees only those units
  *  (unit-owners/MyUnits). An owner can hold whole unit types. */

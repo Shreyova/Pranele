@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 import { useEffect, useState } from "react"
 import { Link } from "react-router-dom"
 import { Check, Copy, KeyRound, RefreshCw, Terminal, Webhook } from "lucide-react"

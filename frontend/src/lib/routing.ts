@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 // The SPA is served at /pranele in production and at / by the Vite dev server.
 // (It used to be /kamra; the server redirects those old links.)
 export const ROUTER_BASENAME = import.meta.env.PROD ? "/pranele" : "/"
