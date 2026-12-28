@@ -47,8 +47,6 @@ type HealthPayload = {
   upgrade: {
     docs: string
     releases: string
-    docker_latest: string
-    docker_nightly: string
     bench: string
     note: string
   }
@@ -190,14 +188,6 @@ export default function SystemHealth() {
           <SettingsCard id="health-upgrade" icon={CircleArrowUp} tone={2} title="How to upgrade">
             <div className={cn(cardBody, "text-zinc-700")}>
               <p>{t(data.upgrade.note)}</p>
-              <div className="space-y-1">
-                <p className="font-medium text-zinc-800">{t("Docker (self-host)")}</p>
-                <code dir="ltr" className={command}>docker pull {data.upgrade.docker_latest}</code>
-                <p className="text-xs text-zinc-600">
-                  {t("Then recreate the stack / run migrate. Nightly channel")}:{" "}
-                  <code dir="ltr" className="break-all font-mono">{data.upgrade.docker_nightly}</code>
-                </p>
-              </div>
               <div className="space-y-1">
                 <p className="font-medium text-zinc-800">{t("Bench")}</p>
                 <code dir="ltr" className={command}>{data.upgrade.bench}</code>
