@@ -273,10 +273,10 @@ def _upgrade_payload() -> dict:
 	return {
 		"docs": "https://kamrapms.com/docs/self-hosting/",
 		"releases": GITHUB_RELEASES,
-		"docker_latest": "ghcr.io/kamra-pms/kamra:latest",
-		"docker_nightly": "ghcr.io/kamra-pms/kamra:nightly",
-		# Hard rule: no backup, no update. Docker install.sh update already
-		# aborts if backup fails; bench operators must do the same first step.
+		# No Docker command: the published images and install.sh are Kamra's,
+		# and updating with them would replace Pranele. Add one here when
+		# Pranele has its own image.
+		# Hard rule: no backup, no update.
 		"bench": (
 			"bench --site <site> backup --with-files && "
 			"bench get-app kamra https://github.com/Shreyova/Pranele "
@@ -286,11 +286,8 @@ def _upgrade_payload() -> dict:
 		"note": (
 			"Kamra does not auto-upgrade or downgrade the site from this "
 			"screen. Rule: take a full backup before every update — if the "
-			"backup fails, stop. Docker: sudo /opt/kamra/install.sh update "
-			"(backs up first, aborts on failure). Bench: run "
+			"backup fails, stop. Bench: run "
 			"`bench --site <site> backup --with-files` before migrate. "
-			"To leave a newer tag, pin the previous vX.Y.Z with "
-			"KAMRA_TAG=… install.sh update (see docs: Going back). "
 			"Frappe Cloud: create a Marketplace release from main."
 		),
 	}
