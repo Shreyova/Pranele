@@ -44,6 +44,7 @@ import { petChargeBasis } from "../lib/pets"
 import { useT, t as translate } from "../lib/i18n"
 import { adoptGuestLanguage } from "../lib/dir"
 import { LanguageSwitcher } from "../components/LanguageSwitcher"
+import SourceLink from "../components/SourceLink"
 import { addDays, nightsBetween, parseDate, stayFromParams, todayPlus } from "../lib/stay"
 import ChildAges, {
   agesToSend, canReserve, sizeAges, StayNotice,
@@ -544,6 +545,7 @@ function PropertyChooser({
             </Link>
           ))}
         </div>
+        <p className="mt-12 text-center text-xs text-zinc-400"><SourceLink /></p>
       </div>
     </div>
   )
@@ -2670,7 +2672,7 @@ export default function PublicBooking() {
             <div className="mt-12 flex flex-col items-center gap-3">
               <LanguageSwitcher className="md:hidden" />
               <p className="text-center text-xs text-zinc-400">
-                {t("Powered by Pranele")}
+                {t("Powered by Pranele")} · <SourceLink />
               </p>
             </div>
           </div>
