@@ -8522,5 +8522,6 @@
   "All guests' IDs": "Ausweise aller Gäste",
   "{name} is still in {room}. Check them out first, or pick another room.": "{name} ist noch in {room}. Zuerst auschecken oder eine andere Einheit wählen.",
   "Press Save guests to keep the guests' IDs you typed.": "„Gäste speichern“ drücken, damit die eingegebenen Ausweise erhalten bleiben.",
-  "Booked to {booked}. Shortening ends the stay {date}: the nights stayed are billed, plus {amount} for the unused nights, and the room goes back on sale.": "Gebucht bis {booked}. Eine Verkürzung beendet den Aufenthalt am {date}: Berechnet werden die verbrachten Nächte plus {amount} für die ungenutzten Nächte, und die Einheit geht wieder in den Verkauf."
+  "Booked to {booked}. Shortening ends the stay {date}: the nights stayed are billed, plus {amount} for the unused nights, and the room goes back on sale.": "Gebucht bis {booked}. Eine Verkürzung beendet den Aufenthalt am {date}: Berechnet werden die verbrachten Nächte plus {amount} für die ungenutzten Nächte, und die Einheit geht wieder in den Verkauf.",
+  "The long-stay discount comes off the nights already charged: {amt} is added to the bill.": "Der Langzeitrabatt entfällt für die bereits berechneten Nächte: {amt} kommen auf die Rechnung."
 }

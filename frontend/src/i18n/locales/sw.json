@@ -8564,5 +8564,6 @@
   "All guests' IDs": "Vitambulisho vya wageni wote",
   "{name} is still in {room}. Check them out first, or pick another room.": "{name} bado yuko {room}. Mfanyie check-out kwanza, au chagua chumba kingine.",
   "Press Save guests to keep the guests' IDs you typed.": "Bonyeza Hifadhi wageni ili kuhifadhi vitambulisho ulivyoandika.",
-  "Booked to {booked}. Shortening ends the stay {date}: the nights stayed are billed, plus {amount} for the unused nights, and the room goes back on sale.": "Imehifadhiwa hadi {booked}. Kufupisha kunamaliza kukaa {date}: usiku uliokaa utatozwa, pamoja na {amount} kwa usiku ambao haukutumika, na chumba kinarudi sokoni."
+  "Booked to {booked}. Shortening ends the stay {date}: the nights stayed are billed, plus {amount} for the unused nights, and the room goes back on sale.": "Imehifadhiwa hadi {booked}. Kufupisha kunamaliza kukaa {date}: usiku uliokaa utatozwa, pamoja na {amount} kwa usiku ambao haukutumika, na chumba kinarudi sokoni.",
+  "The long-stay discount comes off the nights already charged: {amt} is added to the bill.": "Punguzo la kukaa muda mrefu linaondolewa kwenye usiku uliokwisha tozwa: {amt} inaongezwa kwenye bili."
 }

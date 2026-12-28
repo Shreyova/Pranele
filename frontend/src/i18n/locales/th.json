@@ -8637,5 +8637,6 @@
   "All guests' IDs": "บัตรของแขกทุกคน",
   "{name} is still in {room}. Check them out first, or pick another room.": "{name} ยังพักอยู่ใน {room} เช็คเอาท์ก่อน หรือเลือกห้องอื่น",
   "Press Save guests to keep the guests' IDs you typed.": "กด บันทึกแขก เพื่อเก็บข้อมูลบัตรที่พิมพ์ไว้",
-  "Booked to {booked}. Shortening ends the stay {date}: the nights stayed are billed, plus {amount} for the unused nights, and the room goes back on sale.": "จองถึง {booked} การลดวันพักจะสิ้นสุดการเข้าพักวันที่ {date}: เรียกเก็บคืนที่พักจริง บวก {amount} สำหรับคืนที่ไม่ได้พัก และห้องจะกลับมาเปิดขาย"
+  "Booked to {booked}. Shortening ends the stay {date}: the nights stayed are billed, plus {amount} for the unused nights, and the room goes back on sale.": "จองถึง {booked} การลดวันพักจะสิ้นสุดการเข้าพักวันที่ {date}: เรียกเก็บคืนที่พักจริง บวก {amount} สำหรับคืนที่ไม่ได้พัก และห้องจะกลับมาเปิดขาย",
+  "The long-stay discount comes off the nights already charged: {amt} is added to the bill.": "ส่วนลดพักระยะยาวจะถูกยกเลิกสำหรับคืนที่เรียกเก็บแล้ว: เพิ่ม {amt} ในบิล"
 }

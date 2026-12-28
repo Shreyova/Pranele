@@ -8583,5 +8583,6 @@
   "All guests' IDs": "सभी मेहमानों की ID",
   "{name} is still in {room}. Check them out first, or pick another room.": "{name} अभी भी {room} में हैं। पहले उनका चेक-आउट करें, या दूसरा कमरा चुनें।",
   "Press Save guests to keep the guests' IDs you typed.": "लिखी हुई ID सहेजने के लिए \"गेस्ट सेव करें\" दबाएँ।",
-  "Booked to {booked}. Shortening ends the stay {date}: the nights stayed are billed, plus {amount} for the unused nights, and the room goes back on sale.": "{booked} तक बुक। छोटा करने पर ठहराव {date} को समाप्त होगा: ठहरी रातों का बिल बनेगा, साथ में बची रातों के {amount}, और कमरा फिर से बिक्री पर आएगा।"
+  "Booked to {booked}. Shortening ends the stay {date}: the nights stayed are billed, plus {amount} for the unused nights, and the room goes back on sale.": "{booked} तक बुक। छोटा करने पर ठहराव {date} को समाप्त होगा: ठहरी रातों का बिल बनेगा, साथ में बची रातों के {amount}, और कमरा फिर से बिक्री पर आएगा।",
+  "The long-stay discount comes off the nights already charged: {amt} is added to the bill.": "पहले से चार्ज की गई रातों से लंबे ठहराव की छूट हट जाएगी: बिल में {amt} जुड़ेंगे।"
 }

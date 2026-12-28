@@ -1022,6 +1022,8 @@ def apply_early_departure(reservation: str, reason: str,
 	# the guest has agreed to leave: the desk confirmed the shorter stay.
 	# Role-gated by the caller; Finance has no Reservation DocPerm.
 	res.flags.ignore_permissions = True
+	# every unused night is charged: the guest pays for the long stay
+	res.flags.keep_long_stay_discount = fee == "All Nights"
 	_amend_dates(res, str(res.check_in_date), plan["new_check_out"],
 	             confirm_price=1, note=note[:500])
 	frappe.db.set_value("Reservation", res.name, {

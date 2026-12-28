@@ -1437,6 +1437,10 @@ export default function TapeChart() {
                       ? t("Nights already charged keep their line; Kamra credits {amt} for the lower rate.", {
                           amt: money(-datePreview.charged_nights.credit_total),
                         })
+                      : datePreview.charged_nights.credit_total > 0
+                      ? t("The long-stay discount comes off the nights already charged: {amt} is added to the bill.", {
+                          amt: money(datePreview.charged_nights.credit_total),
+                        })
                       : datePreview.charged_nights.kept_difference > 0
                         ? t("Nights already charged keep their rate; difference {amt} can be given as an allowance.", {
                             amt: money(datePreview.charged_nights.kept_difference),

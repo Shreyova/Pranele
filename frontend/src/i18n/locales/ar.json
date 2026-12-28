@@ -8585,5 +8585,6 @@
   "All guests' IDs": "هويات جميع الضيوف",
   "{name} is still in {room}. Check them out first, or pick another room.": "لا يزال {name} في {room}. سجّل مغادرته أولا، أو اختر غرفة أخرى.",
   "Press Save guests to keep the guests' IDs you typed.": "اضغط «حفظ الضيوف» لحفظ هويات الضيوف التي كتبتها.",
-  "Booked to {booked}. Shortening ends the stay {date}: the nights stayed are billed, plus {amount} for the unused nights, and the room goes back on sale.": "محجوز حتى {booked}. التقصير ينهي الإقامة في {date}: تُحتسب الليالي التي أقامها، إضافة إلى {amount} عن الليالي غير المستخدمة، وتعود الغرفة للبيع."
+  "Booked to {booked}. Shortening ends the stay {date}: the nights stayed are billed, plus {amount} for the unused nights, and the room goes back on sale.": "محجوز حتى {booked}. التقصير ينهي الإقامة في {date}: تُحتسب الليالي التي أقامها، إضافة إلى {amount} عن الليالي غير المستخدمة، وتعود الغرفة للبيع.",
+  "The long-stay discount comes off the nights already charged: {amt} is added to the bill.": "يُلغى خصم الإقامة الطويلة عن الليالي المحتسبة بالفعل: يُضاف {amt} إلى الفاتورة."
 }
