@@ -24,6 +24,7 @@ import { serverError, updateResource } from "../lib/resource"
 import type { ShellContext } from "../AppShell"
 import DayCard from "../components/DayCard"
 import EditableNationality from "../components/EditableNationality"
+import EditableGuestName from "../components/EditableGuestName"
 import GuestDocuments, { GuestAvatar, type GuestDocs } from "../components/GuestDocuments"
 import { LoyaltyPoints } from "../components/DeskExtras"
 import TaxExemptControl from "../components/TaxExemptControl"
@@ -572,7 +573,12 @@ function Profile({ name }: { name: string }) {
         <GuestAvatar guestId={guest.name} has={!!data.documents?.photo} initial={guest.full_name?.slice(0, 1) ?? "G"} />
         <div className="min-w-0 flex-1 basis-56">
           <h1 className="flex flex-wrap items-center gap-2 text-xl font-semibold text-zinc-900">
-            {guest.full_name}
+            <EditableGuestName
+              value={guest.full_name}
+              guestId={guest.name}
+              editable={allowed("Guest", "handle_guests", ["Front Desk", "Hotel Admin"])}
+              onSaved={() => load()}
+            />
             {guest.vip ? (
               <Tag tone="bg-amber-100 text-amber-800 dark:bg-amber-400/20"><Star className="size-3 fill-current" aria-hidden />{translate("VIP")}</Tag>
             ) : null}

@@ -106,7 +106,8 @@ export default function Recreation() {
 }
 
 interface ReceiptData {
-  number: string; who: string; item: string; date: string; amount: number; paid_by: string; note: string
+  number: string; who: string; item: string; date: string; amount: number; tax: number; rounding: number; total: number
+  paid_by: string; note: string
   property: { property_name?: string; address?: string; city?: string }
 }
 
@@ -128,6 +129,13 @@ function Receipt({ name, onClose }: { name: string; onClose: () => void }) {
           <p className="flex justify-between gap-3 border-y border-zinc-200 py-2 text-zinc-900">
             <span>{r.item}</span><b className="tabular-nums">{fmtMoney(r.amount)}</b>
           </p>
+          {r.tax ? (
+            <>
+              <p className="flex justify-between gap-3"><span>{t("Tax")}</span><span className="tabular-nums">{fmtMoney(r.tax)}</span></p>
+              {r.rounding ? <p className="flex justify-between gap-3"><span>{t("Rounding")}</span><span className="tabular-nums">{fmtMoney(r.rounding)}</span></p> : null}
+              <p className="flex justify-between gap-3 font-medium text-zinc-900"><span>{t("Total")}</span><span className="tabular-nums">{fmtMoney(r.total)}</span></p>
+            </>
+          ) : null}
           <p>{t("Paid by {v0}", { v0: t(r.paid_by) })}</p>
           <p>{r.note}</p>
         </div>

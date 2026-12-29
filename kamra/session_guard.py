@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """A switched-off account is signed out everywhere, however it was switched off.
 
 Frappe ends sessions only when a user is disabled inside a web request, at
@@ -18,6 +19,8 @@ so every path clears the cache as well as the Sessions table.
 """
 
 import frappe
+
+from kamra.csrf import stored_sid
 
 ALWAYS_ON = ("Guest", "Administrator")
 
@@ -82,7 +85,7 @@ def refuse_disabled_user() -> None:
 	# disabling, re-enabling and deleting the user sweep the rest (end_sessions)
 	sid = frappe.session.sid
 	if sid:
-		frappe.cache.hdel("session", sid)
+		frappe.cache.hdel("session", stored_sid(sid))
 	if not frappe.flags.read_only:
 		frappe.db.delete("Sessions", {"user": user})
 		frappe.db.commit()  # nosemgrep: frappe-manual-commit -- the 401 below rolls back the request; the ended sessions must stay ended

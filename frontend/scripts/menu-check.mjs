@@ -30,7 +30,7 @@ const { propertyMode, menuApps, menuItems, railApps, firstPage } = menu
 
 // 1. which menu a property gets
 const ALL = apps.APP_GATES.map((g) => g.id)
-const PLAIN = ALL.filter((g) => g !== "fnb" && g !== "events")
+const PLAIN = ALL.filter((g) => !["fnb", "events", "phones"].includes(g))
 const RENTAL = ["front-desk", "housekeeping", "revenue", "finance", "booking-engine", "admin"]
 for (const [kind, modules, want] of [
   ["Short Term Rental", RENTAL, "rental"],
@@ -74,7 +74,7 @@ assert.deepEqual(listed(hotel, "finance"),
 
 const resort = layout("resort", ALL)
 assert.deepEqual(names(resort),
-  ["Today", "Front desk", "Bookings", "Guests", "Rooms", "F&B", "Events", "Revenue", "Money", "Reports", "Settings"])
+  ["Today", "Front desk", "Bookings", "Guests", "Rooms", "Phones", "F&B", "Events", "Revenue", "Money", "Reports", "Settings"])
 for (const [id, page] of [["bookings", "Central reservations"], ["bookings", "Room blocks"], ["guests", "Recreation"],
   ["rooms", "Lost & found"], ["finance", "Petty Cash"], ["finance", "Profit and loss"], ["fnb", "Kitchen stock"]]) {
   assert.ok(listed(resort, id).includes(page), `resort lists ${page}`)

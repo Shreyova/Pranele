@@ -59,8 +59,14 @@ jobs:
         run: python3 -m unittest kamra.tests.test_ui_language_logic
       - name: Weekday lists on seasons, restrictions and guardrails
         run: python3 -m unittest kamra.tests.test_pricing_weekdays
+      - name: A disabled room type or meal plan can't be booked by its ID
+        run: python3 -m unittest kamra.tests.test_booking_refs
       - run: npm run weekdays:check
         working-directory: frontend
+      - name: Guest name editing
+        run: python3 -m unittest kamra.tests.test_update_guest_name
+      - name: Closed holiday package override keeps payment terms
+        run: python3 -m unittest kamra.tests.test_package_override
       - run: npm run build
         working-directory: frontend
       - name: Verify production serve base

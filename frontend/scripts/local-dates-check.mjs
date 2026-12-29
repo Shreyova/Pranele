@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /** Regression checks for the channel connection panel's dates, with the real translator and the real
- * dictionaries: `node scripts/local-dates-check.mjs`. */
+ * dictionaries, and for the availability calendar's days on both sides of UTC:
+ * `node scripts/local-dates-check.mjs`. */
 import assert from "node:assert/strict"
 import fs from "node:fs"
 import path from "node:path"
@@ -18,7 +19,8 @@ for (const language of ["es", "pt", "ar"]) {
 let language = "en"
 function load(file, imports = {}) {
   const output = ts.transpileModule(fs.readFileSync(path.join(root, file), "utf8"), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
+    fileName: file,
+    compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
   }).outputText
   const api = {}
   new Function("require", "exports", output)((name) => {
@@ -81,4 +83,17 @@ assert.match(actions, /moment\(status\.last_push\)/, "Last push goes through mom
 assert.match(actions, /momentParts\(confirmSince/, "The second full sync warning goes through momentParts")
 assert.ok(!actions.includes("went out at {time}"), "The old warning key is gone")
 assert.ok(!/field: "last_full_sync"/.test(source("src/screens/configs.ts")), "The raw last_full_sync field left the form")
-console.log("local dates checks passed: es, pt and en")
+
+// The availability calendar: each column is headed by its own date and the arrows move by 14 days.
+const stay = load("src/lib/stay.ts")
+for (const zone of ["America/New_York", "UTC", "Asia/Kolkata"]) {
+  process.env.TZ = zone
+  assert.equal(stay.shiftDate("2026-07-20", 14), "2026-08-03", `14 days on in ${zone}`)
+  assert.equal(stay.shiftDate("2026-07-20", -14), "2026-07-06", `14 days back in ${zone}`)
+}
+// our calendar reads a day as midnight here, and moves with shiftDate
+const calendar = source("src/components/CalendarView.tsx")
+assert.match(calendar, /const at = \(iso: string\) => new Date\(iso \+ "T00:00:00"\)/)
+assert.ok(!/new Date\((?:d|iso|dates\[[^\]]*\])\)/.test(calendar), "no day is read as midnight UTC")
+assert.match(calendar, /setStart\(\(s\) => shiftDate\(s, days\)/)
+console.log("local dates checks passed: es, pt and en, and the availability calendar")

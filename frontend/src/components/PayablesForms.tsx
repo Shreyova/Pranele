@@ -4,7 +4,7 @@ import { useId, useState, type FormEvent, type ReactNode } from "react"
 
 import { call, getCurrentProperty } from "../lib/api"
 import { useT } from "../lib/i18n"
-import { fmtMoney, taxLabel, taxRates, useLocale } from "../lib/money"
+import { fmtMoney, taxLabel, taxRates, toMoney, useLocale } from "../lib/money"
 import { serverError } from "../lib/resource"
 import { todayPlus } from "../lib/stay"
 import { cn } from "../lib/utils"
@@ -136,7 +136,7 @@ export function NewBillSheet({ vendors, categories, onClose, onSaved }: {
   const from = vendors.find((v) => v.name === vendor)
   // a preview only: the server works out the bill
   const before = Number(amount) || 0
-  const tax = Math.round(before * Number(rate)) / 100
+  const tax = toMoney(before * Number(rate) / 100)
 
   async function save() {
     const bill = await call<{ name: string }>("kamra.payables.create_vendor_bill", {

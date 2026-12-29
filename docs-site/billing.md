@@ -549,7 +549,8 @@ reverse one.
 **Disputed bills**: open **...** on the bill, press **Dispute this bill** and say what the
 company disputes. The bill stays on the account, in aging and on the
 statement, marked Disputed, but gets no payment reminders and does not
-count towards the overdue credit block. **Clear the dispute** ends it.
+count towards the overdue credit block or as overdue in the
+[receivables chase order](/agent-engines). **Clear the dispute** ends it.
 
 **Write off a bill as bad debt** (Finance and Hotel Admin): when a
 company will not pay, press **Write off** under **...** on the open bill, enter the
@@ -707,9 +708,9 @@ A bill is always a whole number of the currency's smallest unit: 1 for yen and r
 - It posts to its own transaction code, **9200 Rounding**, so you can map it to its own GL account in Transaction codes.
 - Quotes and booking totals are rounded the same way, so a booking says what its bill will. A POS bill carries the rounding in its tax line, and refunds add up to the rounded amount paid.
 - A closed invoice keeps the total it was issued with.
-- Close, check-out and the group bill treat a bill as settled when what is left is under a cent (half the unit for yen and rupiah).
+- Close, check-out and the group bill treat a bill as settled when what is left is under a cent (half the unit for yen and rupiah, under a fil for dinar).
 
-To keep every decimal, go to Settings, Finance, Bill rounding and turn off **Round the bill total**. It is on by default. A rounding unit per payment method (cash to 0.05, for example) is not part of this yet.
+To keep every decimal, go to Settings, Finance, Bill rounding and turn off **Round the bill total**. It is on by default. A three-decimal currency (KWD, BHD, OMR, JOD) is rounded to its third decimal even with it off, because a smaller amount cannot be paid. A rounding unit per payment method (cash to 0.05, for example) is not part of this yet.
 
 ## Open a house account
 
@@ -917,9 +918,11 @@ including your own currency:
 | United Arab Emirates | USD, EUR, GBP, SAR, INR, PKR, CNY, RUB |
 | Brazil | USD, EUR, ARS, GBP, CLP, UYU, PYG |
 | Nicaragua | USD, EUR, CRC, HNL, MXN, CAD |
+| Samoa | NZD, AUD, USD, EUR, FJD |
 | Malaysia | USD, SGD, EUR, GBP, AUD, CNY, JPY, IDR |
 | Indonesia | USD, SGD, AUD, EUR, JPY, CNY, MYR, SAR |
 | Thailand | USD, EUR, GBP, CNY, JPY, AUD, SGD, INR |
+| Laos | USD, THB, CNY, EUR, VND, KRW, JPY |
 | Philippines | USD, EUR, JPY, KRW, CNY, AUD, SGD, HKD |
 | Germany | USD, GBP, CHF, PLN, CZK, DKK, SEK, NOK |
 

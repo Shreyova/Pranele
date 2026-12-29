@@ -34,9 +34,10 @@ runs:
       run: |
         pip install frappe-bench
         # pinned to a stable release tag, not the version-16 branch tip;
-        # v16.50.0 is the first v16 release fixed for CVE-2026-137550
+        # v16.68.0 has the security fixes published up to December 2026;
+        # the app itself needs v16.55.0 or later
         bench init --skip-redis-config-generation --skip-assets \
-          --frappe-branch v16.50.0 frappe-bench
+          --frappe-branch v16.68.0 frappe-bench
         cd frappe-bench
         bench set-config -g db_host 127.0.0.1
         bench set-config -g redis_cache redis://127.0.0.1:6379

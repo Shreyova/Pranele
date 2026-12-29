@@ -17,7 +17,8 @@ export type FreeTill = { name: string; terminal_name: string; kind: string; defa
 
 const box = "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-2 focus:outline-offset-1 focus:outline-brand-600"
 
-const round = (n: number) => Math.round(n * 100) / 100
+/** To the thousandth: a dinar has 1000 fils, and the server checks the sum. */
+const round = (n: number) => Math.round(n * 1000) / 1000
 
 export function OpenTillForm<S>({ free, another, onOpened, onCancel }: {
   free: FreeTill[]

@@ -6,6 +6,7 @@ import { LoadFailedBanner } from "../../components/ui/load-failed"
 import { PrimaryAction } from "../../components/ui/row-selection"
 import { Problem, SectionCard } from "../../components/ui/section-card"
 import { call } from "../../lib/api"
+import { useAuth } from "../../lib/auth"
 import { useT } from "../../lib/i18n"
 import { fmtMoney } from "../../lib/money"
 import { shortDay } from "../../lib/shortDay"
@@ -119,6 +120,10 @@ function SellSheet({ property, plans, customers, admin, start, onSold, onClose }
   const [plan, setPlan] = useState(plans[0]?.name ?? "")
   const [mode, setMode] = useState("Cash")
   const [voucher, setVoucher] = useState("")
+  const mayDiscount = useAuth().allowed("Recreation Membership", "give_discount", ["Hotel Admin", "System Manager", "Administrator"])
+  const [discount, setDiscount] = useState("")
+  const [discountType, setDiscountType] = useState<"Amount" | "Percent">("Amount")
+  const [discountReason, setDiscountReason] = useState("")
   const [company, setCompany] = useState("")
   const [family, setFamily] = useState<Found[]>([])
   const companies = useCall<{ name: string; company_name: string }[]>(admin ? "kamra.recreation.corporate_accounts" : null, { property }).data ?? []
@@ -131,12 +136,13 @@ function SellSheet({ property, plans, customers, admin, start, onSold, onClose }
     const out = await call<{ receipt?: string | null }>("kamra.recreation.sell_membership", {
       customer: person.customer, plan, paid: 1, mode, voucher_code: voucher.trim() || undefined, company: company || undefined,
       members: members.length ? JSON.stringify(members.map((f) => f.customer)) : undefined,
+      ...(discount ? { discount: Number(discount), discount_type: discountType, discount_reason: discountReason.trim() } : {}),
     })
     onSold(person, out.receipt)
   })
   return (
-    <FormSheet title={t("Sell a membership")} changed={who !== start || !!voucher || !!family.length} error={error} busy={busy}
-      submit={t("Sell membership")} ready={!!who && !!plan} onSubmit={() => { if (who) void sell(who) }} onClose={onClose}>
+    <FormSheet title={t("Sell a membership")} changed={who !== start || !!voucher || !!discount || !!family.length} error={error} busy={busy}
+      submit={t("Sell membership")} ready={!!who && !!plan && (!discount || !!discountReason.trim())} onSubmit={() => { if (who) void sell(who) }} onClose={onClose}>
       {who ? <Picked label={t("Customer")} person={who} onChange={() => setWho(null)} /> : (
         <div>
           <span className="mb-1 block text-sm font-medium text-zinc-700">{t("Customer")}</span>
@@ -164,7 +170,25 @@ function SellSheet({ property, plans, customers, admin, start, onSold, onClose }
           </select>
         </Field>
       )}
-      <Field label={t("Voucher code (optional)")}><input className={inputCls} value={voucher} onChange={(e) => setVoucher(e.target.value)} /></Field>
+      <Field label={t("Voucher code (optional)")}><input className={inputCls} value={voucher} disabled={!!discount} onChange={(e) => setVoucher(e.target.value)} /></Field>
+      {mayDiscount ? (
+        <div className="grid grid-cols-[1fr_7rem] gap-3">
+          <Field label={t("Discount (optional)")}>
+            <input className={inputCls} type="number" min={0} step="any" value={discount} disabled={!!voucher} onChange={(e) => setDiscount(e.target.value)} />
+          </Field>
+          <Field label={t("Discount type")}>
+            <select className={inputCls} value={discountType} onChange={(e) => setDiscountType(e.target.value as "Amount" | "Percent")}>
+              <option value="Amount">{t("Amount")}</option>
+              <option value="Percent">%</option>
+            </select>
+          </Field>
+          {discount ? (
+            <Field label={t("Reason for the discount")} className="col-span-2">
+              <input className={inputCls} value={discountReason} onChange={(e) => setDiscountReason(e.target.value)} />
+            </Field>
+          ) : null}
+        </div>
+      ) : null}
       {besides ? (
         <div>
           <span className="mb-1 block text-sm font-medium text-zinc-700">{t("Family members (up to {n} besides the holder)", { n: besides })}</span>
