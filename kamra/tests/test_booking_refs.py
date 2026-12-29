@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """A disabled room type / meal plan / rate plan is off sale: the resolver
 refuses it by exact ID unless the caller asks for an existing record."""
 
@@ -6,6 +7,7 @@ from __future__ import annotations
 import sys
 import types
 import unittest
+from unittest.mock import patch
 
 
 class _Row(dict):
@@ -26,7 +28,7 @@ ROWS = {
 }
 
 
-def _install_stub():
+def _stub():
 	frappe = types.ModuleType("frappe")
 
 	class ValidationError(Exception):
@@ -59,16 +61,23 @@ def _install_stub():
 	frappe.throw = throw
 	frappe.db = types.SimpleNamespace(get_value=get_value)
 	frappe.get_all = get_all
-	sys.modules["frappe"] = frappe
+	return frappe
 
 
+STUB = _stub()
 if "frappe" not in sys.modules:
-	_install_stub()
+	sys.modules["frappe"] = STUB
 
 from kamra import booking_refs  # noqa: E402
 
 
 class TestDisabledRefs(unittest.TestCase):
+	def setUp(self):
+		# on a bench the real frappe is loaded: read the rows above there too
+		stubbed = patch.object(booking_refs, "frappe", STUB)
+		stubbed.start()
+		self.addCleanup(stubbed.stop)
+
 	def test_active_id_code_and_name_resolve(self):
 		self.assertEqual(booking_refs.resolve_room_type("Palace", "Palace-DLX"), "Palace-DLX")
 		self.assertEqual(booking_refs.resolve_room_type("Palace", "dlx"), "Palace-DLX")
