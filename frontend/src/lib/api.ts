@@ -667,6 +667,9 @@ export const getDefaultProperty = () =>
 let currentProperty =
   localStorage.getItem("kamra_property") || DEMO_PROPERTY
 
+/** false on a browser that has not opened any hotel yet */
+export const hasCurrentProperty = () => !!localStorage.getItem("kamra_property")
+
 export function getCurrentProperty() {
   return currentProperty
 }

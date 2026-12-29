@@ -10,7 +10,9 @@ import {
 } from "react"
 import { useNavigate } from "react-router-dom"
 
-import { clearOfflineCache, isNetworkError, logout, whoami } from "./api"
+import {
+  clearOfflineCache, hasCurrentProperty, isNetworkError, logout, pickOwnProperty, whoami,
+} from "./api"
 import { hasPerm, type Can } from "./can"
 
 // Single source of auth truth for the app. Any component reads it via useAuth();
@@ -66,6 +68,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUserId(null)
         setRoles([])
       } else {
+        // The first sign-in on a browser: find the user's hotel before any
+        // screen asks for its data, or they all ask for the demo hotel and are
+        // refused. The shell loads the list again, and says so when it can't.
+        if (!hasCurrentProperty()) await pickOwnProperty().catch(() => undefined)
         setStatus("authed")
         setUser(w.full_name || w.user)
         setUserId(w.user)

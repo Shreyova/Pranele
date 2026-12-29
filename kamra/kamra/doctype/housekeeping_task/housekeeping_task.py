@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 # Copyright (c) 2026, HeyKoala and contributors
 # For license information, please see license.txt
 
@@ -56,6 +57,8 @@ class HousekeepingTask(Document):
 		if (self.status == "Verified" and self.task_type == "Inspection"
 				and not self.inspection_result):
 			self.db_set("inspection_result", "Passed", update_modified=False)
+		if self.flags.kamra_same_clean:
+			return  # the clean that closed this one has told the room and the desk
 		# Completed cleans flow back into the room's live status so the
 		# front desk (and any agent checking availability) sees readiness.
 		if self.task_type == "Room Check":
@@ -70,7 +73,8 @@ class HousekeepingTask(Document):
 			frappe.db.set_value("Room", self.room, "housekeeping_status", "Clean")
 			if self.due_by and now_datetime() > get_datetime(self.due_by):
 				self.db_set("breached", 1, update_modified=False)
-			from kamra.housekeeping import notify_room_ready
+			from kamra.housekeeping import close_other_cleans, notify_room_ready
+			close_other_cleans(self)
 			notify_room_ready(self)
 			try:
 				from kamra.turnover import on_checkout_clean_done
