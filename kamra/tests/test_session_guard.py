@@ -93,7 +93,7 @@ class SessionGuardTest(AuditTestCase):
 	def test_cache_only_session_is_ended(self):
 		frappe.db.set_value("User", USER, "enabled", 0)
 		self.sids = [frappe.generate_hash(length=20)]
-		frappe.cache.hset("session", self.sids[0], {"user": USER, "sid": self.sids[0], "data": {}})
+		frappe.cache.hset("session", stored_sid(self.sids[0]), {"user": USER, "sid": self.sids[0], "data": {}})
 		session_guard.end_sessions(USER)
 		self.assertIsNone(frappe.cache.hget("session", stored_sid(self.sids[0])))
 
@@ -101,7 +101,7 @@ class SessionGuardTest(AuditTestCase):
 		frappe.db.set_value("User", USER, "enabled", 0)
 		self.sids = _open_sessions(USER, 1)            # left over from before the fix
 		self.sids.append(frappe.generate_hash(length=20))
-		frappe.cache.hset("session", self.sids[1], {"user": USER, "sid": self.sids[1], "data": {}})
+		frappe.cache.hset("session", stored_sid(self.sids[1]), {"user": USER, "sid": self.sids[1], "data": {}})
 		user = frappe.get_doc("User", USER)
 		user.enabled = 1
 		user.save(ignore_permissions=True)
