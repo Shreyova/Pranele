@@ -8,6 +8,8 @@ import { useT } from "../../lib/i18n"
 import { settingsCards, type OpenCard } from "../../lib/settingsCards"
 import { useMedia } from "../../lib/useMedia"
 import { cn } from "../../lib/utils"
+import type { PlanUsage } from "./api"
+import { PlanUsageNotice } from "./PlanUsageCard"
 
 const TYPE_NAME: Record<PropertyMode, string> = { rental: "Vacation rental", hotel: "Hotel", resort: "Resort" }
 
@@ -25,10 +27,12 @@ export interface Found {
  *  eight cards - only the ones this person has pages in, each listing its
  *  pages. The filter box narrows the lists to what it finds. */
 export function SettingsHome({
-  pages, mode, modulesOn, canSetType, onCopy, filterBox, q, found, onClear, picked,
+  pages, mode, usage, modulesOn, canSetType, onCopy, filterBox, q, found, onClear, picked,
 }: {
   pages: AppNavItem[]
   mode: PropertyMode
+  /** what the hosted plan limits, for a notice when it runs short */
+  usage: PlanUsage[]
   /** how many of the modules a property can switch are on */
   modulesOn: number
   /** may change the property kind and its modules */
@@ -62,6 +66,7 @@ export function SettingsHome({
       <PageTitle>{t("Settings")}</PageTitle>
       {wide ? <PageActions>{filterBox}</PageActions> : filterBox}
 
+      {q ? null : <PlanUsageNotice usage={usage} />}
       {q ? null : (
         <section className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-xl border border-blue-200 bg-blue-50/60 px-4 py-3.5 dark:border-blue-500/30 dark:bg-blue-500/10">
           <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-blue-100 text-blue-600 dark:bg-blue-500/20 dark:text-blue-300">

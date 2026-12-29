@@ -447,6 +447,11 @@ _user = doc_events.setdefault("User", {})
 _current = _user.get("on_trash") or []
 _user["on_trash"] = ([_current] if isinstance(_current, str) else list(_current)) + ["kamra.push.forget_user"]
 del _user, _current
+# a hosted plan's number of staff logins, when it has a limit (added, never assigned)
+_user = doc_events.setdefault("User", {})
+_current = _user.get("validate") or []
+_user["validate"] = ([_current] if isinstance(_current, str) else list(_current)) + ["kamra.plan_limits.check_users"]
+del _user, _current
 # after a provider sign-in, before the session: its groups decide roles and properties
 on_social_login = ["kamra.sso_groups.apply"]
 # a sign-in key never lets a stranger make an account (added, never assigned)
@@ -681,7 +686,9 @@ auth_hooks = [
 
 # A file attached to a guest, booking or bill is moved to private files
 # however it was uploaded (kamra.file_privacy).
-doc_events["File"] = {"after_insert": "kamra.file_privacy.make_private"}
+doc_events["File"] = {"after_insert": "kamra.file_privacy.make_private",
+                      # a hosted plan's storage, when it has a limit
+                      "before_insert": "kamra.plan_limits.check_storage"}
 
 # The platform's own support team (all-hotels access) opening a hotel's
 # guest, booking, bill or company is written to that hotel's activity log

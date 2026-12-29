@@ -26,12 +26,14 @@ import {
   type TwoStepStatus,
   setModuleEnabled,
   staffRoles,
+  type PlanUsage,
   type RoleInfo,
   type SettingsModule,
   type StaffInput,
   type StaffRow,
 } from "./api"
 import { inputCls } from "./ModulePage"
+import { PlanUsageCard } from "./PlanUsageCard"
 import { Done, SettingsCard, SwitchRow } from "./SettingsCard"
 
 
@@ -748,9 +750,10 @@ const MODULE_LOOK: Record<string, { icon: LucideIcon; tile: string }> = {
 }
 
 export function ModulesPage({
-  modules, canToggle, onChanged,
+  modules, usage, canToggle, onChanged,
 }: {
   modules: SettingsModule[]
+  usage: PlanUsage[]
   canToggle: boolean
   onChanged: () => void
 }) {
@@ -786,6 +789,7 @@ export function ModulesPage({
   return (
     <div className="space-y-4">
       <Problem text={err} />
+      <PlanUsageCard usage={usage} />
       <SettingsCard id="card-modules" icon={ToggleRight} title="Modules"
         tip="Switch off what this property doesn't run. Its apps leave the launcher, search and the AI agent's tools for everyone. Data is kept and comes back when you switch it on.">
         {[

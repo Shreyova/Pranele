@@ -15,6 +15,7 @@ import frappe
 import requests
 from frappe.utils import add_days, cint, getdate, nowdate
 
+from kamra import plan_limits
 from kamra.assistant_privacy import processor_disclosure, scrub_for_llm
 from kamra.authz import require_perm
 from kamra.llm_compat import chat_payload, retry_chat_payload
@@ -833,6 +834,16 @@ REPLY_LANGS = {
 }
 
 
+def _provider(settings, api_key: str | None) -> tuple[str, str]:
+	"""(base URL, model) to call. The platform's own key only ever goes to the
+	platform's provider and model, whatever the hotel typed in Settings."""
+	if plan_limits.on_platform_key(api_key):
+		base, model = frappe.conf.get("kamra_agent_base_url"), frappe.conf.get("kamra_agent_model")
+	else:
+		base, model = settings.base_url, settings.model
+	return (base or "https://api.openai.com/v1").rstrip("/"), model or "gpt-4o-mini"
+
+
 def _reply_language(lang: str | None) -> str:
 	name = REPLY_LANGS.get(lang or "")
 	if not name:
@@ -999,6 +1010,8 @@ def test_connection(property: str, base_url: str | None = None,
 	base = (base_url or (s.base_url if s else None)
 	        or "https://api.openai.com/v1").rstrip("/")
 	mdl = model or (s.model if s else None) or "gpt-4o-mini"
+	if plan_limits.on_platform_key(key):
+		base, mdl = _provider(s, key)
 	headers = {"Authorization": f"Bearer {key}",
 	           "Content-Type": "application/json"}
 	body = chat_payload(
@@ -1086,11 +1099,11 @@ EMPTY_REPLY = ("The AI provider sent back an empty answer. Please ask again, "
                "or say it in fewer words.")
 
 
-def _retry_text(base: str, headers: dict, model: str, convo: list) -> str:
+def _retry_text(base: str, headers: dict, model: str, convo: list, meter=None) -> str:
 	"""One more try when the model answers with nothing (some providers do
 	after a long tool round). Touches no DB, so the stream can call it."""
 	try:
-		r = _post_chat(base, headers, chat_payload(model, convo, temperature=0.2))
+		r = _post_chat(base, headers, chat_payload(model, convo, temperature=0.2), meter)
 		if r.status_code == 200:
 			text = (r.json()["choices"][0]["message"].get("content") or "").strip()
 			if text:
@@ -1100,23 +1113,30 @@ def _retry_text(base: str, headers: dict, model: str, convo: list) -> str:
 	return EMPTY_REPLY
 
 
-def _post_chat(base: str, headers: dict, body: dict, *, stream: bool = False):
+def _post_chat(base: str, headers: dict, body: dict, meter=None, *, stream: bool = False):
 	"""POST /chat/completions, retrying once if the model rejects the payload.
 
 	GPT-5.6 luna/terra/sol refuse function tools on Chat Completions unless
 	``reasoning_effort`` is ``none`` (#23). Compatible hosts that already
 	accept the first body are unchanged.
+
+	`meter` (plan_limits.AiMeter) counts the tokens; a stream is counted as
+	it is read, with meter.stream.
 	"""
 	url = f"{base}/chat/completions"
+	metered = bool(meter and meter.on)
+	if stream and metered:
+		body = {**body, "stream_options": {"include_usage": True}}
 	resp = requests.post(url, headers=headers, json=body,
 	                     timeout=TIMEOUT, stream=stream)
-	if resp.status_code != 400:
-		return resp
-	retry = retry_chat_payload(body, resp.text or "")
-	if not retry:
-		return resp
-	return requests.post(url, headers=headers, json=retry,
-	                     timeout=TIMEOUT, stream=stream)
+	retry = resp.status_code == 400 and retry_chat_payload(body, resp.text or "")
+	if retry:
+		resp = requests.post(url, headers=headers, json=retry,
+		                     timeout=TIMEOUT, stream=stream)
+	if metered and not stream and resp.status_code == 200:
+		answer = resp.json()
+		meter.count(answer.get("usage"), body, json.dumps(answer.get("choices")))
+	return resp
 
 
 # a ticket the copilot raises is an agent's ticket - the same source the MCP
@@ -1486,14 +1506,17 @@ def ask(property: str, messages, lang: str | None = None):
 	if not api_key:
 		frappe.throw("No API key configured. Add your provider's key under "
 		             "Settings → AI assistant.")
+	blocked = plan_limits.ai_limit_message(api_key)
+	if blocked:
+		frappe.throw(blocked, plan_limits.PlanLimitReached)
+	meter = plan_limits.AiMeter(api_key)
 	if isinstance(messages, str):
 		messages = frappe.parse_json(messages)
 
 	system = _system_prompt(property, s, lang)
 	convo = [{"role": "system", "content": system}] + list(messages)
 
-	base = (s.base_url or "https://api.openai.com/v1").rstrip("/")
-	model = s.model or "gpt-4o-mini"
+	base, model = _provider(s, api_key)
 	headers = {"Authorization": f"Bearer {api_key}",
 	           "Content-Type": "application/json"}
 	actions = []
@@ -1503,7 +1526,7 @@ def ask(property: str, messages, lang: str | None = None):
 	frappe.local.kamra_chat_confirms = []
 	for _ in range(MAX_TOOL_ROUNDS):
 		resp = _post_chat(base, headers, chat_payload(
-			model, convo, tools=_tool_defs(), temperature=0.2))
+			model, convo, tools=_tool_defs(), temperature=0.2), meter)
 		if resp.status_code != 200:
 			frappe.throw(_provider_error(resp))
 		msg = resp.json()["choices"][0]["message"]
@@ -1513,7 +1536,7 @@ def ask(property: str, messages, lang: str | None = None):
 		if not calls:
 			reply = msg.get("content") or ""
 			if not reply.strip():
-				reply = _retry_text(base, headers, model, convo[:-1])
+				reply = _retry_text(base, headers, model, convo[:-1], meter)
 			return {"reply": reply + _missing_refs(reply), "actions": actions,
 			        "cards": _turn_cards()}
 
@@ -1558,11 +1581,15 @@ def ask_stream(property: str, messages, lang: str | None = None):
 	api_key = s.get_password("api_key", raise_exception=False)
 	if not api_key:
 		frappe.throw("No API key configured - Settings → AI assistant.")
+	blocked = plan_limits.ai_limit_message(api_key)
+	if blocked:
+		return Response(_sse("error", {"message": blocked, "code": "plan_limit"}) + _sse("done", {}),
+		                mimetype="text/event-stream")
+	meter = plan_limits.AiMeter(api_key)
 	if isinstance(messages, str):
 		messages = frappe.parse_json(messages)
 
-	base = (s.base_url or "https://api.openai.com/v1").rstrip("/")
-	model = s.model or "gpt-4o-mini"
+	base, model = _provider(s, api_key)
 	headers = {"Authorization": f"Bearer {api_key}",
 	           "Content-Type": "application/json"}
 	system = _system_prompt(property, s, lang)
@@ -1577,7 +1604,7 @@ def ask_stream(property: str, messages, lang: str | None = None):
 	frappe.local.kamra_chat_confirms = []
 	for _ in range(MAX_TOOL_ROUNDS):
 		resp = _post_chat(base, headers, chat_payload(
-			model, convo, tools=_tool_defs(), temperature=0.2))
+			model, convo, tools=_tool_defs(), temperature=0.2), meter)
 		if resp.status_code != 200:
 			if _out_of_credit(resp):
 				return Response(_sse("error", _no_credit()) + _sse("done", {}),
@@ -1629,13 +1656,13 @@ def ask_stream(property: str, messages, lang: str | None = None):
 				yield sse("card", card)
 		try:
 			# final answer streamed WITHOUT tools → the model must produce text
-			r = _post_chat(base, headers, chat_payload(
-				model, convo, stream=True, temperature=0.2), stream=True)
+			body = chat_payload(model, convo, stream=True, temperature=0.2)
+			r = _post_chat(base, headers, body, meter, stream=True)
 			if r.status_code != 200:
 				yield sse("error", no_credit if _out_of_credit(r)
 				          else {"message": f"AI provider error ({r.status_code})"})
 			else:
-				for raw in r.iter_lines():
+				for raw in meter.stream(r.iter_lines(), body):
 					if not raw:
 						continue
 					line = raw.decode("utf-8")
@@ -1653,7 +1680,7 @@ def ask_stream(property: str, messages, lang: str | None = None):
 						yield sse("token", {"text": delta["content"]})
 				text = "".join(streamed)
 				if not text.strip():
-					text = first_text.strip() or _retry_text(base, headers, model, convo)
+					text = first_text.strip() or _retry_text(base, headers, model, convo, meter)
 					yield sse("token", {"text": text})
 				missing = [r for r in refs if r not in text][:3]
 				if missing:
@@ -1731,10 +1758,14 @@ def help_ask(property: str, messages):
 	api_key = s.get_password("api_key", raise_exception=False)
 	if not api_key:
 		frappe.throw("No API key configured - Settings → AI assistant.")
+	blocked = plan_limits.ai_limit_message(api_key)
+	if blocked:
+		return Response(_sse("error", {"message": blocked, "code": "plan_limit"}) + _sse("done", {}),
+		                mimetype="text/event-stream")
+	meter = plan_limits.AiMeter(api_key)
 	if isinstance(messages, str):
 		messages = frappe.parse_json(messages)
-	base = (s.base_url or "https://api.openai.com/v1").rstrip("/")
-	model = s.model or "gpt-4o-mini"
+	base, model = _provider(s, api_key)
 	headers = {"Authorization": f"Bearer {api_key}",
 	           "Content-Type": "application/json"}
 	convo = [{"role": "system", "content": HELP_SYSTEM}] + list(messages)
@@ -1743,13 +1774,13 @@ def help_ask(property: str, messages):
 
 	def gen():
 		try:
-			r = _post_chat(base, headers, chat_payload(
-				model, convo, stream=True, temperature=0.3), stream=True)
+			body = chat_payload(model, convo, stream=True, temperature=0.3)
+			r = _post_chat(base, headers, body, meter, stream=True)
 			if r.status_code != 200:
 				yield sse("error", no_credit if _out_of_credit(r)
 				          else {"message": f"AI provider error ({r.status_code})"})
 			else:
-				for raw in r.iter_lines():
+				for raw in meter.stream(r.iter_lines(), body):
 					if not raw:
 						continue
 					line = raw.decode("utf-8")
