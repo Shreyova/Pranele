@@ -69,8 +69,7 @@ def registry(property: str):
 	cats = [
 		{
 			"category": "Kamra apps",
-			"blurb": "The parts of your PMS. Self-hosted, every one is "
-			         "included; on Kamra Cloud, your plan decides which run.",
+			"blurb": "The parts of your PMS. Every one is included.",
 			"cards": _app_modules(),
 		},
 		{

@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /*  Forecast: occupancy and room revenue for the next nights
     (kamra.forecast.occupancy_forecast). Without an OpenRouter key the server sends a
     baseline from the property's own history and this screen nudges towards the AI
@@ -71,7 +72,7 @@ export default function Forecast() {
 
       {data?.reason === "no_key" && (
         <p className="rounded bg-amber-50 p-3 text-sm text-amber-900">
-          {t("This is a baseline from your own history. The AI time-series forecast is also available: turn it on with Kamra Cloud, or add an OpenRouter key under")}{" "}
+          {t("This is a baseline from your own history. The AI time-series forecast is also available: add an OpenRouter key under")}{" "}
           <Link className="underline" to="/settings/ai">{t("Settings → AI assistant")}</Link>
           {" "}{t("with OpenRouter as the provider.")}
         </p>
