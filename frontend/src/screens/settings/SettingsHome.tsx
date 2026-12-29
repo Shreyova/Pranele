@@ -9,7 +9,7 @@ import { settingsCards, type OpenCard } from "../../lib/settingsCards"
 import { useMedia } from "../../lib/useMedia"
 import { cn } from "../../lib/utils"
 
-const TYPE_NAME: Record<PropertyMode, string> = { rental: "Rental", hotel: "Hotel", resort: "Resort" }
+const TYPE_NAME: Record<PropertyMode, string> = { rental: "Vacation rental", hotel: "Hotel", resort: "Resort" }
 
 /** Pages a card lists before "+n more". */
 const FIRST = 6

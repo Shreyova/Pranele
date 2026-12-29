@@ -21,12 +21,12 @@ a phone, pick them from the list at the top of the page.
 | **Connections** | Marketplace, OTA room mappings, travel agents, AI, webhooks and the booking engine |
 | **Account** | Languages, appearance, importing data, adding a property, system health |
 
-You see only the cards you have pages in. A short-term rental lists fewer
+You see only the cards you have pages in. A vacation rental lists fewer
 pages: its rooms are **Units**, and what it seldom needs (floors, room types,
 rate plans) is found with the filter box or the search at the top. Above the cards, **Property type**
-shows whether your team gets the Rental, Hotel or Resort menu. It follows
-the **Property kind** (Hotel or Short Term Rental) and the modules you run:
-a hotel with F&B or Events gets the Resort menu. The Rental menu has a
+shows whether your team gets the Vacation rental, Hotel or Resort menu. It follows
+the **Property kind** (Hotel or Vacation rental) and the modules you run:
+a hotel with F&B or Events gets the Resort menu. The Vacation rental menu has a
 **Calendar** (bookings, turnovers and prices) and a short **Front desk**:
 **Arrivals**, **Who's in** and **Departures**.
 

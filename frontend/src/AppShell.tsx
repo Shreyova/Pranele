@@ -319,7 +319,7 @@ function PropertySwitcher({
 
   if (!here) return null
   // "Hotel · 14 rooms" under the name; the city where that is not known yet
-  const kind = mode && { rental: t("Rental"), hotel: t("Hotel"), resort: t("Resort") }[mode]
+  const kind = mode && { rental: t("Vacation rental"), hotel: t("Hotel"), resort: t("Resort") }[mode]
   const size = here.rooms === undefined ? "" : mode === "rental"
     ? tn(here.rooms, "{n} unit", "{n} units")
     : tn(here.rooms, "{n} room", "{n} rooms")

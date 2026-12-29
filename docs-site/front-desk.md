@@ -29,7 +29,7 @@ seconds.
   left already. **Rooms ready** is the rooms you can
   hand over now: empty, clean or inspected, and not out of service.
   **Collected today** is the money taken, by how it was paid, and what is
-  still due. Each card opens what is behind it. A Short Term Rental sees
+  still due. Each card opens what is behind it. A vacation rental sees
   **Occupancy, month to date** in place of Rooms ready, and a resort also
   has the month so far (ADR, RevPAR, occupancy) under the cards, both for
   the people who see money.
