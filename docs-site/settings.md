@@ -26,7 +26,9 @@ pages: its rooms are **Units**, and what it seldom needs (floors, room types,
 rate plans) is found with the filter box or the search at the top. Above the cards, **Property type**
 shows whether your team gets the Rental, Hotel or Resort menu. It follows
 the **Property kind** (Hotel or Short Term Rental) and the modules you run:
-a hotel with F&B or Events gets the Resort menu.
+a hotel with F&B or Events gets the Resort menu. The Rental menu has a
+**Calendar** (bookings, turnovers and prices) and a short **Front desk**:
+**Arrivals**, **Who's in** and **Departures**.
 
 ## Find a setting
 

@@ -295,7 +295,7 @@ export interface AppNavItem {
   when?: "verify" | "zatca" | "usage"
 }
 
-/** Setup a short-term rental seldom needs: its Settings leaves it to search. */
+/** Pages a short-term rental seldom needs: its menu leaves them to search. */
 const NOT_RENTAL: PropertyMode[] = ["hotel", "resort"]
 
 export interface AppDef {
@@ -353,7 +353,6 @@ export const APPS: AppDef[] = [
     tint: APP_TILE,
     description: "Arrivals, departures, bookings and guests - the day's work.",
     gate: "front-desk",
-    modes: ["hotel", "resort"],
     items: [
       { to: "/in-house?tab=arrivals", label: "Arrivals", icon: LogIn, group: "Desk",
         keywords: ["Due in", "Check in", "Expected today"] },
@@ -361,7 +360,8 @@ export const APPS: AppDef[] = [
         keywords: ["In House", "In-house guests", "Who is in", "Staying"] },
       { to: "/in-house?tab=departures", label: "Departures", icon: LogOut, group: "Desk",
         keywords: ["Due out", "Check out", "Leaving today"] },
-      { to: "/tape", label: "Room plan", icon: LayoutGrid, group: "Desk", perm: ["Room", "view_tape"],
+      // a rental has its Calendar module for this
+      { to: "/tape", label: "Room plan", icon: LayoutGrid, group: "Desk", modes: NOT_RENTAL, perm: ["Room", "view_tape"],
         keywords: ["Tape Chart", "Room chart", "Stay chart"] },
       { to: "/calendar", label: "Calendar", icon: CalendarDays, group: "Desk", perm: ["Room", "view_tape"] },
       // today's arrivals and one reservation list across the user's hotels
@@ -375,8 +375,8 @@ export const APPS: AppDef[] = [
       { to: "/end-of-day", label: "Daily close", icon: MoonStar, group: "Close the day", app: "front-desk",
         keywords: EOD_KEYWORDS },
       // two fixed views of Arrivals (lib/deskList)
-      { to: "/in-house?tab=arrivals&view=vip", label: "VIP arrivals", icon: Star, group: "Saved views" },
-      { to: "/in-house?tab=arrivals&view=late", label: "Late arrivals", icon: Clock, group: "Saved views" },
+      { to: "/in-house?tab=arrivals&view=vip", label: "VIP arrivals", icon: Star, group: "Saved views", modes: NOT_RENTAL },
+      { to: "/in-house?tab=arrivals&view=late", label: "Late arrivals", icon: Clock, group: "Saved views", modes: NOT_RENTAL },
     ],
     // the night audit's wizard and pack stay in Front Desk or Finance,
     // whichever you came from (both list Night Audit)
