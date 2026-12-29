@@ -43,9 +43,20 @@ export interface SettingsModule {
   values: Record<string, unknown>
 }
 
+/** One limit of the hosted plan, and how much of it is used (kamra.plan_limits). */
+export interface PlanUsage {
+  kind: "storage" | "users" | "ai"
+  used: number
+  limit: number
+  percent: number
+  state: "ok" | "near" | "full"
+}
+
 export interface SettingsSchema {
   modules: SettingsModule[]
   enabled_modules: string[]
+  /** empty when the site has no limits, or for someone who isn't an admin */
+  plan_usage: PlanUsage[]
   unlock_url?: string
   is_admin: boolean
   is_it_admin: boolean

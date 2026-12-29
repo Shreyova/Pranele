@@ -133,6 +133,34 @@ switching a module back on brings it back as it was.
 
 ![Settings → Modules](/img/settings/modules.png)
 
+## Plan limits (hosted sites)
+
+Whoever hosts the site can limit what a plan includes. The numbers go in the
+site's config, next to the plan's modules (`kamra_allowed_modules`). A key
+that isn't set means no limit, so a self-hosted site has none.
+
+| Site config key | What it limits | At the limit |
+| --- | --- | --- |
+| `kamra_storage_limit_mb` | Uploaded files, in MB (not the database) | New uploads stop. Files for a guest, a stay or a bill still save |
+| `kamra_user_limit` | Staff who can sign in. Administrator, Pranele Agent and connected apps don't count | A new or switched-back-on login is refused. Everyone who has one keeps it |
+| `kamra_ai_token_limit` | AI tokens a month on the host's own key (`kamra_agent_api_key`). A hotel's own key is never limited | The agent says so and answers again on the 1st |
+
+For example, with made-up numbers:
+
+```bash
+bench --site your-site set-config -p kamra_storage_limit_mb 1024
+bench --site your-site set-config -p kamra_user_limit 5
+bench --site your-site set-config -p kamra_ai_token_limit 1000000
+```
+
+The limits are for the whole site, not for each property on it. Bookings,
+check-in and billing keep working at any limit. **Settings → Modules** shows
+an admin what is used, and the Settings home shows a notice from 80%.
+
+With the host's key, the agent always uses the host's provider and model
+(`kamra_agent_base_url`, `kamra_agent_model`), so the key is never sent to an
+address typed in Settings.
+
 ## Integrations
 
 - **Payments**: the gateway used for payment links (advances, deposits,

@@ -74,4 +74,7 @@ def retry_chat_payload(body: dict, error_text: str) -> dict | None:
 	if "temperature" in text and "temperature" in retry:
 		retry.pop("temperature", None)
 		changed = True
+	if "stream_options" in text and "stream_options" in retry:
+		retry.pop("stream_options")
+		changed = True
 	return retry if changed else None

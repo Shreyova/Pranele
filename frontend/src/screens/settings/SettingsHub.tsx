@@ -112,7 +112,7 @@ const CUSTOM_PAGES: CustomPage[] = [
     keywords: "role permission rbac rights matrix concierge custom role approve void who can agent ai" },
   { id: "modules", title: "Modules", group: "access", icon: ToggleRight,
     description: "Switch off the parts of Kamra this property doesn't run.",
-    keywords: "apps enable disable switch off restaurant banquets events housekeeping" },
+    keywords: "apps enable disable switch off restaurant banquets events housekeeping plan usage limit storage" },
   { id: "payments", title: "Payments", group: "integrations", icon: CreditCard,
     description: "The payment-link gateway for advances and bill settlement.",
     keywords: "razorpay cashfree gateway payment link keys webhook" },
@@ -355,6 +355,7 @@ export default function SettingsHub() {
         <SettingsHome
           pages={settingsPages}
           mode={mode}
+          usage={schema.plan_usage}
           modulesOn={schema.modules.filter((m) => m.toggle && m.enabled).length}
           canSetType={schema.is_admin}
           onCopy={schema.is_admin ? () => setCopyOpen(true) : undefined}
@@ -522,7 +523,7 @@ function CustomPageBody({
     case "roles":
       return <RolesPage />
     case "modules":
-      return <ModulesPage modules={schema.modules} canToggle={schema.is_admin} onChanged={onModulesChanged} />
+      return <ModulesPage modules={schema.modules} usage={schema.plan_usage} canToggle={schema.is_admin} onChanged={onModulesChanged} />
     case "payments":
       return <PaymentsSection property={property} />
     case "ai":

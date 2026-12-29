@@ -1057,9 +1057,12 @@ def settings_schema(property: str) -> dict:
 			             for sec in m.sections if not sec.countries or country in sec.countries],
 			"values": _values(property, m),
 		})
+	from kamra.plan_limits import usage
 	return {
 		"modules": modules,
 		"enabled_modules": enabled,
+		# what the hosted plan limits and how much is used; [] without limits
+		"plan_usage": usage() if roles & set(ADMIN) else [],
 		"unlock_url": lock["unlock_url"],
 		"is_admin": bool(roles & set(ADMIN)),
 		"is_it_admin": bool(roles & {"System Manager", "Administrator"}),
