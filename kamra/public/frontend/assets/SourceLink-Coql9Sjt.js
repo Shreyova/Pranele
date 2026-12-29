@@ -1,0 +1,1 @@
+import{j as o}from"./vendor-B2HoTYdy.js";import{u as n,aG as s}from"./index-CIqEB1Zt.js";function u({className:r=""}){const{t:e}=n();return o.jsx("a",{href:s,target:"_blank",rel:"noreferrer",className:`hover:underline ${r}`,children:e("Source code")})}export{u as S};
