@@ -32,6 +32,7 @@ export interface Visit { name: string; facility_name: string; who: string; payme
 export interface Plan {
   name: string; plan_name: string; period: string; price: number; visit_limit: number; facilities: string[]
   members_allowed?: number
+  visit_limit_per?: string
 }
 export interface Customer { name: string; full_name: string; phone: string | null }
 export interface Desk { facilities: Facility[]; visits: Visit[]; plans: Plan[]; customers: Customer[] }

@@ -55,6 +55,7 @@ export const VOICE_LANGS: [string, string][] = [
   ["vi-VN", "Tiếng Việt"],
   ["sw-TZ", "Kiswahili"],
   ["th-TH", "ไทย"],
+  ["lo-LA", "ລາວ"],
 ]
 
 const KEY = "kamra_voice_lang"

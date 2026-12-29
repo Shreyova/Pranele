@@ -25,7 +25,7 @@ export interface Found {
  *  eight cards - only the ones this person has pages in, each listing its
  *  pages. The filter box narrows the lists to what it finds. */
 export function SettingsHome({
-  pages, mode, modulesOn, canSetType, filterBox, q, found, onClear, picked,
+  pages, mode, modulesOn, canSetType, onCopy, filterBox, q, found, onClear, picked,
 }: {
   pages: AppNavItem[]
   mode: PropertyMode
@@ -33,6 +33,8 @@ export function SettingsHome({
   modulesOn: number
   /** may change the property kind and its modules */
   canSetType: boolean
+  /** opens "copy these settings to other properties" */
+  onCopy?: () => void
   filterBox: ReactNode
   /** what is typed in it, and what that finds */
   q: string
@@ -80,6 +82,12 @@ export function SettingsHome({
                 className="inline-flex items-center rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-sm font-medium text-blue-700 hover:bg-blue-50 dark:border-blue-500/40 dark:text-blue-300">
                 {t("Change")}
               </Link>
+              {onCopy ? (
+                <button type="button" onClick={onCopy}
+                  className="rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-sm font-medium text-blue-700 hover:bg-blue-50 dark:border-blue-500/40 dark:text-blue-300">
+                  {t("Copy settings to other properties")}
+                </button>
+              ) : null}
             </div>
           ) : <span className={badgeCls}>{modulesLabel}</span>}
         </section>

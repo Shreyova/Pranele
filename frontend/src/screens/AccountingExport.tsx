@@ -14,7 +14,7 @@ import { SectionCard } from "../components/ui/section-card"
 import { useBooks } from "../lib/books"
 import { downloadCsv } from "../lib/csv"
 import { useT } from "../lib/i18n"
-import { fmtMoney, useLocale } from "../lib/money"
+import { calcDigits, fmtMoney, useLocale } from "../lib/money"
 import { todayPlus } from "../lib/stay"
 import { cn } from "../lib/utils"
 
@@ -34,7 +34,7 @@ interface ExportData {
  *  never translated, and how to pull the value. */
 type Col = { header: string; pick: (r: Row, d: ExportData) => string; figure?: boolean }
 
-const money = (v: unknown) => String(Number(v ?? 0).toFixed(2))
+const money = (v: unknown) => String(Number(v ?? 0).toFixed(calcDigits()))
 const compHeader = (c: string) => c.toUpperCase()
 
 /** A column of money, by the row's key. */

@@ -165,6 +165,8 @@ def on_room_change(doc, method=None):
 
 
 def _portal(docs: list, property: str, from_date: str, to_date: str) -> dict:
+	from kamra.ledger import calc_digits
+	digits = calc_digits(property)
 	rooms = []
 	seen = set()
 	show = False
@@ -275,7 +277,7 @@ def _portal(docs: list, property: str, from_date: str, to_date: str) -> dict:
 		"room": name,
 		"room_number": (meta.get(name) or {}).get("room_number") or name,
 		"occupancy_status": (meta.get(name) or {}).get("occupancy_status") or "",
-		"revenue": round(by_room.get(name, 0.0), 2),
+		"revenue": round(by_room.get(name, 0.0), digits),
 	} for name in rooms]
 	occupancy = round(100 * sold / (len(rooms) * span), 1) if rooms and span else 0
 	return {
@@ -287,7 +289,7 @@ def _portal(docs: list, property: str, from_date: str, to_date: str) -> dict:
 		"units": units,
 		"occupancy_pct": occupancy,
 		"room_nights": sold,
-		"revenue": round(revenue, 2),
+		"revenue": round(revenue, digits),
 		"bookings": bookings,
 		"blocks": block_rows,
 	}
@@ -542,6 +544,8 @@ def my_statement(property: str, month: str) -> dict:
 
 
 def statement(docs: list, property: str, month: str) -> dict:
+	from kamra.ledger import calc_digits
+	digits = calc_digits(property)
 	text = (month or "").strip()
 	if len(text) < 7 or text[4] != "-":
 		frappe.throw(_("Pick a month."))
@@ -558,7 +562,7 @@ def statement(docs: list, property: str, month: str) -> dict:
 			nights[b["room"]] = nights.get(b["room"], 0) + max(0, date_diff(leave, arrive))
 		for unit in part["units"]:
 			percent = own.get(unit["room"], flt(doc.commission_percent))
-			cut = round(unit["revenue"] * percent / 100, 2)
+			cut = round(unit["revenue"] * percent / 100, digits)
 			lines.append({
 				"owner_name": doc.owner_name, "room": unit["room"],
 				"room_number": unit["room_number"],
@@ -570,10 +574,10 @@ def statement(docs: list, property: str, month: str) -> dict:
 			if c.posting_date and start <= getdate(c.posting_date) <= end:
 				costs.append({"owner_name": doc.owner_name, "date": str(c.posting_date),
 				              "room": c.room, "description": c.description,
-				              "amount": round(flt(c.amount), 2)})
-	revenue = round(sum(r["revenue"] for r in lines), 2)
-	commission = round(sum(r["commission"] for r in lines), 2)
-	cost = round(sum(c["amount"] for c in costs), 2)
+				              "amount": round(flt(c.amount), digits)})
+	revenue = round(sum(r["revenue"] for r in lines), digits)
+	commission = round(sum(r["commission"] for r in lines), digits)
+	cost = round(sum(c["amount"] for c in costs), digits)
 	return {
 		"from_date": str(start),
 		"to_date": str(end),
@@ -581,7 +585,7 @@ def statement(docs: list, property: str, month: str) -> dict:
 		"revenue": revenue,
 		"commission": commission,
 		"costs": cost,
-		"payout": round(revenue - commission - cost, 2),
+		"payout": round(revenue - commission - cost, digits),
 		"lines": lines,
 		"cost_lines": costs,
 	}
@@ -594,6 +598,8 @@ def add_owner_cost(owner: str, posting_date: str, description: str, amount: floa
 	"""Charge a cost to an owner (cleaning, a repair, a fee). It comes off
 	the payout of the month it is dated in."""
 	doc = frappe.get_doc("Unit Owner", owner)
+	from kamra.ledger import calc_digits
+	digits = calc_digits(doc.property)
 	from kamra.authz import assert_property_access
 	assert_property_access(doc.property)
 	if not (description or "").strip() or not flt(amount):
@@ -602,7 +608,7 @@ def add_owner_cost(owner: str, posting_date: str, description: str, amount: floa
 		frappe.throw(_("{0} is not one of this owner's units.").format(room))
 	doc.append("costs", {"posting_date": posting_date, "room": room or None,
 	                     "description": description.strip()[:140],
-	                     "amount": round(flt(amount), 2)})
+	                     "amount": round(flt(amount), digits)})
 	doc.save()
 	return {"name": doc.name, "costs": len(doc.costs)}
 

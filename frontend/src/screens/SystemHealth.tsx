@@ -12,6 +12,7 @@ import {
   XCircle,
 } from "lucide-react"
 import { InfoTip } from "../components/InfoTip"
+import { Backups } from "../components/Backups"
 import { Button } from "../components/ui/button"
 import { LoadFailedBanner } from "../components/ui/load-failed"
 import { PageTitle } from "../components/ui/page-title"
@@ -44,6 +45,7 @@ type HealthPayload = {
     error?: string | null
     body_preview?: string
   }
+  managed_updates?: boolean
   upgrade: {
     docs: string
     releases: string
@@ -126,7 +128,9 @@ export default function SystemHealth() {
       <PageTitle>{t("System Health")}</PageTitle>
       <div className="flex items-center justify-between gap-3">
         <InfoTip label="System Health">
-          {t("Check the status of this Kamra site and whether a newer open-source release is available.")}
+          {data?.managed_updates
+            ? t("Check the status of this Kamra site.")
+            : t("Check the status of this Kamra site and whether a newer open-source release is available.")}
         </InfoTip>
         <Button variant="outline" disabled={busy} onClick={() => void load(true)}>
           <RefreshCw className={cn("size-4", busy && "animate-spin")} aria-hidden />
@@ -185,6 +189,15 @@ export default function SystemHealth() {
             })}
           </SettingsCard>
 
+          <Backups />
+
+          {data.managed_updates ? (
+            <SettingsCard id="health-upgrade" icon={CircleArrowUp} tone={2} title="Version">
+              <p className={cn(cardBody, "text-zinc-700")}>
+                {t("Your host installs Kamra updates for you. There is nothing to do here.")}
+              </p>
+            </SettingsCard>
+          ) : (
           <SettingsCard id="health-upgrade" icon={CircleArrowUp} tone={2} title="How to upgrade">
             <div className={cn(cardBody, "text-zinc-700")}>
               <p>{t(data.upgrade.note)}</p>
@@ -204,6 +217,7 @@ export default function SystemHealth() {
               ))}
             </div>
           </SettingsCard>
+          )}
         </>
       )}
     </div>

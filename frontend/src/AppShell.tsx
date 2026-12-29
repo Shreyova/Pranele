@@ -33,6 +33,7 @@ import UpdateNag from "./components/UpdateNag"
 import ErrorBoundary from "./components/ErrorBoundary"
 import SetupNag from "./components/SetupNag"
 import { ConnectionBannerSlot } from "./components/ConnectionBanner"
+import WhatsNewTour from "./components/WhatsNewTour"
 import { Avatar } from "./components/ui/avatar"
 import { Button } from "./components/ui/button"
 import {
@@ -58,6 +59,7 @@ import {
   myProperties,
   setCurrentProperty,
   type PropertyRow,
+  signInOptions,
 } from "./lib/api"
 import { useAuth } from "./lib/auth"
 import { deskCountsOf, type DeskTab, type DeskView } from "./lib/deskList"
@@ -74,6 +76,7 @@ import { useKiosk } from "./lib/kiosk"
 import { getSiteInfo, versionLabel } from "./lib/siteInfo"
 import AlertSettings from "./components/AlertSettings"
 import NotificationHost from "./components/NotificationHost"
+import PhoneEmergencyAlert from "./components/PhoneEmergencyAlert"
 import NotificationBell from "./components/NotificationBell"
 import CashierPinDialog from "./components/CashierPinDialog"
 import { useCashierAuth } from "./lib/cashierAuth"
@@ -469,6 +472,10 @@ function AccountMenu({
   const [open, setOpen] = useState(false)
   const { status: pinStatus, refresh: refreshPinStatus } = useCashierAuth()
   const [settingPin, setSettingPin] = useState(false)
+  const [passwords, setPasswords] = useState(true)
+  useEffect(() => {
+    signInOptions().then((o) => setPasswords(o.password_login))
+  }, [])
   const [dark, setDark] = useState(() =>
     document.documentElement.classList.contains("dark"),
   )
@@ -574,15 +581,17 @@ function AccountMenu({
             <SettingsIcon className="size-4 shrink-0 text-zinc-500" aria-hidden />
             {t("Settings")}
           </button>
-          <button
-            type="button"
-            role="menuitem"
-            className={itemCls}
-            onClick={() => go("/update-password")}
-          >
-            <KeyRound className="size-4 shrink-0 text-zinc-500" aria-hidden />
-            {t("Change password")}
-          </button>
+          {passwords && (
+            <button
+              type="button"
+              role="menuitem"
+              className={itemCls}
+              onClick={() => go("/update-password")}
+            >
+              <KeyRound className="size-4 shrink-0 text-zinc-500" aria-hidden />
+              {t("Change password")}
+            </button>
+          )}
           <button type="button" role="menuitem" className={itemCls} onClick={() => go("/apps")}>
             <LayoutGrid className="size-4 shrink-0 text-zinc-500" aria-hidden />
             {t("View all apps")}
@@ -1124,6 +1133,7 @@ export default function AppShell() {
     ) : (
       <Link
         key={item.to}
+        data-tour={`nav-${item.to!.slice(1).replace(/\//g, "-")}`}
         to={deskDate && deskTab(item) ? `${item.to}&date=${encodeURIComponent(deskDate)}` : item.to!}
         // more than one entry can lead to a page (a tab, "my" tasks): mark
         // the one the address names, not every one on its path
@@ -1287,6 +1297,7 @@ export default function AppShell() {
       <NotificationHost />
       <div ref={topRef}>
       <ConnectionBannerSlot />
+      <PhoneEmergencyAlert property={property} />
       {demoMode && !kiosk && (
         <div className="bg-amber-500 px-4 py-1.5 text-center text-xs font-medium text-amber-950">
           {t("Shared playground, not your hotel. Data is wiped every night.")}
@@ -1297,6 +1308,7 @@ export default function AppShell() {
       {!kiosk && !demoMode && <UpdateNag />}
       {!kiosk && !demoMode && properties.some((p) => p.name === property) && <SetupNag />}
       </div>
+      {!kiosk && !demoMode && <WhatsNewTour />}
       {/* The frame every page shares: the header across the top on the grey
           canvas, then the rail, the work panel (sub-menu + page) and the
           right-hand panel, each a white card. */}

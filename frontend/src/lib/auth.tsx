@@ -10,7 +10,7 @@ import {
 } from "react"
 import { useNavigate } from "react-router-dom"
 
-import { isNetworkError, logout, whoami } from "./api"
+import { clearOfflineCache, isNetworkError, logout, whoami } from "./api"
 import { hasPerm, type Can } from "./can"
 
 // Single source of auth truth for the app. Any component reads it via useAuth();
@@ -58,6 +58,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // for the login screen when it happened mid-work
         if (statusRef.current === "authed")
           sessionStorage.setItem("kamra_session_ended", "1")
+        // a 401/403 that turned out to be a lost session: the offline copies
+        // must not outlive it
+        clearOfflineCache()
         setStatus("anon")
         setUser(null)
         setUserId(null)
@@ -78,6 +81,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       if (statusRef.current === "authed")
         sessionStorage.setItem("kamra_session_ended", "1")
+      clearOfflineCache()
       setStatus("anon")
       setUser(null)
       setUserId(null)

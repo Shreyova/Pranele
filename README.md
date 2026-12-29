@@ -86,7 +86,7 @@ On Frappe Cloud, add this repository to the bench group on the `main` branch, de
 ## Development
 
 ```bash
-bench init --frappe-branch v16.50.0 frappe-bench && cd frappe-bench
+bench init --frappe-branch v16.55.0 frappe-bench && cd frappe-bench
 bench get-app payments --branch version-16
 bench get-app https://github.com/Shreyova/Pranele --branch main
 bench new-site pms.localhost --admin-password admin

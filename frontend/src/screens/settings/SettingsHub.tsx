@@ -18,6 +18,7 @@ import {
   ListTodo,
   Mail,
   Palette,
+  Phone,
   ScrollText,
   Search,
   ShieldCheck,
@@ -58,6 +59,7 @@ import {
   NightAuditScheduleCard,
   SpeedCheckCard,
 } from "./pageCards"
+import { CopySettingsSheet } from "./CopySettingsSheet"
 import { EmailInboxPage } from "./EmailInboxPage"
 import { LanguagesPage } from "./LanguagesPage"
 import { McpAccessPage } from "./McpAccessPage"
@@ -86,6 +88,7 @@ const MODULE_ICON: Record<string, LucideIcon> = {
   revenue: BarChart3,
   finance: Landmark,
   "booking-engine": Globe,
+  phones: Phone,
 }
 
 interface CustomPage {
@@ -173,6 +176,7 @@ export default function SettingsHub() {
   const [q, setQ] = useState("")
   const [searchOpen, setSearchOpen] = useState(false)
   const [toggleBusy, setToggleBusy] = useState(false)
+  const [copyOpen, setCopyOpen] = useState(false)
   const [toggleError, setToggleError] = useState<string | null>(null)
   useEffect(() => setToggleError(null), [section])
   const searchRef = useRef<HTMLInputElement>(null)
@@ -347,11 +351,13 @@ export default function SettingsHub() {
     if (!settingsPages) return <p className="py-10 text-center text-sm text-zinc-400">{t("Loading…")}</p>
     if (settingsPages.length)
       return (
+        <>
         <SettingsHome
           pages={settingsPages}
           mode={mode}
           modulesOn={schema.modules.filter((m) => m.toggle && m.enabled).length}
           canSetType={schema.is_admin}
+          onCopy={schema.is_admin ? () => setCopyOpen(true) : undefined}
           filterBox={searchBox}
           q={q.trim()}
           found={hits}
@@ -361,6 +367,8 @@ export default function SettingsHub() {
           }}
           picked={search.get("card")}
         />
+        {copyOpen && <CopySettingsSheet onClose={() => setCopyOpen(false)} />}
+        </>
       )
   }
   if (!nav.length)
@@ -483,7 +491,7 @@ function PageHeader({
             <Switch
               on={module.enabled}
               label={t("{name} module", { name: t(module.title) })}
-              disabled={!canToggle || busy}
+              disabled={!canToggle || !!module.locked || busy}
               onToggle={() => onToggle(!module.enabled)}
             />
           </label>

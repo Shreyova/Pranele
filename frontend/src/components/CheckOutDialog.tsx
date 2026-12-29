@@ -7,7 +7,7 @@ import { checkOutWithCredit } from "./CreditCheckout"
 import { useCashierAuth } from "../lib/cashierAuth"
 import { serverError } from "../lib/resource"
 import { toFullPath } from "../lib/routing"
-import { useLocale, fmtAmount, sellsAlcohol, taxLabel } from "../lib/money"
+import { useLocale, fmtAmount, sellsAlcohol, taxLabel, moneyEps } from "../lib/money"
 import { useT, t as translate, useUILanguage } from "../lib/i18n"
 import { pushDone } from "../lib/notifications"
 import { useRental } from "../lib/rental"
@@ -133,6 +133,8 @@ interface PendingBill {
   status: string
   amount: number
   complimentary: boolean
+  /** a guest QR order on room number + last name: confirm it before posting */
+  room_unverified?: boolean
   /** the operator's role may act on it (POS or laundry endpoints) */
   can_act: boolean
   can_post_to_room: boolean
@@ -259,7 +261,6 @@ type EarlyFee = "None" | "One Night" | "All Nights"
 const EARLY_FEES: EarlyFee[] = ["None", "One Night", "All Nights"]
 
 const GROUP_ORDER = ["Room", "Restaurant", "Minibar", "Laundry", "Spa", "Damages", "Discounts", "Extras"]
-const EPS = 0.009
 
 type BillGroups = Record<string, { lines: ChargeLine[] }>
 
@@ -281,7 +282,7 @@ function billRows(groups: BillGroups) {
 
 /** The price of a night when every night costs the same. */
 const evenRate = (lines: ChargeLine[]) =>
-  lines.every((l) => Math.abs(l.amount - lines[0].amount) < EPS) ? lines[0].amount : null
+  lines.every((l) => Math.abs(l.amount - lines[0].amount) < moneyEps()) ? lines[0].amount : null
 
 /** The tax on the bill, one row for each rate. */
 function taxRows(groups: BillGroups) {
@@ -289,7 +290,7 @@ function taxRows(groups: BillGroups) {
   for (const line of Object.values(groups).flatMap((g) => g.lines)) {
     by.set(line.gst_rate, (by.get(line.gst_rate) ?? 0) + line.gst_amount)
   }
-  return [...by].filter(([, amount]) => Math.abs(amount) > EPS).sort((a, b) => a[0] - b[0])
+  return [...by].filter(([, amount]) => Math.abs(amount) > moneyEps()).sort((a, b) => a[0] - b[0])
 }
 
 const inputCls =
@@ -468,7 +469,7 @@ export default function CheckOutDialog(props: {
   // manager may let the group go unpaid, with a reason (logged on the server)
   const groupBill = ctx?.group_bill ?? null
   const groupOwed = groupBill?.owed ?? 0
-  const groupUnpaid = Boolean(groupBill && groupOwed > EPS)
+  const groupUnpaid = Boolean(groupBill && groupOwed > moneyEps())
   const groupReleased = Boolean(groupUnpaid && groupBill?.can_override && groupReason.trim() &&
     ctx?.actions.can_checkout_if_group_released)
   const guestSteps = useMemo(
@@ -650,7 +651,11 @@ export default function CheckOutDialog(props: {
   function postToRoom(b: PendingBill) {
     return run(async () => {
       if (b.kind === "pos") {
-        await call("kamra.pos.deliver_order", { order: b.name })
+        // the guest is at the desk: they confirm the QR room order in person
+        if (b.room_unverified && !b.complimentary &&
+            !window.confirm(t("This room order was sent from the QR menu without the stay link. Did the guest confirm they ordered it?")))
+          return
+        await call("kamra.pos.deliver_order", { order: b.name, room_confirmed: b.room_unverified ? 1 : 0 })
         return
       }
       // handing the bag back: every piece is back, then it bills the stay
@@ -682,7 +687,7 @@ export default function CheckOutDialog(props: {
   function readyToInvoice(c: CheckoutContext | null | undefined) {
     if (!c) return [] as FolioRow[]
     return c.folios.filter((f) =>
-      f.side !== "group" && f.status === "Open" && f.has_charges && Math.abs(f.balance) <= EPS)
+      f.side !== "group" && f.status === "Open" && f.has_charges && Math.abs(f.balance) <= moneyEps())
   }
 
   async function invoice(folios: string[]): Promise<boolean> {
@@ -802,9 +807,9 @@ export default function CheckOutDialog(props: {
       case "till": return t("Open your till above, then collect or refund.")
       case "settle": return groupUnpaid && groupBill?.can_override
         ? t("Collect the group bill, or write the reason to let the group leave.")
-        : collectTotal > EPS
+        : collectTotal > moneyEps()
           ? t("Collect {amount} to check out.", { amount: fmt(collectTotal) })
-          : refundTotal > EPS
+          : refundTotal > moneyEps()
             ? t("Refund {amount} to check out.", { amount: fmt(refundTotal) })
             : t("Settle the bill to check out.")
       case "blocked": return problems[0] ? translate(problems[0].message)
@@ -814,8 +819,8 @@ export default function CheckOutDialog(props: {
 
   // the money is all that is left: one press takes it and checks out
   const onlyMoney = takesAndLeaves(waits, {
-    owed: collectTotal > EPS ? collectTotal : 0,
-    refund: refundTotal > EPS ? refundTotal : 0,
+    owed: collectTotal > moneyEps() ? collectTotal : 0,
+    refund: refundTotal > moneyEps() ? refundTotal : 0,
     otherProblems: problems.length + (creditBlocked && !creditOverridden ? 1 : 0),
   })
 
@@ -1079,26 +1084,26 @@ export default function CheckOutDialog(props: {
                     <dl className="mt-3 space-y-1.5 border-t border-dashed border-zinc-300 pt-3 text-sm">
                       <div className="flex justify-between gap-3">
                         <dt className="text-zinc-500">{t("Paid so far")}</dt>
-                        <dd className={cn("tabular-nums", ctx.totals.paid > EPS ? "text-emerald-700" : "text-zinc-800")}>
-                          {ctx.totals.paid > EPS ? `−${fmt(ctx.totals.paid)}` : fmt(ctx.totals.paid)}
+                        <dd className={cn("tabular-nums", ctx.totals.paid > moneyEps() ? "text-emerald-700" : "text-zinc-800")}>
+                          {ctx.totals.paid > moneyEps() ? `−${fmt(ctx.totals.paid)}` : fmt(ctx.totals.paid)}
                         </dd>
                       </div>
-                      {ctx.totals.to_city_ledger > EPS && (
+                      {ctx.totals.to_city_ledger > moneyEps() && (
                         <BillRow label={t("Company pays at check-out")} value={fmt(ctx.totals.to_city_ledger)} />
                       )}
                       <div className="flex items-baseline justify-between gap-3 pt-1">
                         <dt className="font-semibold text-zinc-900">
-                          {ctx.totals.refund_due > EPS && ctx.totals.owed <= EPS ? t("Owed to guest") : t("To pay")}
+                          {ctx.totals.refund_due > moneyEps() && ctx.totals.owed <= moneyEps() ? t("Owed to guest") : t("To pay")}
                         </dt>
                         <dd className="text-2xl font-semibold tabular-nums tracking-tight text-zinc-900">
-                          {fmt(ctx.totals.refund_due > EPS && ctx.totals.owed <= EPS ? ctx.totals.refund_due : ctx.totals.owed)}
+                          {fmt(ctx.totals.refund_due > moneyEps() && ctx.totals.owed <= moneyEps() ? ctx.totals.refund_due : ctx.totals.owed)}
                         </dd>
                       </div>
                     </dl>
                   </section>
-                  {ctx.bill_split && (ctx.bill_split.will_post > EPS
-                    || ctx.bill_split.pending_not_on_folio > EPS
-                    || Math.abs(ctx.bill_split.at_checkout - ctx.bill_split.on_folio_now) > EPS) && (
+                  {ctx.bill_split && (ctx.bill_split.will_post > moneyEps()
+                    || ctx.bill_split.pending_not_on_folio > moneyEps()
+                    || Math.abs(ctx.bill_split.at_checkout - ctx.bill_split.on_folio_now) > moneyEps()) && (
                     <Fold title={t("Why this total")}>
                       <p className="mb-2 text-sm text-zinc-700">
                         {t("The bill page shows what is posted today. Check-out uses the full stay once remaining nights are posted.")}
@@ -1108,7 +1113,7 @@ export default function CheckOutDialog(props: {
                           <dt className="text-zinc-600">{t("Already on the bill")}</dt>
                           <dd className="font-medium tabular-nums">{fmt(ctx.bill_split.on_folio_now)}</dd>
                         </div>
-                        {ctx.bill_split.will_post > EPS && (
+                        {ctx.bill_split.will_post > moneyEps() && (
                           <div className="flex justify-between gap-3">
                             <dt className="text-zinc-600">
                               {t("Posts at check-out")}
@@ -1127,7 +1132,7 @@ export default function CheckOutDialog(props: {
                           <dt className="font-medium text-zinc-800">{t("Check-out total")}</dt>
                           <dd className="font-semibold tabular-nums">{fmt(ctx.bill_split.at_checkout)}</dd>
                         </div>
-                        {ctx.bill_split.pending_not_on_folio > EPS && (
+                        {ctx.bill_split.pending_not_on_folio > moneyEps() && (
                           <div className="flex justify-between gap-3 text-rose-800">
                             <dt>
                               {t("Restaurant / laundry not on bill yet")}
@@ -1368,7 +1373,7 @@ export default function CheckOutDialog(props: {
                 <div className="min-w-0 space-y-4 border-t border-zinc-100 bg-zinc-50 p-5 md:border-s md:border-t-0">
                   {deskFeatures?.express_checkout && inHouse && ctx.settled && ctx.actions.can_checkout &&
                     !ctx.blockers.length && !ctx.city_ledger.length && !ctx.refunds.length &&
-                    Math.abs(ctx.totals.balance) <= EPS && !(early && !early.applied) && !roomWaiting && (
+                    Math.abs(ctx.totals.balance) <= moneyEps() && !(early && !early.applied) && !roomWaiting && (
                     <ExpressCheckout reservation={props.reservation} onDone={() => props.onDone()} />
                   )}
                   {needCompany && (
@@ -1542,7 +1547,7 @@ export default function CheckOutDialog(props: {
                           disabled={payLines.length >= MAX_LINES} onClick={addLine}>
                           {t("+ Add another payment mode")}
                         </button>
-                        {(payLines.length > 1 || Math.abs(splitTotal.left) > EPS) && (
+                        {(payLines.length > 1 || Math.abs(splitTotal.left) > moneyEps()) && (
                           <span className="tabular-nums text-zinc-600">
                             {t("Entered {entered} · Left {left}", { entered: fmt(splitTotal.entered), left: fmt(splitTotal.left) })}
                           </span>
@@ -1593,7 +1598,7 @@ export default function CheckOutDialog(props: {
                     </Section>
                   )}
 
-                  {ctx.deposit && ctx.deposit.held > EPS && ctx.actions.can_withhold_deposit && (
+                  {ctx.deposit && ctx.deposit.held > moneyEps() && ctx.actions.can_withhold_deposit && (
                     <Section title={rental ? t("Damage to the unit?") : t("Damage to the room?")}>
                       <p className="mb-2 text-xs text-zinc-500">
                         {t("Keep part of the security deposit ({held} held) against damage before refunding the rest.", {
@@ -1714,7 +1719,7 @@ export default function CheckOutDialog(props: {
                             <span className="text-xs text-zinc-500">{t("Nothing to invoice")}</span>
                           ) : settling && !loadError ? (
                             <span className="text-xs text-zinc-500">{t("Loading…")}</span>
-                          ) : Math.abs(f.balance) > EPS ? (
+                          ) : Math.abs(f.balance) > moneyEps() ? (
                             <a href={folioLink(f.folio)} target="_blank" rel="noreferrer"
                               className="text-xs font-medium text-rose-700 underline">
                               {t("Has a balance of {amount}: open the bill", { amount: fmt(f.balance) })}

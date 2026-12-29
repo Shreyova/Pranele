@@ -31,7 +31,8 @@ export function Plans({ property, plans, facilities, admin, reload }: {
             <li key={p.name} className={`flex flex-wrap items-center gap-x-3 gap-y-0.5 py-2.5 text-sm text-zinc-600 ${COLS}`}>
               <span className="@max-[48rem]:basis-full">
                 <span className="font-medium text-zinc-900">{p.plan_name}</span>
-                {(p.members_allowed ?? 0) > 1 ? <span className="block">{t("Family: covers {n} people", { n: p.members_allowed ?? 0 })}</span> : null}
+                {(p.members_allowed ?? 0) > 1 ? <span className="block">{t("Family: covers {n} people", { n: p.members_allowed ?? 0 })}
+                  {p.visit_limit ? " · " + (p.visit_limit_per === "Whole family" ? t("visits shared by the family") : t("visits for each person")) : ""}</span> : null}
               </span>
               <span>{t(p.period)}</span>
               <span className="tabular-nums text-zinc-900 @[48rem]:text-end">{fmtMoney(p.price)}</span>
@@ -46,7 +47,7 @@ export function Plans({ property, plans, facilities, admin, reload }: {
   )
 }
 
-const NEW = { name: "", period: "Month", price: "0", visits: "0", people: "1", opens: [] as string[] }
+const NEW = { name: "", period: "Month", price: "0", visits: "0", people: "1", limitPer: "Each person", opens: [] as string[] }
 
 function PlanSheet({ property, facilities, reload, onClose }: {
   property: string; facilities: Facility[]; reload: () => void; onClose: () => void
@@ -59,6 +60,7 @@ function PlanSheet({ property, facilities, reload, onClose }: {
     const ok = await run(() => call("kamra.recreation.save_plan", {
       property, plan_name: p.name.trim(), period: p.period, price: Number(p.price) || 0,
       visit_limit: Number(p.visits) || 0, facilities: JSON.stringify(p.opens), members_allowed: Number(p.people) || 0,
+      visit_limit_per: p.limitPer,
     }))
     if (ok) onClose()
   }
@@ -79,9 +81,17 @@ function PlanSheet({ property, facilities, reload, onClose }: {
       <Field label={t("Visits (10, 20, 30 ... or 0 for unlimited)")}>
         <input className={inputCls} type="number" min={0} value={p.visits} onChange={(e) => set({ visits: e.target.value })} />
       </Field>
-      <Field label={t("People covered (2 or more: a family plan, visits shared)")}>
+      <Field label={t("People covered (2 or more: a family plan)")}>
         <input className={inputCls} type="number" min={1} value={p.people} onChange={(e) => set({ people: e.target.value })} />
       </Field>
+      {Number(p.people) > 1 ? (
+        <Field label={t("The visit limit is for")}>
+          <select className={inputCls} value={p.limitPer} onChange={(e) => set({ limitPer: e.target.value })}>
+            <option value="Each person">{t("Each person")}</option>
+            <option value="Whole family">{t("The whole family, shared")}</option>
+          </select>
+        </Field>
+      ) : null}
       <Ticks label={t("Opens (none ticked: every facility)")} value={p.opens} onChange={(opens) => set({ opens })}
         options={facilities.map((f) => ({ name: f.name, label: f.facility_name }))} />
     </FormSheet>

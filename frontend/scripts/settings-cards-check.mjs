@@ -56,8 +56,8 @@ const page = (cards, id) => cards.find((c) => c.id === id)
 assert.equal(page(admin, "team").pages[0].to, "/settings/staff")
 assert.equal(page(admin, "modules").pages[0].to, "/settings/modules")
 assert.ok(page(admin, "modules").pages.some((p) => p.to === "/outlets"))
-// a hotel without F&B and Events keeps the switches, not their pages
-const plain = cardsOf(["Hotel Admin"], gates.filter((g) => g !== "fnb" && g !== "events"))
+// a hotel without F&B, Events and Phones keeps the switches, not their pages
+const plain = cardsOf(["Hotel Admin"], gates.filter((g) => !["fnb", "events", "phones"].includes(g)))
 assert.deepEqual(page(plain, "modules").pages.map((p) => p.to), ["/settings/modules"])
 
 for (const role of new Set(APP_GATES.flatMap((g) => g.roles))) {

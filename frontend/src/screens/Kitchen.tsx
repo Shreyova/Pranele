@@ -10,6 +10,7 @@ import { call, getCurrentProperty } from "../lib/api"
 import { serverError } from "../lib/resource"
 import { subscribeRealtime } from "../lib/realtime"
 import { Button } from "../components/ui/button"
+import { KitchenAlerts } from "../components/KitchenAlerts"
 import { PageTitle } from "../components/ui/page-title"
 import { cn } from "../lib/utils"
 import { cur } from "../lib/money"
@@ -908,6 +909,8 @@ export default function Kitchen() {
           </div>
         </div>
       </div>
+
+      <KitchenAlerts started={orders.filter((o) => !needsStart(o)).map((o) => o.name)} />
 
       {printStation.error && (
         <p role="alert" className="shrink-0 rounded-lg border border-rose-300 bg-rose-50 px-3 py-2 text-sm font-medium text-rose-800">

@@ -33,6 +33,8 @@ type Props<R> = {
   rows: R[]
   rowKey: (row: R) => string
   onRowClick?: (row: R) => void
+  /** Extra classes for a row (a highlighted one). */
+  rowClass?: (row: R) => string | undefined
   /** CSV file name, without .csv. */
   exportName?: string
   empty?: ReactNode
@@ -78,7 +80,7 @@ function raw<R>(c: Column<R>, row: R): string | number | null | undefined {
 /** A table every list in Kamra can share: centred headers, click a header
  *  to sort, choose the columns, export what is shown to CSV, and page
  *  through long lists. */
-export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, exportName, empty, pageSize = 25,
+export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, rowClass, exportName, empty, pageSize = 25,
   selectable = false, bulkActions = [], plain = false, toolbar, selectionBar }: Props<R>) {
   useUILanguage()
   const [hidden, setHidden] = useState<string[]>(
@@ -188,7 +190,7 @@ export function DataTable<R>({ id, columns, rows, rowKey, onRowClick, exportName
             {view.map((r) => (
               <tr key={rowKey(r)}
                 className={`border-t border-zinc-100 align-top ${onRowClick
-                  ? "cursor-pointer hover:bg-zinc-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600" : ""}`}
+                  ? "cursor-pointer hover:bg-zinc-50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600" : ""} ${rowClass?.(r) ?? ""}`}
                 tabIndex={onRowClick ? 0 : undefined}
                 onKeyDown={onRowClick ? (e) => { if (e.key === "Enter" && e.target === e.currentTarget) onRowClick(r) } : undefined}
                 onClick={onRowClick ? () => onRowClick(r) : undefined}>

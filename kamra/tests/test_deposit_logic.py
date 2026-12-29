@@ -18,6 +18,7 @@ class DepositSatisfiedTests(unittest.TestCase):
 		                   required_amount=policy if required is None else required) if status else None
 		with patch("kamra.deposit._policy_amount", return_value=policy), \
 		     patch("kamra.deposit._has_doctype", return_value=True), \
+		     patch("kamra.ledger.calc_digits", return_value=2), \
 		     patch.object(frappe.db, "get_value",
 		                  side_effect=lambda dt, *a, **k: row if dt == "Security Deposit" else "Hotel"):
 			return deposit_satisfied("RES-1")

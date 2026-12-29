@@ -81,15 +81,20 @@ Kamra checks them before they come in and shows:
   or complimentary on a paid facility.
 
 Press **Admit** to let them in. **Admit** stays off while there is a red
-reason. A customer who pays picks how (**Cash**, **Card**, ...). The
-money goes in your till like any payment, and a **receipt** opens to
-print. It is a receipt, not a tax invoice.
+reason. A customer who pays picks how (**Cash**, **Card**, ...). They
+pay the session price with the tax on services added (and your levy,
+where extras carry it): the same total a guest's bill shows for the same
+session. The money goes in your till like any payment, and a **receipt**
+opens to print, with the price, the tax and the total (and the
+rounding, when you round bill totals). It is a receipt, not a tax
+invoice.
 
 A guest comes in free (tick **Complimentary**) or on the folio at the
-session price. A customer's membership is used when it opens this
-facility: a plan for this facility before an every-facility plan, and
-the one ending soonest first. A plan with a visit limit stops covering
-once it is used up, and a frozen membership covers nothing.
+session price, with the tax on services added, as for laundry. A
+customer's membership is used when it opens this facility: a plan for
+this facility before an every-facility plan, and the one ending soonest
+first. A plan with a visit limit stops covering once it is used up, and
+a frozen membership covers nothing.
 
 **Inside now** lists who is in. Press **Check out** when they leave.
 
@@ -156,11 +161,21 @@ The fee goes in the till with a receipt.
   comes off the plan's price, and the voucher counts one use. Its dates,
   use limit and active flag apply. A voucher that asks for a minimum of
   more than one night is refused.
-- **Family plan:** when the plan covers 2 or more people, search for and
-  pick the family members (customers you have added). They share one membership:
-  the same dates and **one visit count** for everyone. On a 20 visit
-  family plan, the family has 20 visits between them. Any of them can
-  come in on it.
+- **Discount** (Hotel Admin, or a role given **Give discount** on
+  Recreation Membership in Role Permission Manager): instead of a
+  voucher, type an amount or a percent off and the reason. The reason is
+  kept on the membership. A discount can't be more than the price, and
+  the AI assistant can't give one.
+- **Family plan:** when the plan covers 2 or more people, search for and pick the
+  family members (customers you have added). They share one membership
+  and its dates. The plan's **The visit limit is for** says how visits
+  count. **Each person** (the default for a new plan): on a 20 visit
+  family plan for 3 people, each of them has 20 visits, and once one of
+  them has used theirs they pay for the next visit while the others
+  still come in on the membership. **The whole family, shared**: the
+  family has 20 visits between them. Family plans made before this
+  option existed were set to the whole family, so memberships already
+  sold count as they did.
 - **Bill to a company** (Hotel Admin): pick a company that is allowed
   credit. The desk takes no money. The membership goes on the company's
   account like a restaurant bill sent to a company: a bill with the
@@ -263,7 +278,8 @@ membership reports list every plan that opens the facility.
 
 - Recreation money from outside customers is an operational receipt in
   the till, not a room folio and not a tax invoice. A guest's paid access
-  and treatments are on their bill.
+  and treatments are on their bill. The reports count a session at its
+  price before tax, whether it was paid at the desk or on a bill.
 - Registering a customer does not create a stay.
 
 <!-- Modified by Shreyova and contributors for Pranele PMS. See NOTICE. -->

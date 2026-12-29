@@ -12,6 +12,7 @@
 
 import {
   Activity,
+  AlarmClock,
   Mail,
   Palette,
   BadgePercent,
@@ -25,7 +26,9 @@ import {
   Network,
   Inbox,
   MessageCircle,
+  Phone,
   PhoneCall,
+  PhoneOutgoing,
   BedDouble,
   Briefcase,
   Building2,
@@ -55,10 +58,12 @@ import {
   ScrollText,
   Settings as SettingsIcon,
   Shirt,
+  Siren,
   Smartphone,
   Sparkles,
   Star,
   Store,
+  Tags,
   Ticket,
   Tv,
   Compass,
@@ -146,6 +151,10 @@ export const RAIL_TONES: Record<string, RailTone> = {
     icon: "text-teal-700 dark:text-teal-400",
     active: "bg-teal-50 text-teal-700 shadow-[0_0_0_1px_rgba(13,148,136,0.18),0_4px_14px_-2px_rgba(13,148,136,0.45)] dark:bg-teal-500/20 dark:text-teal-300",
   },
+  phones: {
+    icon: "text-teal-700 dark:text-teal-400",
+    active: "bg-teal-50 text-teal-700 shadow-[0_0_0_1px_rgba(13,148,136,0.18),0_4px_14px_-2px_rgba(13,148,136,0.45)] dark:bg-teal-500/20 dark:text-teal-300",
+  },
   fnb: {
     icon: "text-rose-600 dark:text-rose-400",
     active: "bg-rose-50 text-rose-600 shadow-[0_0_0_1px_rgba(225,29,72,0.18),0_4px_14px_-2px_rgba(225,29,72,0.45)] dark:bg-rose-500/20 dark:text-rose-300",
@@ -195,6 +204,9 @@ export interface AppGate {
   /** no Property: app_<id> exists and it is not a module to switch off: its
    *  roles alone open it */
   byRole?: true
+  /** off until a property switches it on: "no list" does not open it
+   *  (kamra.api.OPT_IN_MODULES) */
+  optIn?: true
 }
 
 export const APP_GATES: AppGate[] = [
@@ -222,6 +234,9 @@ export const APP_GATES: AppGate[] = [
   { id: "booking-engine", name: "Booking Engine",
     description: "Manage direct booking setup, property profile, photo gallery, FAQs, and SEO rules.",
     roles: ["Revenue Manager", ...ADMIN_ROLES] },
+  { id: "phones", name: "Phones",
+    description: "Room phones, wake-up calls, call charges and emergency calls.",
+    roles: ["Front Desk", "Night Auditor", "Finance", ...ADMIN_ROLES], optIn: true },
   { id: "admin", name: "Admin",
     description: "Settings, staff and access, rooms, audit and the Marketplace.",
     roles: ADMIN_ROLES },
@@ -406,6 +421,9 @@ export const APPS: AppDef[] = [
       { to: "/recreation", label: "Recreation", icon: Dumbbell, group: "Guests", app: "front-desk",
         advanced: true,
         keywords: ["Gym", "Pool", "Spa", "Membership", "Walk-in"] },
+      { to: "/experience-desk", label: "Experience bookings", icon: Compass, group: "Guests", app: "front-desk",
+        advanced: true, perm: ["Experience Booking", "read"],
+        keywords: ["Experiences", "Tours", "Excursions", "Classes", "Activities", "Sessions"] },
       { to: "/tickets", label: "Guest requests", icon: Ticket, group: "Guest requests",
         keywords: ["Guest Requests (Tickets)", "tickets", "service ticket", "complaint", "sla", "request"] },
       { to: "/whatsapp", label: "Messages", icon: MessageCircle, group: "Guest requests",
@@ -452,6 +470,38 @@ export const APPS: AppDef[] = [
       { to: "/laundry", label: "Laundry", icon: Shirt, group: "Housekeeping" },
       { to: "/lost-found", label: "Lost & found", icon: PackageSearch, group: "Housekeeping", advanced: true },
       { href: "/pranele/hk", label: "Phone App", icon: Smartphone, group: "Housekeeping", advanced: true },
+    ],
+  },
+  {
+    id: "phones",
+    name: "Phones",
+    icon: Phone,
+    tint: APP_TILE,
+    description: "Room phones, wake-up calls, call charges and emergency calls.",
+    // off until a property switches it on (it needs a phone system)
+    gate: "phones",
+    items: [
+      { to: "/phones", label: "Phone board", icon: LayoutGrid, group: "Phones", perm: ["Phone Extension", "view_phones"],
+        roles: ["Front Desk", "Night Auditor", "Hotel Admin", "System Manager", "Administrator"],
+        keywords: ["Room phones", "Do not disturb", "DND", "Message waiting", "Call permission", "Telephone"] },
+      { to: "/phones/wakeups", label: "Wake-up calls", icon: AlarmClock, group: "Phones", perm: ["Phone Extension", "view_phones"],
+        roles: ["Front Desk", "Night Auditor", "Hotel Admin", "System Manager", "Administrator"],
+        keywords: ["Alarm", "Wake up", "Wakeup", "Morning call"] },
+      { to: "/phones/calls", label: "Calls and charges", icon: PhoneOutgoing, group: "Calls", perm: ["Phone Call", "view_calls"],
+        roles: ["Front Desk", "Night Auditor", "Finance", "Hotel Admin", "System Manager", "Administrator"],
+        keywords: ["Call log", "Call charges", "Telephone charges", "Call accounting", "Waive"] },
+      { to: "/phones/rates", label: "Call rates", icon: Tags, group: "Calls", perm: ["Phone Rate", "manage_rates"],
+        roles: ["Finance", "Hotel Admin", "System Manager", "Administrator"],
+        keywords: ["Phone rates", "Call prices", "Tariff", "Test a number"] },
+      { to: "/phones/emergency", label: "Emergency calls", icon: Siren, group: "Calls", perm: ["Phone Emergency Call", "view_emergencies"],
+        roles: ["Front Desk", "Night Auditor", "Hotel Admin", "System Manager", "Administrator"],
+        keywords: ["Emergency", "Emergency number", "Alert", "Acknowledge"] },
+      { to: "/phones/extensions", label: "Extensions", icon: Hash, group: "Setup", perm: ["Phone Extension", "view_phones"],
+        roles: ["Front Desk", "Night Auditor", "Hotel Admin", "System Manager", "Administrator"],
+        keywords: ["Phone numbers", "Departments", "SIP", "Room extensions"] },
+      { to: "/phones/system", label: "Phone system", icon: Network, group: "Setup", perm: ["Phone Extension", "manage_phones"],
+        roles: ["Hotel Admin", "System Manager", "Administrator"],
+        keywords: ["PBX", "Asterisk", "Connection", "Resync", "Test connection"] },
     ],
   },
   {
@@ -694,6 +744,8 @@ export const APPS: AppDef[] = [
         app: "events" },
       { to: "/settings/events", label: "Events settings", icon: SettingsIcon, group: "Events", card: "modules", modes: NOT_RENTAL,
         app: "events", roles: ["Revenue Manager", ...ADMIN_ROLES] },
+      { to: "/settings/phones", label: "Phones settings", icon: SettingsIcon, group: "Phones", card: "modules", app: "phones", modes: ["hotel", "resort"],
+        roles: ADMIN_ROLES },
       // Connections
       { to: "/marketplace", label: "Marketplace", icon: Store, group: "Integrations", card: "connections" },
       { to: "/ota-mappings", label: "OTA Room Mappings", icon: Network, group: "Integrations", card: "connections", app: "revenue" },
@@ -822,7 +874,7 @@ export function openGates(roles: string[], modules?: string[], can: Can = null):
     APP_GATES.filter(
       (g) => g.byRole ? g.roles.some((r) => roles.includes(r)) :
         hasPerm(can, roles, "Property", appPerm(g.id), g.roles) &&
-        (!modules?.length || modules.includes(g.id)),
+        (modules?.length ? modules.includes(g.id) : !g.optIn),
     ).map((g) => g.id),
   )
 }

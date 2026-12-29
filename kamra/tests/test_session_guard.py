@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """A switched-off account keeps no session, whatever path switched it off."""
 
 import frappe
@@ -5,6 +6,7 @@ import frappe.auth
 from frappe.utils import now_datetime
 
 from kamra import session_guard
+from kamra.csrf import stored_sid
 from kamra.tests.audit_fixtures import AuditTestCase, ensure_user
 
 USER = "ut.sessguard@example.com"
@@ -14,8 +16,8 @@ def _open_sessions(user: str, n: int) -> list[str]:
 	sids = [frappe.generate_hash(length=20) for _ in range(n)]
 	for sid in sids:
 		frappe.db.sql("insert into `tabSessions` (sid, user, lastupdate, sessiondata) values (%s, %s, %s, '{}')",
-		              (sid, user, now_datetime()))
-		frappe.cache.hset("session", sid, {"user": user})
+		              (stored_sid(sid), user, now_datetime()))
+		frappe.cache.hset("session", stored_sid(sid), {"user": user})
 	return sids
 
 
@@ -33,7 +35,7 @@ class SessionGuardTest(AuditTestCase):
 
 	def tearDown(self):
 		if getattr(self, "sids", None):
-			frappe.cache.hdel("session", self.sids)
+			frappe.cache.hdel("session", [stored_sid(s) for s in self.sids])
 		super().tearDown()
 
 	def test_disabling_outside_a_request_ends_every_session(self):
@@ -42,7 +44,7 @@ class SessionGuardTest(AuditTestCase):
 		user.enabled = 0
 		user.save(ignore_permissions=True)      # as bench / a job / data import would
 		self.assertEqual(_count(USER), 0)
-		self.assertFalse(any(frappe.cache.hget("session", s) for s in self.sids))
+		self.assertFalse(any(frappe.cache.hget("session", stored_sid(s)) for s in self.sids))
 
 	def test_saving_an_enabled_user_keeps_its_sessions(self):
 		self.sids = _open_sessions(USER, 2)
@@ -60,7 +62,7 @@ class SessionGuardTest(AuditTestCase):
 		with self.assertRaises(frappe.AuthenticationError):
 			frappe.auth.validate_auth_via_hooks()          # the way Frappe runs it per request
 		self.assertEqual(_count(USER), 0)
-		self.assertIsNone(frappe.cache.hget("session", self.sids[0]))
+		self.assertIsNone(frappe.cache.hget("session", stored_sid(self.sids[0])))
 
 	def test_read_only_mode_still_refuses(self):
 		self.sids = _open_sessions(USER, 1)
@@ -73,7 +75,7 @@ class SessionGuardTest(AuditTestCase):
 				session_guard.refuse_disabled_user()
 		finally:
 			frappe.flags.read_only = False
-		self.assertIsNone(frappe.cache.hget("session", self.sids[0]))
+		self.assertIsNone(frappe.cache.hget("session", stored_sid(self.sids[0])))
 
 	def test_request_from_an_enabled_user_goes_through(self):
 		self.sids = _open_sessions(USER, 1)
@@ -91,26 +93,26 @@ class SessionGuardTest(AuditTestCase):
 	def test_cache_only_session_is_ended(self):
 		frappe.db.set_value("User", USER, "enabled", 0)
 		self.sids = [frappe.generate_hash(length=20)]
-		frappe.cache.hset("session", self.sids[0], {"user": USER, "sid": self.sids[0], "data": {}})
+		frappe.cache.hset("session", stored_sid(self.sids[0]), {"user": USER, "sid": self.sids[0], "data": {}})
 		session_guard.end_sessions(USER)
-		self.assertIsNone(frappe.cache.hget("session", self.sids[0]))
+		self.assertIsNone(frappe.cache.hget("session", stored_sid(self.sids[0])))
 
 	def test_switching_back_on_drops_sessions_cached_while_off(self):
 		frappe.db.set_value("User", USER, "enabled", 0)
 		self.sids = _open_sessions(USER, 1)            # left over from before the fix
 		self.sids.append(frappe.generate_hash(length=20))
-		frappe.cache.hset("session", self.sids[1], {"user": USER, "sid": self.sids[1], "data": {}})
+		frappe.cache.hset("session", stored_sid(self.sids[1]), {"user": USER, "sid": self.sids[1], "data": {}})
 		user = frappe.get_doc("User", USER)
 		user.enabled = 1
 		user.save(ignore_permissions=True)
 		self.assertEqual(_count(USER), 0)
-		self.assertFalse(any(frappe.cache.hget("session", s) for s in self.sids))
+		self.assertFalse(any(frappe.cache.hget("session", stored_sid(s)) for s in self.sids))
 
 	def test_deleting_a_user_ends_its_sessions(self):
 		self.sids = _open_sessions(USER, 2)
 		frappe.delete_doc("User", USER, ignore_permissions=True, force=True)
 		self.assertEqual(_count(USER), 0)
-		self.assertFalse(any(frappe.cache.hget("session", s) for s in self.sids))
+		self.assertFalse(any(frappe.cache.hget("session", stored_sid(s)) for s in self.sids))
 
 	def test_act_as_refuses_a_switched_off_user(self):
 		from kamra.authz import act_as

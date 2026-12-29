@@ -21,7 +21,7 @@ const CATEGORIES = ["Gym", "Pool", "Spa", "Sauna", "Steam", "Yoga", "Court", "Ot
 
 interface Verdict {
   who: string; kind: "guest" | "customer" | null; room: string | null; membership: string | null
-  mode: string; amount: number; inside: number; capacity: number; problems: string[]
+  mode: string; amount: number; tax: number; rounding: number; inside: number; capacity: number; problems: string[]
   customer: string | null; reservation: string | null; facility_name: string; memberships: MembershipRow[]
 }
 
@@ -107,7 +107,8 @@ export function FacilityDesk({ property, desk, stays, admin, reload, onReceipt }
               {verdict.memberships.slice(0, 3).map((m) => <MembershipLine key={m.name} m={m} />)}
               {verdict.kind === "customer" && !verdict.memberships.length ? <p className="text-zinc-600">{t("No membership.")}</p> : null}
               <p className="font-medium text-zinc-900">
-                {t("Comes in on: {v0}", { v0: t(verdict.mode) })}{verdict.amount ? <> · {fmtMoney(verdict.amount)}</> : null}
+                {t("Comes in on: {v0}", { v0: t(verdict.mode) })}{/* a walk-in pays the tax on top; a guest's bill adds its own */}
+                {verdict.amount ? <> · {fmtMoney(verdict.amount + verdict.tax + verdict.rounding)}</> : null}
               </p>
               {verdict.problems.map((p) => <p key={p} className="rounded-lg bg-rose-50 px-3 py-2 text-rose-700">{p}</p>)}
               {verdict.kind === "guest" ? (
