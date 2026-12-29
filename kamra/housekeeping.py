@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Housekeeping SLA escalation and completion alerts.
 
 Every open task carries a due_by (set from its priority). This module runs
@@ -73,6 +74,21 @@ def finish_cleaning(room: str, status: str) -> None:
 			task = frappe.get_doc("Housekeeping Task", name)
 			task.status = done
 			task.save(ignore_permissions=True)  # the caller may set the room's status
+
+
+def close_other_cleans(task) -> None:
+	"""A checkout or stayover clean is done, so the room's other open ones are too.
+	There can be two when a guest was checked into a room before it was cleaned."""
+	cleans = ("Checkout Clean", "Stayover Clean")
+	if not task.room or task.task_type not in cleans:
+		return
+	for name in frappe.get_all("Housekeeping Task", pluck="name", filters={
+			"room": task.room, "task_type": ("in", cleans), "name": ("!=", task.name),
+			"status": ("in", ["Pending", "In Progress"])}):
+		other = frappe.get_doc("Housekeeping Task", name)
+		other.status = "Done"
+		other.flags.kamra_same_clean = True
+		other.save(ignore_permissions=True)  # the caller could finish the room's clean
 
 
 def notify_room_ready(task):

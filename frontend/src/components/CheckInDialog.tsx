@@ -1442,7 +1442,7 @@ export default function CheckInDialog(props: {
                               name: chosen.occupied_by, room: chosen.room_number })}
                           </p>
                         )}
-                        {!chosen?.occupied_by && chosen?.housekeeping_status === "Dirty" && !chosen.ready_by && (
+                        {!chosen?.occupied_by && chosen?.housekeeping_status === "Dirty" && (
                           <p className="text-sm font-medium text-orange-700">
                             {rental
                               ? t("This unit is not cleaned yet. Ask housekeeping first.")

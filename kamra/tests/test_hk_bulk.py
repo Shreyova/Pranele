@@ -122,6 +122,20 @@ class HkBulkTestCase(AuditTestCase):
 		api.set_housekeeping_status(self.rooms[0], "Clean")
 		self.assertEqual(self.tasks(self.rooms[0]), {"Checkout Clean": "Pending"})
 
+	def test_one_clean_closes_the_older_one_left_open_for_the_room(self):
+		# a guest was checked in before the room was cleaned, then left: two cleans
+		from unittest.mock import patch
+		old, last = self.task(self.rooms[0]), self.task(self.rooms[0])
+		deep, other = self.task(self.rooms[0], "Deep Clean"), self.task(self.rooms[1])
+		frappe.set_user(MAID)  # nosemgrep: frappe-setuser -- test fixture
+		with patch("kamra.housekeeping.notify_room_ready") as told:
+			api.hk_update_task(last, "Done")
+		self.assertEqual(told.call_count, 1)  # the desk hears once
+		status = lambda t: frappe.db.get_value("Housekeeping Task", t, "status")  # noqa: E731
+		self.assertEqual([status(t) for t in (old, last, deep, other)], ["Done", "Done", "Pending", "Pending"])
+		self.assertTrue(frappe.db.get_value("Housekeeping Task", old, "completed_on"))
+		self.assertEqual(self.status(self.rooms[0]), "Clean")
+
 	def test_where_every_clean_is_inspected(self):
 		from kamra.turnover import ensure_default_profile
 		profile = ensure_default_profile(PROP_A)
