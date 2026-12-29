@@ -1,3 +1,4 @@
+# Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 """Security audit run 1: the anonymous booking engine (public_api)."""
 
 from __future__ import annotations
@@ -209,6 +210,7 @@ class PublicBookingSecurityTestCase(AuditTestCase):
 		conn = frappe.get_doc({
 			"doctype": "Channel Manager Connection", "property": PROP,
 			"provider": "Custom", "active": 1, "webhook_secret": "ut-cm-secret",
+			"external_property_id": "ut-cm-property",
 		}).insert(ignore_permissions=True)
 		with self.assertRaises(frappe.PermissionError):
 			channel_manager.webhook(connection=conn.name, secret="ut-cm-secret")

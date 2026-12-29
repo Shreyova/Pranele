@@ -355,7 +355,7 @@ _PROPERTY_SCOPED = (
 	"Print Job",
 	"Proforma Folio", "Property Setting", "Rate Guardrail", "Rate Plan", "Rate Restriction",
 	"Recreation Booking", "Recreation Customer", "Recreation Facility", "Room Enquiry",
-	"Recreation Membership", "Recreation Plan", "Recreation Therapist",
+	"Marketplace Request", "Recreation Membership", "Recreation Plan", "Recreation Therapist",
 	"Recreation Treatment", "Recreation Visit",
 	"Reservation",
 	"Booking Window Discount", "Long Stay Discount", "Night Occupancy Price", "Revenue Budget", "Room", "Room Asset", "Room Asset Count", "Room Asset Item", "Room Asset Room",

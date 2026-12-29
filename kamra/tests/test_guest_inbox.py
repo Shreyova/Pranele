@@ -160,9 +160,12 @@ class GuestInboxTestCase(IntegrationTestCase):
 			gi.apply_inbox_event(self.conn.name, payload)
 		self.assertEqual(frappe.db.get_value("OTA Message", {"external_id": "m-9"}, "reservation"), self.stay)
 		# through the connection's webhook: no booking pull is queued
-		frappe.local.request = None
-		with patch("frappe.enqueue") as enqueue:
-			cm.webhook(connection=self.conn.name, secret="s", **payload)
+		frappe.local.request = frappe._dict(args={}, data=frappe.as_json(payload))
+		try:
+			with patch("frappe.enqueue") as enqueue, patch("frappe.get_request_header", return_value="s"):
+				cm.webhook(connection=self.conn.name)
+		finally:
+			frappe.local.request = None
 		self.assertEqual([c.args[0] for c in enqueue.call_args_list], ["kamra.guest_inbox.apply_inbox_event"])
 
 	def test_without_the_app_channex_403_is_reported(self):

@@ -59,7 +59,9 @@ class TestMarketplace(IntegrationTestCase):
 		frappe.cache().delete_value(apps.CATALOG_CACHE)
 		self.enqueued = []
 		self.patches = [patch.object(frappe, "enqueue",
-		                             lambda *a, **kw: self.enqueued.append(kw.get("name")))]
+		                             lambda *a, **kw: self.enqueued.append(kw.get("name"))),
+		                # we hide Kamra's own offers and requests unless a site asks for them
+		                patch.dict(frappe.conf, {"pranele_kamra_extras": 1})]
 		for p in self.patches:
 			p.start()
 
