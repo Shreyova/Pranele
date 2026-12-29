@@ -55,7 +55,7 @@ before a season, a demand rule, a rate plan or a voucher touches it.
   select it to see which one and by how much. A night with a stay
   restriction says what it asks in red, such as **Min 2 nights** or **No
   arrival**. The arrow keys move between nights. The page also links to
-  where each layer is changed. A short-term rental finds the same page under
+  where each layer is changed. A vacation rental finds the same page under
   **Calendar → Prices by date**.
 - **On a booking or a walk-in**, the form has a Rates for these dates panel.
   It lists each night's rate and what moved it, the whole stay under each

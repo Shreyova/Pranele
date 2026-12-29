@@ -143,9 +143,9 @@ e-invoicing), Brazil, Germany (7% MwSt on lodging, 19% on food and
 services), Nicaragua, Laos and Samoa, plus a flat-tax pack for everywhere else. Adding
 a country is one Python file. See [Country setup](/country-setup).
 
-## Short-term rentals
+## Vacation rentals
 
-Set the property kind to **Short Term Rental** and the booking page becomes
+Set the property kind to **Vacation rental** and the booking page becomes
 a catalogue of places, each sold as private rooms or the whole house.
 Booking the whole villa takes its rooms off sale. Quotes carry cleaning
 fees and refundable deposits. See [Booking engine](/booking-engine).

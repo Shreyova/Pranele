@@ -88,7 +88,7 @@ terms it was made under; a later change only affects new bookings.
    sidebar on a computer, the bar at the bottom on a phone).
 4. Enter **Full name** and **Phone**; **Email (optional)**.
 5. Optional: **Add experiences** and **Special requests**.
-6. Click **Book now**. (On a short-term rental the button reads **Book
+6. Click **Book now**. (On a vacation rental the button reads **Book
    this listing**; in Request to Book mode, **Request to book**.) The
    page shows the booking number and what's due now and at the hotel.
 
@@ -135,7 +135,7 @@ and a booking box with **Check availability** and **Reserve**.
 
 ![The listing page for Deluxe: room details, map, and the booking box with the price for two nights](/img/booking-engine/stay-room.png)
 
-For villas and homestays (property kind **Short Term Rental**), each
+For villas and homestays (property kind **Vacation rental**), each
 listing is a place: a room, or the whole house. Booking the whole house
 takes its rooms off sale. Quotes add the cleaning fee and show the
 refundable deposit.

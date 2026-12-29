@@ -13,6 +13,9 @@ import { cn } from "../../lib/utils"
 import { SECTION_ICON, SettingsCard } from "./SettingsCard"
 import { saveSettings, type SettingSpec, type SettingsModule } from "./api"
 
+/** Stored choices that read differently on screen, as they do in Setup. */
+const OPTION_LABELS: Record<string, string> = { "Short Term Rental": "Vacation rental" }
+
 
 export const inputCls =
   "w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm " +
@@ -79,7 +82,7 @@ function Control({
         {!v && <option value="">-</option>}
         {options.map((o) => (
           <option key={o} value={o}>
-            {o ? t(o) : "-"}
+            {o ? t(OPTION_LABELS[o] ?? o) : "-"}
           </option>
         ))}
       </select>

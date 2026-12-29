@@ -308,7 +308,7 @@ is on). From the phone app, **Done** on an inspection counts as
 
 ## See a rental's turnovers today
 
-A Short Term Rental has **Calendar → Turnovers** instead of the cleaning
+A vacation rental has **Calendar → Turnovers** instead of the cleaning
 list alone. Above the tasks it shows a card for every room a guest leaves or
 arrives in today, and every room still to be cleaned or inspected. The room
 needed first comes first; rooms that are ready come last.
