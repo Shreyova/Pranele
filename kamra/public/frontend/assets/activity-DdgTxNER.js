@@ -1,0 +1,1 @@
+import{e as o,q as a}from"./index-CDcaVMox.js";const p=e=>new Date(e.replace(" ","T")).toLocaleString(o(a()),{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}),r=e=>e.replace(/^copilot_/,"").replace(/_/g," ").replace(/\b(pos|kot|ota)\b/g,t=>t.toUpperCase());export{p as f,r as p};
