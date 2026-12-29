@@ -1,3 +1,4 @@
+// Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
 /** What's new: a short guided tour the first time each staff user opens
  *  Kamra after an update. A release adds its tour to TOURS (oldest first);
  *  each step can open a screen (`to`), point at an element carrying
@@ -51,6 +52,23 @@ export const TOURS: Tour[] = [
 
 const LATER_KEY = "kamraTourLater"
 
+// The shell asks again each time it mounts or the permissions load. Ask the
+// server once per person, and never reopen a tour closed since: an answer
+// from before the click would otherwise put it back over the screen.
+let asked: { userId: string | null; unseen: Promise<string[]> } | null = null
+const closed = new Set<string>()
+
+function unseenTours(userId: string | null): Promise<string[]> {
+  if (asked?.userId !== userId) {
+    closed.clear()
+    asked = {
+      userId,
+      unseen: call<string[]>("kamra.whats_new.unseen_tours", { tours: JSON.stringify(TOURS.map((x) => x.id)) }),
+    }
+  }
+  return asked!.unseen
+}
+
 /** Steps of the first unseen tour this user may use. */
 export function pickTour(tours: Tour[], unseen: string[], allowed: (dt: string, pt: string) => boolean): Tour | null {
   for (const tour of tours) {
@@ -63,7 +81,7 @@ export function pickTour(tours: Tour[], unseen: string[], allowed: (dt: string, 
 
 export default function WhatsNewTour() {
   const { t } = useT()
-  const { status, allowed } = useAuth()
+  const { status, userId, allowed } = useAuth()
   const navigate = useNavigate()
   const [tour, setTour] = useState<Tour | null>(null)
   const [i, setI] = useState(0)
@@ -72,10 +90,15 @@ export default function WhatsNewTour() {
   useEffect(() => {
     if (status !== "authed") return
     const later = sessionStorage.getItem(LATER_KEY)?.split(",") ?? []
-    call<string[]>("kamra.whats_new.unseen_tours", { tours: JSON.stringify(TOURS.map((x) => x.id)) })
-      .then((unseen) => setTour(pickTour(TOURS, unseen.filter((id) => !later.includes(id)), allowed)))
-      .catch(() => setTour(null))
-  }, [status, allowed])
+    let live = true
+    unseenTours(userId)
+      .then((unseen) => live && setTour(pickTour(TOURS, unseen.filter((id) => !later.includes(id) && !closed.has(id)), allowed)))
+      .catch(() => {
+        asked = null // ask again next time
+        if (live) setTour(null)
+      })
+    return () => { live = false }
+  }, [status, userId, allowed])
 
   const step = tour?.steps[i]
   useEffect(() => { if (step?.to) navigate(step.to) }, [step, navigate])
@@ -100,6 +123,7 @@ export default function WhatsNewTour() {
   }, [step])
 
   const done = useCallback(() => {
+    if (tour) closed.add(tour.id)
     if (tour) call("kamra.whats_new.tour_done", { tour: tour.id }).catch(() => {})
     setTour(null)
   }, [tour])
