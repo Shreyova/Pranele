@@ -20,8 +20,9 @@ export function propertyMode(kind: string | null | undefined, modules?: string[]
 const listed = (x: { modes?: PropertyMode[]; advanced?: boolean }, mode: PropertyMode) =>
   x.modes ? x.modes.includes(mode) : !x.advanced || mode === "resort"
 
-/** A rental has no front desk: its Calendar module takes these pages, under
- *  the names a rental uses. */
+/** A rental's Calendar module takes these pages from Front desk, Rooms and
+ *  Revenue, under the names a rental uses. Its Front desk keeps the lists of
+ *  who arrives, stays and leaves. */
 const RENTAL_CALENDAR: { to: string; label?: string; group?: string; icon?: AppNavItem["icon"] }[] = [
   { to: "/calendar" },
   { to: "/housekeeping", label: "Turnovers" },

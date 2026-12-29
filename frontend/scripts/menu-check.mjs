@@ -53,9 +53,10 @@ const listed = (laid, id) => menuItems(laid.find((a) => a.id === id).items).map(
 const names = (laid) => railApps(laid).map((a) => a.name)
 
 const rental = layout("rental", RENTAL)
-assert.deepEqual(names(rental), ["Today", "Calendar", "Bookings", "Guests", "Money", "Reports", "Settings"])
+assert.deepEqual(names(rental), ["Today", "Calendar", "Front desk", "Bookings", "Guests", "Money", "Reports", "Settings"])
 assert.deepEqual(listed(rental, "home"), ["Briefing", "My tasks"])
 assert.deepEqual(listed(rental, "calendar"), ["Calendar", "Turnovers", "Prices by date"])
+assert.deepEqual(listed(rental, "front-desk"), ["Arrivals", "Who's in", "Departures"])
 assert.deepEqual(listed(rental, "bookings"), ["All bookings", "Enquiries"])
 assert.deepEqual(listed(rental, "finance"),
   ["My till", "Daily close", "Bills", "Past bills", "Money owed to us", "Owner view", "Unit owners"])
@@ -92,6 +93,13 @@ for (const [laid, to, module] of [[hotel, "/lost-found", "rooms"], [hotel, "/cas
   assert.equal(item?.to, to)
   assert.ok(menuItems(app.items, item).includes(item), `${to} shows while it is open`)
   assert.ok(railApps(laid, app.id).includes(app), `${module} is on the rail while ${to} is open`)
+}
+
+// opening a list from Today must not add a module to a rental's rail
+for (const tab of ["arrivals", "in-house", "departures"]) {
+  const app = appForPath("/in-house", rental, "home", `?tab=${tab}`)
+  assert.equal(app.id, "front-desk", `a rental's ${tab} open in Front desk`)
+  assert.deepEqual(names(rental), railApps(rental, app.id).map((a) => a.name), `the rail stays the same on ${tab}`)
 }
 
 // 4. more than one entry on one page: the address picks the entry
