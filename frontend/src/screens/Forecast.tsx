@@ -91,7 +91,8 @@ export default function Forecast() {
             <Stat label={t("Nights of history used")} value={String(data?.history_nights ?? 0)} />
           </div>
           {data?.summary && <p className="text-sm text-zinc-700">{data.summary}</p>}
-          <table className="w-full text-sm">
+          <div className="overflow-x-auto">
+          <table className="w-full min-w-[30rem] text-sm">
             <thead><tr className="text-left text-zinc-500">
               <th className="py-1">{t("Night")}</th>
               <th>{t("Booked")}</th>
@@ -119,6 +120,7 @@ export default function Forecast() {
               ))}
             </tbody>
           </table>
+          </div>
           <p className="text-xs text-zinc-500">
             {data?.source === "model"
               ? t("Green is already booked; the grey band is the likely range. An AI estimate from your own history ({model}), not a promise. Only daily totals are sent, never guest details.", { model: data?.model ?? "" })
