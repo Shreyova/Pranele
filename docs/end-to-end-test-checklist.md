@@ -103,9 +103,22 @@ These results are from 28 December 2026, on version 2.8.12 (commit 6febfc8). 39 
 | [#276](https://github.com/Shreyova/Pranele/issues/276) | Opening several tabs right after sign-in can show an error page |
 | [#277](https://github.com/Shreyova/Pranele/issues/277) | Small display issues: dates, names and cut-off titles |
 
+## Online payments
+
+Run on UAT desktop on 30 December 2026, on version 2.8.16, with a Razorpay account in Test Mode and the PMS's own Test mode off.
+
+| Case | Test | Role | UAT desktop |
+| --- | --- | --- | --- |
+| P1 | Send a Razorpay link for a booking deposit; Razorpay texts it to the guest | Staff test account | Pass |
+| P2 | Pay the link; the booking and the bill show the money once, by themselves | Guest | Pass |
+| P3 | A failed attempt on the same link adds nothing to the bill | Guest | Pass |
+
+`kamra/tests/test_razorpay_payments.py` repeats these on every pull request with a stand-in for Razorpay.
+
 ## Not tested
 
-- Online payments, WhatsApp, email and booking sites: each needs a test account.
+- WhatsApp, email and booking sites: each needs a test account.
+- Online payments beyond the deposit below: refunds, and a final bill paid by link.
 - The night audit on UAT: it closes the day for the whole hotel.
 - An event after the enquiry: quote, function day and final bill.
 - Real phones and tablets: the browser was set to 390 × 844 and 820 × 1180.
