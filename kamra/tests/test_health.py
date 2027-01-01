@@ -1,5 +1,5 @@
 # Modified by Shreyova and contributors for Pranele PMS. See NOTICE.
-"""System health checks (kamra.health) and the twice-daily GitHub poll.
+"""System health checks (kamra.health).
 
 GitHub is never contacted: urlopen is patched. The release cache lives in
 redis, outside the test transaction, so it is saved in setUp and put back
@@ -88,10 +88,8 @@ class HealthTestCase(AuditTestCase):
 
 	def test_managed_host_never_asks_the_hotel_to_update(self):
 		with github(_bump(health.KAMRA_VERSION, minor=1)):
-			self.assertTrue(health.update_nag()["available"])
 			self.assertFalse(health.system_health()["managed_updates"])
 			with patch.dict(frappe.local.conf, {"kamra_managed_updates": 1}):
-				self.assertEqual(health.update_nag(), {"available": False, "reason": "managed"})
 				out = health.system_health()
 		self.assertTrue(out["managed_updates"])
 		self.assertEqual(self.by_id(out)["version"]["status"], "passed")
@@ -206,41 +204,6 @@ class HealthTestCase(AuditTestCase):
 			self.assertEqual(opener.call_count, 1)
 			health.system_health(refresh=1)
 			self.assertEqual(opener.call_count, 2)
-
-	def test_poll_github_releases_refreshes_the_cache(self):
-		frappe.cache.set_value(health.CACHE_KEY, {"ok": True, "tag": "v0.0.0"})
-		with github("v9.9.9") as opener:
-			health.poll_github_releases()
-		opener.assert_called_once()
-		self.assertEqual(frappe.cache.get_value(health.CACHE_KEY)["tag"], "v9.9.9")
-
-	def test_poll_github_releases_survives_github_being_down(self):
-		with patch("kamra.health.urlopen", side_effect=URLError("offline")):
-			health.poll_github_releases()  # must not raise in the scheduler
-		self.assertFalse(frappe.cache.get_value(health.CACHE_KEY)["ok"])
-
-	# update nag -------------------------------------------------------------
-
-	def test_update_nag_lifecycle(self):
-		newer = _bump(health.KAMRA_VERSION, minor=1)
-		# a developer site may run in demo mode, which hides the nag
-		self._stack.enter_context(
-			patch.object(frappe.local.db, "get_default", return_value=None))
-		with github(newer):
-			self.assertTrue(health.update_nag()["available"])
-			health.dismiss_update_nag(newer)
-			out = health.update_nag()
-		self.assertFalse(out["available"])
-		self.assertEqual(out["reason"], "dismissed")
-		# a still newer release brings it back
-		frappe.cache.delete_value(health.CACHE_KEY)
-		with github(_bump(health.KAMRA_VERSION, minor=2)):
-			self.assertTrue(health.update_nag()["available"])
-
-	def test_update_nag_is_off_on_the_demo(self):
-		with patch.object(frappe.local.db, "get_default", return_value="1"):
-			self.assertEqual(health.update_nag(),
-			                 {"available": False, "reason": "demo"})
 
 	# access -----------------------------------------------------------------
 

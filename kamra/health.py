@@ -3,9 +3,6 @@
 
 Read-only diagnostics for Admin → System Health. Upgrade is guided (bench /
 Docker / Frappe Cloud) — we never mutate the install from this screen.
-
-Also powers a WordPress-style update nag: a scheduled GitHub poll warms the
-cache, and admins see an in-app banner when the site is behind latest stable.
 """
 
 from __future__ import annotations
@@ -19,7 +16,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
 import frappe
-from frappe.utils import add_to_date, cint, get_datetime, now_datetime
+from frappe.utils import cint
 
 from kamra import __version__ as KAMRA_VERSION
 from kamra.authz import require_perm, require_roles
@@ -28,13 +25,10 @@ GITHUB_REPO = "Kamra-PMS/kamra-pms"
 GITHUB_LATEST = f"https://api.github.com/repos/{GITHUB_REPO}/releases/latest"
 GITHUB_RELEASES = f"https://github.com/{GITHUB_REPO}/releases"
 CACHE_KEY = "kamra:github_latest_release"
-# Outlives the twice-daily scheduler poll, so admins never wait on GitHub.
 CACHE_TTL = 13 * 3600
 # A failed fetch is cached too: an offline site must not hold a worker for
-# the full timeout on every admin page load.
+# the full timeout each time System Health is opened.
 FAIL_TTL = 3600
-# Per-user dismiss / snooze for the in-app update nag (DefaultValue).
-NAG_DISMISS_KEY = "kamra_update_nag_dismiss"
 
 
 def _parse_semver(tag: str) -> tuple[int, int, int] | None:
@@ -307,121 +301,6 @@ def _upgrade_payload() -> dict:
 			"Frappe Cloud: create a Marketplace release from main."
 		),
 	}
-
-
-def _is_behind(latest: dict) -> bool:
-	"""True when installed Kamra is a lower SemVer than GitHub latest stable."""
-	tag = latest.get("tag") if latest.get("ok") else None
-	if not tag:
-		return False
-	cmp = _cmp_semver(KAMRA_VERSION, tag)
-	return cmp is not None and cmp < 0
-
-
-def _read_nag_dismiss(user: str | None = None) -> dict | None:
-	raw = frappe.defaults.get_user_default(
-		NAG_DISMISS_KEY, user=user or frappe.session.user,
-	)
-	if not raw:
-		return None
-	try:
-		data = json.loads(raw) if isinstance(raw, str) else raw
-	except (TypeError, ValueError):
-		return None
-	return data if isinstance(data, dict) else None
-
-
-def _nag_is_dismissed(tag: str) -> bool:
-	"""Hidden when this tag was dismissed, or snoozed until a future time."""
-	data = _read_nag_dismiss()
-	if not data:
-		return False
-	dismissed_tag = (data.get("tag") or "").strip()
-	if not dismissed_tag:
-		return False
-	# A newer GitHub release than the one we dismissed → show again.
-	cmp = _cmp_semver(dismissed_tag, tag)
-	if cmp is not None and cmp < 0:
-		return False
-	if dismissed_tag != tag:
-		return False
-	until = data.get("until")
-	if until:
-		try:
-			return get_datetime(until) > now_datetime()
-		except Exception:
-			return False
-	# Permanent dismiss for this exact tag (until a newer release).
-	return True
-
-
-def poll_github_releases():
-	"""Scheduler: refresh the GitHub latest-release cache (no UI side effects)."""
-	frappe.cache.delete_value(CACHE_KEY)
-	_fetch_github_latest()
-
-
-@frappe.whitelist()
-@require_perm("Property", "configure")
-def update_nag():
-	"""Lightweight check for the in-app update banner (admins only)."""
-	from kamra.fork_flags import update_notice_for_user
-
-	if not update_notice_for_user():
-		return {"available": False, "reason": "role"}
-	# Shared playground installs are not upgradable by the visitor.
-	if frappe.db.get_default("kamra_demo_mode") == "1":
-		return {"available": False, "reason": "demo"}
-
-	if _managed_updates():
-		return {"available": False, "reason": "managed"}
-
-	latest = _fetch_github_latest()
-	if not _is_behind(latest):
-		return {
-			"available": False,
-			"installed": KAMRA_VERSION,
-			"latest": latest,
-		}
-
-	tag = latest.get("tag") or ""
-	if _nag_is_dismissed(tag):
-		return {
-			"available": False,
-			"reason": "dismissed",
-			"installed": KAMRA_VERSION,
-			"latest": latest,
-		}
-
-	return {
-		"available": True,
-		"installed": KAMRA_VERSION,
-		"latest": latest,
-		"upgrade": _upgrade_payload(),
-	}
-
-
-@frappe.whitelist()
-@require_perm("Property", "configure")
-def dismiss_update_nag(tag: str, snooze_days: int = 0):
-	"""Hide the nag for this release.
-
-	snooze_days > 0 → remind later. snooze_days == 0 → dismiss until a newer
-	GitHub release appears.
-	"""
-	tag = (tag or "").strip()
-	if not tag:
-		frappe.throw("Missing release tag.")
-
-	payload: dict = {"tag": tag}
-	days = cint(snooze_days)
-	if days > 0:
-		payload["until"] = str(
-			add_to_date(now_datetime(), days=min(days, 90)),
-		)
-
-	frappe.defaults.set_user_default(NAG_DISMISS_KEY, json.dumps(payload))
-	return {"ok": True, "dismissed": payload}
 
 
 @frappe.whitelist(methods=["POST"])

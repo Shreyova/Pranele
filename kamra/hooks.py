@@ -116,8 +116,6 @@ scheduler_events = {
 		# 04:45 - drop old kamrapms.com Hosting Enquiry leads (default 24 months;
 		# Won / converted stays; site_config hosting_enquiry_retention_months)
 		"45 4 * * *": ["kamra.hosting_enquiry_retention.purge_expired_hosting_enquiries"],
-		# 06:00 and 18:00 - warm the GitHub latest-release cache for the update nag
-		"0 6,18 * * *": ["kamra.health.poll_github_releases"],
 		# 05:35 - the anonymous install heartbeat (#657); off in Settings,
 		# or with KAMRA_TELEMETRY=0 / DO_NOT_TRACK=1 / kamra_telemetry: 0
 		# ponytail: one fixed minute for every install; add jitter if the endpoint sees bursts
