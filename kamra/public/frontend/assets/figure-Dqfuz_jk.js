@@ -1,0 +1,1 @@
+import{j as e}from"./vendor-DySxIX0X.js";import{h as a}from"./index-D0aSbcyl.js";function t({ready:n,children:i,className:r}){return n?e.jsx(e.Fragment,{children:i}):e.jsx("span",{"aria-hidden":!0,className:a("inline-block h-[0.9em] w-16 animate-pulse rounded bg-zinc-100 align-middle",r)})}export{t as F};
