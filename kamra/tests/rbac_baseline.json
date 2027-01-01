@@ -2573,17 +2573,7 @@
 "Kamra Agent",
 "System Manager"
 ],
-"health.dismiss_update_nag": [
-"Administrator",
-"Hotel Admin",
-"System Manager"
-],
 "health.system_health": [
-"Administrator",
-"Hotel Admin",
-"System Manager"
-],
-"health.update_nag": [
 "Administrator",
 "Hotel Admin",
 "System Manager"

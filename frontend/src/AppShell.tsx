@@ -29,7 +29,6 @@ import {
   X,
 } from "lucide-react"
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom"
-import UpdateNag from "./components/UpdateNag"
 import ErrorBoundary from "./components/ErrorBoundary"
 import SetupNag from "./components/SetupNag"
 import { ConnectionBannerSlot } from "./components/ConnectionBanner"
@@ -1305,7 +1304,6 @@ export default function AppShell() {
           {t("Get your own Pranele")}
         </div>
       )}
-      {!kiosk && !demoMode && <UpdateNag />}
       {!kiosk && !demoMode && properties.some((p) => p.name === property) && <SetupNag />}
       </div>
       {!kiosk && !demoMode && <WhatsNewTour />}
